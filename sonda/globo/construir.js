@@ -14,16 +14,26 @@ const politica = [
   "form-action 'none'",
 ].join('; ')
 
-// Cesium mete una hoja de estilos en línea para los créditos, y la CSP la bloquea. Los créditos van en la propia página.
+// Dos sitios de Cesium usan estilos en línea y la CSP los bloquea: la hoja de los créditos, que aquí va en la página, y una prueba del
+// navegador que se puede hacer sin atributo «style».
+const CAMBIOS = [
+  { fichero: /Scene[/\\]CreditDisplay\.js$/, antes: /^ {2}appendCss\(container\);$/m, despues: '' },
+  {
+    fichero: /Core[/\\]FeatureDetection\.js$/,
+    antes: /canvas\.setAttribute\(\s*"style",\s*"image-rendering: -moz-crisp-edges;" \+ "image-rendering: pixelated;",?\s*\);/,
+    despues: 'canvas.style.imageRendering = "pixelated";',
+  },
+]
 const sinEstilosEnLinea = {
   name: 'sin-estilos-en-linea',
   setup(constructor) {
-    constructor.onLoad({ filter: /Scene[/\\]CreditDisplay\.js$/ }, ({ path }) => {
-      const original = readFileSync(path, 'utf8')
-      const contents = original.replace('  appendCss(container);', '')
-      if (contents === original) throw new Error('CreditDisplay.js ha cambiado: revisar los estilos en línea')
-      return { contents, loader: 'js' }
-    })
+    for (const { fichero, antes, despues } of CAMBIOS) {
+      constructor.onLoad({ filter: fichero }, ({ path }) => {
+        const original = readFileSync(path, 'utf8')
+        if (!antes.test(original)) throw new Error(`${path} ha cambiado: revisar los estilos en línea`)
+        return { contents: original.replace(antes, despues), loader: 'js' }
+      })
+    }
   },
 }
 
