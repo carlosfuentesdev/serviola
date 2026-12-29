@@ -7,6 +7,8 @@ permissions:
 concurrency:
   group: sonda
   cancel-in-progress: false
+# Con bash explícito, una tubería falla si falla cualquiera de sus partes.
+defaults: {run: {shell: bash}}
 jobs:
   cribado:
     name: CelesTrak y cribado en Java
@@ -65,7 +67,7 @@ jobs:
     name: Globo con CSP
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults: {run: {working-directory: sonda/globo}}
+    defaults: {run: {shell: bash, working-directory: sonda/globo}}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}

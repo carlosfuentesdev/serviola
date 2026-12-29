@@ -8,6 +8,7 @@ permissions:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+defaults: {run: {shell: bash}}
 jobs:
   java:
     name: Java

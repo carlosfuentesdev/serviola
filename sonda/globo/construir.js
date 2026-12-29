@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { build } from 'esbuild'
 
 const motor = 'node_modules/@cesium/engine'
@@ -14,8 +14,21 @@ const politica = [
   "form-action 'none'",
 ].join('; ')
 
+// Cesium mete una hoja de estilos en línea para los créditos, y la CSP la bloquea. Los créditos van en la propia página.
+const sinEstilosEnLinea = {
+  name: 'sin-estilos-en-linea',
+  setup(constructor) {
+    constructor.onLoad({ filter: /Scene[/\\]CreditDisplay\.js$/ }, ({ path }) => {
+      const original = readFileSync(path, 'utf8')
+      const contents = original.replace('  appendCss(container);', '')
+      if (contents === original) throw new Error('CreditDisplay.js ha cambiado: revisar los estilos en línea')
+      return { contents, loader: 'js' }
+    })
+  },
+}
+
 mkdirSync('dist/cesium', { recursive: true })
-await build({
+const { metafile } = await build({
   entryPoints: ['globo.js'],
   bundle: true,
   minify: true,
@@ -23,7 +36,10 @@ await build({
   splitting: true,
   outdir: 'dist',
   external: ['fs', 'path', 'url', 'http', 'https', 'zlib'],
-  loader: { '.wasm': 'file' },
+  // Descompresores de modelos 3D: usan WebAssembly al cargarse y aquí no hay modelos.
+  alias: { '@spz-loader/core': './vacio.js', meshoptimizer: './vacio.js' },
+  plugins: [sinEstilosEnLinea],
+  metafile: true,
 })
 for (const carpeta of ['Assets', 'ThirdParty', 'Workers']) {
   cpSync(`${motor}/Build/${carpeta}`, `dist/cesium/${carpeta}`, { recursive: true })
@@ -42,3 +58,6 @@ writeFileSync(
 <body><div id="globo"></div><script type="module" src="globo.js"></script></body>
 </html>`,
 )
+
+const wasm = Object.keys(metafile.inputs).filter((f) => f.includes('wasm') || f.includes('spz') || f.includes('meshopt'))
+if (wasm.length) throw new Error(`Se ha colado WebAssembly: ${wasm.join(', ')}`)

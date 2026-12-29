@@ -2,6 +2,8 @@ import {
   Cartesian3,
   CesiumWidget,
   Color,
+  Credit,
+  CreditDisplay,
   ImageryLayer,
   Ion,
   PointPrimitiveCollection,
@@ -12,6 +14,7 @@ import {
 
 buildModuleUrl.setBaseUrl('./cesium/')
 Ion.defaultAccessToken = ''
+CreditDisplay.cesiumCredit = new Credit('CesiumJS', true)
 
 const textura = await TileMapServiceImageryProvider.fromUrl(buildModuleUrl('Assets/Textures/NaturalEarthII'))
 const globo = new CesiumWidget('globo', { baseLayer: new ImageryLayer(textura) })
