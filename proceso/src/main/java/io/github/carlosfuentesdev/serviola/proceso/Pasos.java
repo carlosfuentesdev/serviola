@@ -1,9 +1,12 @@
 package io.github.carlosfuentesdev.serviola.proceso;
 
 import io.github.carlosfuentesdev.serviola.nucleo.alerta.Enlazador;
+import io.github.carlosfuentesdev.serviola.nucleo.catalogo.Elementos;
 import io.github.carlosfuentesdev.serviola.nucleo.catalogo.FormatoInesperado;
+import io.github.carlosfuentesdev.serviola.nucleo.cribado.Acercamiento;
 import io.github.carlosfuentesdev.serviola.nucleo.cribado.Cribador;
 import io.github.carlosfuentesdev.serviola.nucleo.maniobra.Planificador;
+import io.github.carlosfuentesdev.serviola.nucleo.recorrido.Recorrido;
 import io.github.carlosfuentesdev.serviola.nucleo.riesgo.ReglaPorUmbrales;
 import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Tamano;
 import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Valoracion;
@@ -41,6 +44,17 @@ class Pasos {
    * @param plan nulo si ninguna de las probadas sirve
    */
   record Maniobra(String alerta, Planificador.Plan plan) {}
+
+  /** Lo que hace falta para dibujar un cruce en el globo: primero el satélite vigilado y después el otro. */
+  record EnElGlobo(Instant tca, int pasoSegundos, List<String> nombres, List<int[]> km) {
+    static EnElGlobo de(Acercamiento cruce, Elementos principal, Elementos otro) {
+      return new EnElGlobo(
+          cruce.tca(),
+          Recorrido.PASO_SEGUNDOS,
+          List.of(principal.nombre(), otro.nombre()),
+          List.of(Recorrido.alrededor(principal, cruce.tca()), Recorrido.alrededor(otro, cruce.tca())));
+    }
+  }
 
   /** Cifras del cribado que se enseñan. */
   record Cribado(
@@ -138,6 +152,15 @@ class Pasos {
             .toList();
     historia.guardarParte("maniobras", json.writeValueAsString(maniobras));
     LOG.info("{}", maniobras);
+
+    var enElGlobo =
+        alertas.stream()
+            .filter(a -> a.valoracion().propuesta() != Valoracion.Propuesta.DESCARTAR)
+            .filter(a -> !a.valoracion().motivos().contains(Valoracion.Motivo.DATOS_IMPRECISOS))
+            .collect(
+                Collectors.toMap(
+                    Alerta::id, a -> EnElGlobo.de(a.cruce(), catalogo.get(a.cruce().principal()), catalogo.get(a.cruce().otro()))));
+    historia.guardarParte("globo", json.writeValueAsString(enElGlobo));
   }
 
   void examinar(Instant pasada) throws IOException {
@@ -173,6 +196,7 @@ class Pasos {
     var web = Files.createDirectories(ajustes.datos().resolve("web"));
     json.writeValue(web.resolve("bandeja.json"), resumen);
     json.writeValue(web.resolve("descartadas.json"), solo(alertas, a -> a.propuesta().equals("DESCARTAR")));
+    json.writeValue(web.resolve("globo.json"), json.readTree(historia.parte("globo")));
     LOG.info("Publicado: {}", propuestas);
   }
 

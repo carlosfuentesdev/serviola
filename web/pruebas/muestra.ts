@@ -107,3 +107,13 @@ export function bandeja(ahora: number, horasDeEdad: number): Bandeja {
     alertas,
   };
 }
+
+/** Dos órbitas circulares que se cruzan sobre el ecuador. */
+export function recorrido() {
+  const camino = (inclinacion: number) =>
+    Array.from({length: 31}, (_, i) => {
+      const angulo = ((i - 15) * 180 * 2 * Math.PI) / 5700;
+      return [Math.cos(angulo), Math.sin(angulo) * Math.cos(inclinacion), Math.sin(angulo) * Math.sin(inclinacion)].map((x) => Math.round(6900 * x));
+    }).flat();
+  return {tca: new Date().toISOString(), pasoSegundos: 180, nombres: ['PRUEBA-1', 'OTRO 2'], km: [camino(1.7), camino(0.9)]};
+}

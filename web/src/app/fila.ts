@@ -44,6 +44,9 @@ import {Vistas} from './vistas';
                 {{ otras() }}.
               </p>
             }
+            @if (grupo() === 'maniobra' || grupo() === 'vigilar') {
+              <p><a [href]="'globo.html#' + a().id">Ver el cruce en el globo</a></p>
+            }
             <button type="button" class="boton" [attr.aria-pressed]="vista()" (click)="vistas.cambiar(a())">
               {{ vista() ? 'Volver a dejarla por mirar' : 'Ya la he mirado' }}
             </button>

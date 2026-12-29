@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {dibujar, redondo} from '../src/app/geometria.ts';
 import {describirPlan, distancia, duracion, explicar, frescura, grupoDe, parejas, unoEntre} from '../src/app/texto.ts';
-import {alerta} from './muestra.ts';
+import {posicion} from '../globo/interpolar.ts';
+import {alerta, recorrido} from './muestra.ts';
 
 const AHORA = Date.UTC(2026, 11, 30, 12);
 
@@ -74,6 +75,15 @@ test('la maniobra se cuenta con el verbo que toca', () => {
   const frases = describirPlan({alerta: 'x', plan}).join(' ');
   assert.match(frases, /^Frenar 5 cm\/s .* 0,5 vueltas .* bajaría 90 m .* Ya no pasarían a menos de 5 km\. .* 9\.814 parejas/);
   assert.match(describirPlan({alerta: 'x', plan: null}).join(' '), /^Ninguno/);
+});
+
+test('entre dos posiciones del globo no se pierde el camino', () => {
+  const {km, pasoSegundos} = recorrido();
+  const real = (s: number) => 6900 * Math.cos((s * 2 * Math.PI) / 5700);
+  for (const s of [-2700, -2650, -1000, -90, 0, 90, 1234, 2650, 2700]) {
+    assert.ok(Math.abs(posicion(km[0]!, pasoSegundos, s)[0] - real(s)) < 3, `a los ${s} s`);
+  }
+  assert.deepEqual(posicion(km[0]!, pasoSegundos, 0), [6900, 0, 0]);
 });
 
 test('cada motivo se explica con sus cifras', () => {
