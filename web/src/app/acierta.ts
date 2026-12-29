@@ -1,0 +1,100 @@
+import {Component, input} from '@angular/core';
+import type {Bandeja} from './datos';
+import {cifra, distancia, fecha, plural} from './texto';
+
+/** Contra qué se comprueba lo que dice la bandeja, siempre con el total a la vista. */
+@Component({
+  selector: 'app-acierta',
+  template: `
+    <section id="acierta" class="texto" aria-labelledby="t-acierta">
+      <h2 id="t-acierta">¿Acierta?</h2>
+      <h3>Encuentra los mismos cruces que la lista de referencia</h3>
+      @if (bandeja().examen; as e) {
+        <p>
+          <a href="https://celestrak.org/SOCRATES/">SOCRATES</a> publica los acercamientos previstos para la semana. Solo se comparan aquellos en los que los dos
+          objetos tenían los mismos datos allí y aquí: hoy, {{ cifra(e.objetosIguales) }} de {{ cifra(e.objetos) }} objetos. El resto no dice nada del método, porque
+          parte de datos de otra hora.
+        </p>
+        <div class="tabla" tabindex="0" role="region" aria-label="Comparación con SOCRATES">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Desde el {{ fecha(e.desde) }}</th>
+                <th scope="col">Da SOCRATES</th>
+                <th scope="col">Comparables</th>
+                <th scope="col">Encontrados</th>
+                <th scope="col">De más</th>
+                <th scope="col">Diferencia típica</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of e.tramos; track t.horas) {
+                <tr>
+                  <th scope="row">{{ t.horas === 24 ? '1 día' : t.horas / 24 + ' días' }}</th>
+                  <td>{{ cifra(t.deSocrates) }}</td>
+                  <td>{{ cifra(t.deSocratesComparables) }}</td>
+                  <td>{{ cifra(t.encontrados) }}</td>
+                  <td>{{ cifra(t.deMas) }}</td>
+                  <td>{{ t.distanciaMedianaM === null ? 'sin datos' : distancia(t.distanciaMedianaM / 1000) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p>En la última pasada no se pudo descargar la lista de <a href="https://celestrak.org/SOCRATES/">SOCRATES</a>, así que hoy no hay comparación.</p>
+      }
+
+      <h3>Lo dicho se guarda antes de que ocurra</h3>
+      <p>
+        Cada previsión se apunta en un <a href="https://github.com/carlosfuentesdev/serviola/tree/bitacora">registro público</a> al que solo se puede añadir.
+        Cuando el cruce pasa, se compara con la última estimación. No es lo que pasó de verdad, que solo saben los operadores.
+      </p>
+      @if (bandeja().aciertos.length) {
+        <div class="tabla" tabindex="0" role="region" aria-label="Previsiones cerradas">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Con antelación de</th>
+                <th scope="col">Cruces cerrados</th>
+                <th scope="col">Ya anunciados</th>
+                <th scope="col">Error típico</th>
+                <th scope="col">Acabaron a menos de 1 km</th>
+                <th scope="col">De esos, avisados</th>
+                <th scope="col">De esos, descartados</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of bandeja().aciertos; track a.horas) {
+                <tr>
+                  <th scope="row">{{ a.horas === 24 ? '1 día' : a.horas / 24 + ' días' }}</th>
+                  <td>{{ cifra(a.cerradas) }}</td>
+                  <td>{{ cifra(a.anunciadas) }}</td>
+                  <td>{{ a.errorMedianoKm === null ? 'sin datos' : distancia(a.errorMedianoKm) }}</td>
+                  <td>{{ cifra(a.cercanas) }}</td>
+                  <td>{{ cifra(a.cercanasAvisadas) }}</td>
+                  <td>{{ cifra(a.cercanasDescartadas) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="vacio">El registro empezó hace poco y aún no ha pasado ningún cruce previsto con un día de antelación. Los resultados saldrán aquí.</p>
+      }
+      @if (bandeja().registro.primera; as primera) {
+        <p>
+          Lleva {{ plural(bandeja().registro.pasadas, 'pasada', 'pasadas') }} desde el {{ fecha(primera) }} y
+          {{ plural(bandeja().registro.predicciones, 'previsión', 'previsiones') }}, sin contar la de hoy.
+        </p>
+      }
+    </section>
+  `,
+})
+export class Acierta {
+  readonly bandeja = input.required<Bandeja>();
+  protected readonly cifra = cifra;
+  protected readonly distancia = distancia;
+  protected readonly fecha = fecha;
+  protected readonly plural = plural;
+}

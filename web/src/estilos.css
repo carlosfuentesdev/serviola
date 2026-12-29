@@ -1,0 +1,575 @@
+/* Todo en una hoja: la política de seguridad no admite estilos en línea ni de componente. */
+:root {
+  color-scheme: light dark;
+  --fondo: #edf1f0;
+  --panel: #f8faf9;
+  --tinta: #10262e;
+  --suave: #48606a;
+  --linea: #c3cfd0;
+  --enlace: #0a5a68;
+  --maniobra: #ad3508;
+  --vigilar: #765200;
+  --sin-datos: #4a6370;
+  --cielo: #f6dfd2;
+  --zona: #0a5a6826;
+  --letra: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --cifras: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0c181d;
+    --panel: #13232a;
+    --tinta: #e3ebea;
+    --suave: #a3b7bf;
+    --linea: #2b414a;
+    --enlace: #7ccfda;
+    --maniobra: #ff9466;
+    --vigilar: #e9ba57;
+    --sin-datos: #a3b9c3;
+    --cielo: #37231c;
+    --zona: #7ccfda2e;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font: 400 1.0625rem/1.55 var(--letra);
+  overflow-wrap: anywhere;
+}
+
+app-raiz {
+  display: block;
+}
+
+.pruebas,
+.cabecera,
+main,
+.pie {
+  max-width: 62rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 2.5rem 0 0.75rem;
+  max-width: 22ch;
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--enlace);
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--enlace);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: var(--cifras);
+  font-size: 0.94em;
+}
+
+.pruebas {
+  margin-block: 0;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--linea);
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+
+.pruebas strong {
+  color: var(--maniobra);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding-block: 1rem;
+}
+
+.marca {
+  color: var(--tinta);
+  font-size: 1.25rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.cabecera nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.cabecera nav a {
+  padding-block: 0.5rem;
+}
+
+.entradilla {
+  max-width: 62ch;
+  font-size: 1.1875rem;
+}
+
+.frescura {
+  max-width: 62ch;
+  color: var(--suave);
+}
+
+.frescura.vieja {
+  padding: 0.75rem 1rem;
+  background: var(--cielo);
+  color: var(--tinta);
+}
+
+.espera {
+  padding: 2rem 1.25rem;
+}
+
+.vacio {
+  color: var(--suave);
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+
+svg {
+  display: block;
+  width: 100%;
+}
+
+svg text {
+  fill: var(--suave);
+  font: 400 12.5px var(--letra);
+}
+
+/* El horizonte */
+.horizonte {
+  margin-block: 2rem 1.5rem;
+}
+
+.horizonte figcaption {
+  max-width: 72ch;
+  margin-top: 0.5rem;
+}
+
+.cielo {
+  fill: var(--cielo);
+}
+
+.dia {
+  stroke: var(--linea);
+}
+
+.nivel {
+  stroke: var(--maniobra);
+  stroke-width: 1.5;
+}
+
+svg .rotulo-nivel {
+  fill: var(--maniobra);
+  font-weight: 650;
+}
+
+circle.maniobra {
+  fill: var(--maniobra);
+}
+
+circle.vigilar {
+  fill: var(--vigilar);
+}
+
+circle.sinDatos {
+  fill: none;
+  stroke: var(--sin-datos);
+  opacity: 0.7;
+}
+
+/* Filtro y botones */
+.filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 2.5rem;
+}
+
+select,
+.boton {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--suave);
+  border-radius: 0.4rem;
+  background: var(--panel);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.boton {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.boton:hover {
+  border-color: var(--tinta);
+}
+
+/* Grupos */
+.grupo {
+  --color: var(--suave);
+  margin-bottom: 3rem;
+}
+
+.grupo.maniobra {
+  --color: var(--maniobra);
+}
+
+.grupo.vigilar {
+  --color: var(--vigilar);
+}
+
+.grupo.sin-datos {
+  --color: var(--sin-datos);
+}
+
+.grupo > p {
+  max-width: 68ch;
+  color: var(--suave);
+}
+
+.grupo h2 {
+  color: var(--color);
+}
+
+.cuenta {
+  margin-left: 0.25rem;
+  font-family: var(--cifras);
+  font-weight: 500;
+}
+
+.filas {
+  margin: 0 0 1rem;
+  padding: 0;
+  border-top: 2px solid var(--color);
+  list-style: none;
+}
+
+.filas > li {
+  border-bottom: 1px solid var(--linea);
+}
+
+.filas > .vacio {
+  padding-block: 0.8rem;
+}
+
+summary,
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.5rem 13rem 6.5rem;
+  gap: 0.1rem 1.25rem;
+  align-items: baseline;
+  padding: 0.8rem 0.25rem;
+}
+
+.grupo > .columnas {
+  max-width: none;
+  margin: 0;
+  padding-bottom: 0.3rem;
+  font-size: 0.9375rem;
+}
+
+summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:hover,
+details[open] > summary {
+  background: var(--panel);
+}
+
+.quien::before {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.6em;
+  border: solid var(--color);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.12em) rotate(-45deg);
+}
+
+details[open] .quien::before {
+  transform: translateY(-0.2em) rotate(45deg);
+}
+
+.cuando,
+.dato {
+  font-variant-numeric: tabular-nums;
+}
+
+.rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.vista .quien strong {
+  font-weight: 400;
+}
+
+.marca-vista {
+  margin-left: 0.4rem;
+  color: var(--suave);
+  font-size: 0.875rem;
+}
+
+/* Ficha */
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  gap: 1.5rem 2.5rem;
+  padding: 1rem 1.25rem 1.75rem;
+  background: var(--panel);
+}
+
+.porque ul {
+  margin: 0 0 1rem;
+  padding-left: 1.1rem;
+}
+
+.porque li {
+  margin-bottom: 0.4rem;
+}
+
+.cruce svg {
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--linea);
+  background: var(--fondo);
+}
+
+.eje {
+  stroke: var(--linea);
+}
+
+.zona {
+  fill: var(--zona);
+  stroke: var(--enlace);
+}
+
+.otro {
+  fill: var(--tinta);
+}
+
+.propio {
+  fill: none;
+  stroke: var(--maniobra);
+  stroke-width: 2.5;
+}
+
+.regla {
+  fill: none;
+  stroke: var(--suave);
+}
+
+.cifras {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem 2rem;
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linea);
+}
+
+.cifras dt {
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+
+.cifras dd {
+  margin: 0;
+  font-weight: 650;
+}
+
+.cifras .que {
+  color: var(--suave);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* Secciones de texto */
+.texto {
+  margin-bottom: 3.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--linea);
+}
+
+.texto h2 {
+  margin-bottom: 1.25rem;
+  font-size: 1.875rem;
+}
+
+.texto h3 {
+  margin-top: 2rem;
+}
+
+.texto > p,
+.texto > ul,
+.texto > ol {
+  max-width: 68ch;
+}
+
+.texto > ul,
+.texto > ol {
+  padding-left: 1.4rem;
+}
+
+.texto li {
+  margin-bottom: 0.5rem;
+}
+
+.pasos li::marker {
+  font-weight: 700;
+}
+
+.tabla {
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.55rem 1.25rem 0.55rem 0;
+  border-bottom: 1px solid var(--linea);
+  text-align: right;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+th:first-child {
+  text-align: left;
+}
+
+thead th {
+  color: var(--suave);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: normal;
+}
+
+.pie {
+  padding-block: 1.5rem 3rem;
+  border-top: 1px solid var(--linea);
+  color: var(--suave);
+}
+
+.pie a {
+  margin-right: 1.25rem;
+}
+
+@media (max-width: 46rem) {
+  .grupo > .columnas {
+    display: none;
+  }
+
+  /* Sin cabecera de columnas, cada dato lleva su nombre. */
+  .rotulo {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--suave);
+    font-size: 0.875rem;
+  }
+
+  summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .quien {
+    grid-column: 1 / -1;
+  }
+
+  /* En una fila caben el plazo y la distancia; la probabilidad, que es lo que ordena, va primero. */
+  .cuando {
+    order: 3;
+    grid-column: 1 / -1;
+    color: var(--suave);
+  }
+
+  .ficha {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

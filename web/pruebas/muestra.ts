@@ -1,0 +1,93 @@
+import type {Alerta, Bandeja, Motivo, Propuesta} from '../src/app/datos';
+
+const HORA = 3_600_000;
+
+interface Resumen {
+  horas: number;
+  otro: number;
+  propuesta: Propuesta;
+  motivos: Motivo[];
+  probabilidad: number | null;
+  principal?: number;
+}
+
+/** Satélites inventados: la muestra no se confunde con una alerta de verdad. */
+export function alerta(ahora: number, r: Resumen): Alerta {
+  const principal = r.principal ?? 1;
+  return {
+    id: `${principal}-${r.otro}-${r.horas}`,
+    principal: {norad: 90_000 + principal, nombre: `PRUEBA-${principal}`, tipo: 'SATELITE', edadDatosDias: 1.4},
+    otro: {norad: 95_000 + r.otro, nombre: `RESTO-${r.otro} DE UN COHETE INVENTADO`, tipo: 'RESTO', edadDatosDias: 2.1},
+    tca: new Date(ahora + r.horas * HORA).toISOString(),
+    distanciaKm: 0.66,
+    alturaKm: 0.33,
+    velocidadKms: 13.8,
+    radioM: 10,
+    probabilidad: r.probabilidad,
+    peorCaso: r.probabilidad === null ? null : Math.min(1, r.probabilidad * 40),
+    propuesta: r.propuesta,
+    motivos: r.motivos,
+    plano: {x: 0.57, y: 0.33, cxx: 1.2, cxy: 0.004, cyy: 0.012},
+    desde: r.otro % 2 ? null : new Date(ahora - 20 * HORA).toISOString(),
+    antes: r.otro % 2 ? null : {distanciaKm: 1.7, propuesta: 'VIGILAR'},
+  };
+}
+
+export function descartadas(ahora: number): Alerta[] {
+  return Array.from({length: 40}, (_, i) =>
+    alerta(ahora, {horas: 2 + i, otro: 500 + i, propuesta: 'DESCARTAR', motivos: ['PROBABILIDAD_BAJA', 'SEPARADOS_EN_ALTURA'], probabilidad: 1e-12}),
+  );
+}
+
+export function bandeja(ahora: number, horasDeEdad: number): Bandeja {
+  const alertas = [
+    alerta(ahora, {horas: 30, otro: 2, propuesta: 'MANIOBRA', motivos: ['PROBABILIDAD_ALTA'], probabilidad: 2.3e-4}),
+    ...[50, 51.6, 53.2].map((horas) =>
+      alerta(ahora, {horas, otro: 3, propuesta: 'VIGILAR', motivos: ['PROBABILIDAD_MEDIA', 'PEOR_CASO_ALTO'], probabilidad: 2e-5 / horas}),
+    ),
+    ...Array.from({length: 24}, (_, i) =>
+      alerta(ahora, {
+        horas: 5 + i * 5,
+        otro: 10 + i,
+        principal: 1 + (i % 4),
+        propuesta: 'VIGILAR',
+        motivos: ['PROBABILIDAD_MEDIA', 'SEPARADOS_EN_ALTURA'],
+        probabilidad: 9e-6 / (i + 1),
+      }),
+    ),
+    alerta(ahora, {horas: 70, otro: 60, propuesta: 'VIGILAR', motivos: ['CRUCE_LENTO'], probabilidad: null}),
+    ...Array.from({length: 35}, (_, i) =>
+      alerta(ahora, {
+        horas: 110 + i,
+        otro: 100 + i,
+        propuesta: 'VIGILAR',
+        motivos: ['PROBABILIDAD_BAJA', 'DATOS_IMPRECISOS'],
+        probabilidad: 3e-8 * (i + 1),
+      }),
+    ),
+    // Ya ha pasado: no debe salir.
+    alerta(ahora, {horas: -1, otro: 999, propuesta: 'MANIOBRA', motivos: ['PROBABILIDAD_ALTA'], probabilidad: 1e-3}),
+  ];
+  const tramo = (horas: number, n: number) => ({
+    horas,
+    deSocrates: n * 6,
+    deSocratesComparables: n,
+    encontrados: n,
+    propios: n * 6 + 3,
+    propiosComparables: n,
+    deMas: 0,
+    distanciaMedianaM: 1.2,
+    distanciaMaximaM: 9.4,
+  });
+  return {
+    pasada: new Date(ahora - horasDeEdad * HORA).toISOString(),
+    metodo: 'umbrales-1',
+    codigo: 'local',
+    cribado: {objetos: 29_545, vigilados: 59, parejas: 249_732, acercamientos: 1_729, segundos: 45.85},
+    examen: {desde: new Date(ahora - 9 * HORA).toISOString(), objetos: 24_613, objetosIguales: 5_812, tramos: [tramo(24, 40), tramo(72, 130), tramo(168, 280)]},
+    propuestas: {MANIOBRA: 2, VIGILAR: 63, DESCARTAR: 40},
+    registro: {pasadas: 5, primera: new Date(ahora - 60 * HORA).toISOString(), predicciones: 8_640},
+    aciertos: [{horas: 24, cerradas: 210, anunciadas: 188, errorMedianoKm: 0.62, cercanas: 9, cercanasAvisadas: 7, cercanasDescartadas: 1}],
+    alertas,
+  };
+}
