@@ -86,7 +86,7 @@ radar medía 5 m, y las dos primeras maniobras propuestas dependían de eso. Des
 1. La mayor dimensión que da [GCAT](https://planet4589.org/space/gcat), el catálogo de J. McDowell, que marca las dudosas.
 2. En los Starlink que GCAT aún no recoge, la de los últimos medidos.
 3. La sección de radar de CelesTrak.
-4. Un valor habitual: 2,5 m para un satélite y 2,1 m para un cohete, las medianas de lo que hay en órbita según GCAT el 30/12/2026, y 0,15 m para un resto.
+4. Un valor habitual: 2,5 m para un satélite y 2,1 m para un cohete, las medianas de lo que hay en órbita según GCAT el 29/12/2026, y 0,15 m para un resto.
 
 Con un valor central, un objeto grande sin dato puede quedar por debajo del umbral de maniobra. No se pierde: para bajar de «vigilar» a «descartar» harían falta
 además 100 veces menos de probabilidad y un peor caso también bajo. La bandeja dice de dónde sale cada tamaño y avisa si una maniobra depende de uno supuesto. Lo
@@ -133,7 +133,7 @@ compensan: scikit-learn no sortea filas (LightGBM usaba el 80 % en cada árbol) 
 | scikit-learn 1.10.0, código `2cacaca` | 0,218 | 0,039 (de -0,027 a 0,116) | 0,981 | 8,8 % |
 
 Ninguna de las dos demuestra una mejora. La configuración quedó cerrada en el commit `2cacaca`, y con ella se miró la prueba oficial, una sola vez, el
-30/12/2026.
+29/12/2026.
 
 ### Qué ha salido
 
@@ -141,7 +141,7 @@ El detalle está en el [informe](evaluacion/informe.md).
 
 | Prueba | Resultado | Consecuencia |
 |---|---|---|
-| Predicción | **Fracaso.** Ningún modelo demuestra mejorar la línea base, ni en validación ni en la prueba oficial | La web se queda con la línea base |
+| Predicción | **Fracaso.** Ningún modelo demuestra mejorar la línea base, ni en validación ni en la prueba oficial. En esta última, con la puntuación del reto, quedan peor: 0,980 el físico y 2,210 los árboles, frente a 0,694 (menos es mejor) | La web se queda con la línea base |
 | Intervalos del 90 % | **Fracaso.** Dentro cae el 98,5 % | No se usan |
 | Probabilidad | Con la fórmula corta, el 89,6 % de los graves: no llegaba. La causa es que falla con objetos grandes. Con la exacta, el 92,0 % | La bandeja usa la exacta |
 | Decisión | Pesar los costes ahorra trabajo si dejar pasar una grave cuesta como 300 revisiones o más. Por debajo no se demuestra | Se cuenta, y la bandeja sigue con umbrales fijos |
