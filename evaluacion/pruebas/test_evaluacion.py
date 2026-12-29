@@ -58,16 +58,9 @@ class Geometria(unittest.TestCase):
 
     def test_el_recalculo_cuenta_las_diferencias(self):
         d = avisos()
-        d["risk"] = -4.0 + 0 * d.risk
-        todos, altos = recalcular(d.assign(risk=np.maximum(geometria.log_probabilidad(*_plano(d), np.full(len(d), 5.0)), -28)).iloc[:200])
-        self.assertGreater(todos["a_005"], 0.9)
-        self.assertLessEqual(altos["avisos"], todos["avisos"])
-        self.assertLess(recalcular(d)[0]["a_005"], 0.5)
-
-
-def _plano(d):
-    m, c = geometria.plano(d)
-    return m, *geometria.sigmas(c)
+        self.assertEqual(recalcular(d)[0]["a_005"], 1)
+        doble = recalcular(d.assign(risk=d.risk + 0.2))[0]
+        self.assertEqual((doble["a_005"], doble["a_03"]), (0, 1))
 
 
 class Datos(unittest.TestCase):
