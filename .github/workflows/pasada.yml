@@ -38,7 +38,7 @@ jobs:
       - id: toca
         name: ¿Toca pasada?
         run: |
-          ultima=$(find bitacora/pasadas -name '*.json' -printf '%f\n' 2>/dev/null | sort | tail -n 1)
+          ultima=$(find bitacora -path '*/pasadas/*' -name '*.json' -printf '%f\n' | sort | tail -n 1)
           horas=999
           if [ -n "$ultima" ]; then
             fecha=$(sed -E 's/^(.{4})(..)(..)T(..)(..)(..)Z.*/\1-\2-\3 \4:\5:\6/' <<<"$ultima")
