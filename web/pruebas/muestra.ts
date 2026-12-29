@@ -55,6 +55,8 @@ export function bandeja(ahora: number, horasDeEdad: number): Bandeja {
         probabilidad: 9e-6 / (i + 1),
       }),
     ),
+    // Se cruza otra vez con el de la maniobra: cuenta con ella, no aparte.
+    alerta(ahora, {horas: 31.6, otro: 2, propuesta: 'VIGILAR', motivos: ['PROBABILIDAD_MEDIA'], probabilidad: 8e-6}),
     alerta(ahora, {horas: 70, otro: 60, propuesta: 'VIGILAR', motivos: ['CRUCE_LENTO'], probabilidad: null}),
     ...Array.from({length: 35}, (_, i) =>
       alerta(ahora, {
@@ -86,8 +88,32 @@ export function bandeja(ahora: number, horasDeEdad: number): Bandeja {
     cribado: {objetos: 29_545, vigilados: 59, parejas: 249_732, acercamientos: 1_729, segundos: 45.85},
     examen: {desde: new Date(ahora - 9 * HORA).toISOString(), objetos: 24_613, objetosIguales: 5_812, tramos: [tramo(24, 40), tramo(72, 130), tramo(168, 280)]},
     propuestas: {MANIOBRA: 2, VIGILAR: 63, DESCARTAR: 40},
+    maniobras: [
+      {
+        alerta: '1-2-30',
+        plan: {
+          impulso: {momento: new Date(ahora + 26 * HORA).toISOString(), metrosPorSegundo: 0.02},
+          vueltasAntes: 2.5,
+          probabilidad: 4e-7,
+          distanciaKm: 1.9,
+          cambioAlturaKm: 0.036,
+          parejas: 9_814,
+          descartadas: 1,
+        },
+      },
+    ],
     registro: {pasadas: 5, primera: new Date(ahora - 60 * HORA).toISOString(), predicciones: 8_640},
     aciertos: [{horas: 24, cerradas: 210, anunciadas: 188, errorMedianoKm: 0.62, cercanas: 9, cercanasAvisadas: 7, cercanasDescartadas: 1}],
     alertas,
   };
+}
+
+/** Dos órbitas circulares que se cruzan sobre el ecuador. */
+export function recorrido() {
+  const camino = (inclinacion: number) =>
+    Array.from({length: 31}, (_, i) => {
+      const angulo = ((i - 15) * 180 * 2 * Math.PI) / 5700;
+      return [Math.cos(angulo), Math.sin(angulo) * Math.cos(inclinacion), Math.sin(angulo) * Math.sin(inclinacion)].map((x) => Math.round(6900 * x));
+    }).flat();
+  return {tca: new Date().toISOString(), pasoSegundos: 180, nombres: ['PRUEBA-1', 'OTRO 2'], km: [camino(1.7), camino(0.9)]};
 }

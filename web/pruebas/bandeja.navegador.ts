@@ -1,6 +1,6 @@
 import {AxeBuilder} from '@axe-core/playwright';
 import {expect, type Page, test as base} from '@playwright/test';
-import {bandeja, descartadas} from './muestra.ts';
+import {bandeja, descartadas, recorrido} from './muestra.ts';
 
 /** Cada prueba falla también si algo rompe la política de seguridad, escribe un error o sale de este servidor. */
 const test = base.extend<{pagina: Page}>({
@@ -35,6 +35,8 @@ test('separa por urgencia y explica cada alerta', async ({pagina}, info) => {
   await seccion(pagina, /^Preparar una maniobra/).locator('summary').click();
   await expect(pagina.getByText('1 entre 4.300, pasa de 1 entre 10.000')).toBeVisible();
   await expect(pagina.getByRole('img', {name: /^Dibujo del cruce: 330 m/})).toBeVisible();
+  await expect(pagina.getByText('Acelerar 2 cm/s')).toBeVisible();
+  await expect(pagina.getByText('Se cruzan otra vez esta semana')).toBeVisible();
   expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await pagina.screenshot({path: `capturas/${info.project.name}.png`, fullPage: true});
 });
@@ -77,6 +79,25 @@ test('recuerda en este navegador lo ya mirado', async ({pagina}) => {
   // Otra visita con los mismos datos.
   await pagina.reload();
   await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Quedan 26 alertas por mirar, de 27');
+});
+
+test('enseña el cruce en el globo', async ({pagina}, info) => {
+  test.slow();
+  await pagina.route('**/datos/globo.json', (r) => r.fulfill({json: {'1-2-30': recorrido()}}));
+  await abrir(pagina);
+  await seccion(pagina, /^Preparar una maniobra/).locator('summary').click();
+  await pagina.getByRole('link', {name: 'Ver el cruce en el globo'}).click();
+  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('PRUEBA-1 y OTRO 2');
+  await expect(pagina.getByRole('status')).toHaveText('En el cruce, casi en el mismo sitio.');
+  await pagina.waitForSelector('body[data-listo]', {timeout: 60_000});
+  await pagina.screenshot({path: `capturas/${info.project.name}-globo.png`, fullPage: true});
+
+  await pagina.getByLabel('Tiempo').press('Home');
+  await expect(pagina.getByRole('status')).toHaveText(/^45 minutos antes del cruce, a [\d.]+ km uno del otro\.$/);
+  expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  await pagina.goto('./globo.html#ninguno');
+  await expect(pagina.getByRole('status')).toContainText('ya no está en la bandeja');
 });
 
 test('avisa de los datos antiguos y retira los caducados', async ({pagina}) => {

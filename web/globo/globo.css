@@ -1,0 +1,117 @@
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('letra.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0c181d;
+  color: #e3ebea;
+  font: 400 1.0625rem/1.5 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+header,
+main > :not(#globo) {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem;
+}
+
+a {
+  color: #7ccfda;
+}
+
+h1 {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+  line-height: 1.2;
+}
+
+#estado {
+  margin: 0.25rem 0 0;
+  min-height: 1.6em;
+}
+
+#globo {
+  height: 62vh;
+  min-height: 20rem;
+  background: #000;
+}
+
+#globo .cesium-widget,
+#globo canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#mandos {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding-block: 1rem;
+}
+
+#mandos[hidden] {
+  display: none;
+}
+
+#mandos input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #ff9466;
+}
+
+button {
+  min-width: 6rem;
+  min-height: 2.75rem;
+  border: 1px solid #a3b7bf;
+  border-radius: 0.4rem;
+  background: #13232a;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #7ccfda;
+  outline-offset: 2px;
+}
+
+.leyenda .uno,
+.leyenda .otro {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: #ff9466;
+}
+
+.leyenda .otro {
+  margin-left: 1rem;
+  background: #e3ebea;
+}
+
+#creditos,
+.fuente {
+  color: #a3b7bf;
+  font-size: 0.9375rem;
+}
+
+#creditos a {
+  color: inherit;
+}
+
+.cesium-credit-lightbox-overlay,
+.cesium-credit-expand-link {
+  display: none;
+}

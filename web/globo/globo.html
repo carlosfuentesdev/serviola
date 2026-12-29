@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>El cruce en el globo · Serviola</title>
+    <link rel="icon" type="image/svg+xml" href="icono.svg" />
+    <link rel="stylesheet" href="globo/globo.css" />
+    <script type="module" src="globo/globo.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="./">Volver a la bandeja</a>
+      <h1 id="titulo">El cruce en el globo</h1>
+      <p id="estado" role="status">Cargando el globo…</p>
+    </header>
+    <main>
+      <div id="globo" role="img" aria-label="La Tierra"></div>
+      <div id="mandos" hidden>
+        <button type="button" id="mover">Mover</button>
+        <label for="minuto">Tiempo</label>
+        <input type="range" id="minuto" min="-45" max="45" step="any" value="0" />
+      </div>
+      <p class="leyenda"><span class="uno"></span> <span id="uno">El satélite</span> <span class="otro"></span> <span id="otro">El otro objeto</span></p>
+      <p>
+        Son los tres cuartos de hora de antes y de después del cruce, vistos desde la Tierra. Los dos se mueven a unos 7,5 km/s. Los puntos se dibujan mucho
+        más grandes que los satélites, y a esta escala parece que se tocan aunque pasen a kilómetros.
+      </p>
+      <div id="creditos"></div>
+      <p class="fuente">Mapa: Natural Earth II, de dominio público.</p>
+    </main>
+  </body>
+</html>
