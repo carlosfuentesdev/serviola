@@ -1,0 +1,136 @@
+# Decisiones
+
+Por qué Serviola es como es, qué se ha medido y qué contaría como un fracaso. Las cifras llevan fecha. Lo que aún no está hecho, se dice.
+
+## La idea
+
+Quien opera un satélite recibe muchos más avisos de posible choque de los que puede revisar, y casi ninguno exige moverse. Serviola los ordena,
+propone **descartar, vigilar o preparar una maniobra**, y explica por qué.
+
+Está pensada para un equipo pequeño sin departamento de vigilancia espacial, y para quien quiera entender cómo se decide con información
+incompleta. Es un caso propio con datos públicos: no hay cliente.
+
+## Dos carriles que no se mezclan
+
+| | Hoy | Avisos reales de la ESA |
+|---|---|---|
+| Datos | CelesTrak | [Avisos anónimos de 2015 a 2019](https://zenodo.org/records/4463683), CC BY 4.0 |
+| Incertidumbre | Estimada aquí | La que trae cada aviso |
+| Qué es acertar | La última estimación propia antes del cruce | El riesgo del último aviso |
+| Para qué sirve | Verlo vivo y medirlo día a día | Medir si predecir y decidir funciona |
+
+Comparten el cálculo de la probabilidad y la forma de decidir. No comparten parámetros aprendidos ni cifras de acierto.
+
+## Decisiones y alternativas
+
+| Decisión | Elegido | Descartado | Por qué |
+|---|---|---|---|
+| Origen de las alertas | Cribado propio, con SOCRATES de examen | Copiar SOCRATES | No da la geometría del cruce, necesaria para la incertidumbre y las maniobras |
+| Método de cribado | Filtro por altura, pasos de 60 s y ajuste fino | Detector de Orekit pareja a pareja | Son unas 250.000 parejas |
+| Catálogo | Tres consultas de CelesTrak | Space-Track | Exige cuenta y limita la redistribución |
+| Formato | CSV | Líneas TLE | El TLE no admite números de catálogo de seis cifras, y ya hay satélites españoles que los tienen |
+| Probabilidad | Tres métodos de Orekit y el peor caso | Un único método | Si discrepan, la ficha debe decirlo |
+| Explicación | Reglas sobre los números del cálculo | Un modelo de lenguaje | Tiene que ser exacta y repetible |
+| Web | Estática | Un servidor | No hace falta: los datos cambian dos veces al día |
+| Vista principal | Dibujo plano del cruce | Un globo 3D de entrada | Explica mejor el riesgo y funciona en el móvil |
+
+### Spring Batch y PostgreSQL, si la web es estática
+
+No hay nada encendido entre pasadas. Se usan como proceso por lotes, por tres razones:
+
+- **Seguir sin volver a descargar.** CelesTrak pide una sola descarga por actualización. Spring Batch sabe qué paso terminó, y una pasada cortada
+  continúa con lo ya bajado.
+- **Una historia que no se contradice.** La base impide que una alerta tenga dos versiones vigentes a la vez.
+- **Contrastar lo dicho con lo ocurrido** son consultas entre fechas, el terreno de SQL.
+
+PostgreSQL nace en cada pasada, carga la historia desde la rama [`bitacora`](https://github.com/carlosfuentesdev/serviola/tree/bitacora) y muere al acabar.
+
+## Lo medido antes de construir
+
+29 de diciembre de 2026, en GitHub Actions. Si alguna de estas pruebas hubiera salido mal, el diseño habría cambiado.
+
+| Riesgo | Condición | Resultado |
+|---|---|---|
+| CelesTrak bloquea a GitHub | Las cinco descargas llegan | 5 de 5 |
+| Java tarda demasiado | Siete días en pocos minutos | 31 s para 249.744 parejas entre 29.545 objetos |
+| Cargar la historia es lento | Un año en menos de 60 s | 1.277.500 filas en 39 s |
+| La pasada no se reanuda | Sigue sin volver a descargar | [Pasada cortada a propósito y retomada](https://github.com/carlosfuentesdev/serviola/actions/runs/52565656976) |
+| El globo no cabe en una política de seguridad estricta | Ninguna infracción | Ninguna, tras quitarle los estilos en línea |
+
+## Cribado: contra qué se compara
+
+SOCRATES dice qué antigüedad tenían los datos de cada objeto. Solo se comparan los cruces en los que los dos objetos tenían los mismos datos aquí y
+allí; los demás no dicen nada del método. Se miran las dos mitades: lo que se escapa y lo que sobra.
+
+Primera pasada, 29 de diciembre de 2026:
+
+| Horizonte | Cruces en SOCRATES | Comparables | Encontrados | De más |
+|---|---:|---:|---:|---:|
+| 24 horas | 243 | 10 | 10 | 0 |
+| 72 horas | 781 | 27 | 27 | 0 |
+| 7 días | 1.696 | 46 | 46 | 0 |
+
+Hay pocos comparables porque las dos fotos del catálogo eran de horas distintas. La web enseña esta tabla en cada pasada.
+
+## La propuesta, versión `umbrales-1`
+
+- **Preparar una maniobra** si la probabilidad estimada llega a 1 entre 10.000. Es el umbral que cita el
+  [artículo de la ESA](https://arxiv.org/abs/2008.03069) para muchas misiones en órbita baja.
+- **Vigilar** si pasa de 1 entre un millón, si el peor caso llega a 1 entre 10.000, si los objetos se cruzan muy despacio o si los datos son demasiado
+  malos para saberlo. Una probabilidad baja por culpa de unos datos malos **no** cuenta como segura.
+- **Descartar** el resto.
+
+La incertidumbre sale de comparar fotos viejas del catálogo con otras más nuevas. De momento son seis fotos: es provisional.
+
+## Registro a ciegas
+
+Cada predicción se guarda en la rama `bitacora` antes del cruce, con la versión del método. A esa rama solo se puede añadir. Cuando el cruce pasa, se
+compara lo dicho con la última estimación. Los intentos sin datos también quedan apuntados.
+
+## Qué contaría como fracaso
+
+Fijado el 29 de diciembre de 2026, antes de escribir el código.
+
+| Prueba | Fracaso si | Entonces |
+|---|---|---|
+| Cribado | Encuentra menos del 99 % con los mismos datos | No se publica como propio |
+| Probabilidad | Menos del 90 % de los avisos graves de la ESA a 0,05 en escala logarítmica | No se avanza sin entender la causa |
+| Predicción | El intervalo de la mejora incluye el cero | Se dice, y la web usa la línea base |
+| Intervalos del 90 % | Aciertan menos del 87 % o más del 93 % | Se recalibran o se quitan |
+| Decisión | No ahorra trabajo a igualdad de alertas graves perdidas | Se dice, y se usa el umbral fijo |
+| Carril «hoy» | No mejora a «la distancia no cambia» | La bandeja ordena por el peor caso y lo avisa |
+
+Un aviso de honestidad: en una exploración previa ya se miró la prueba oficial de la ESA. Desde entonces todo se decide con validación cruzada, y
+esa prueba se mirará una vez más, con la configuración congelada en un commit.
+
+## Cuando algo falla
+
+| Fallo | Qué pasa |
+|---|---|
+| GitHub retrasa o se salta una tarea | Hay seis disparos al día para dos pasadas |
+| CelesTrak no responde | No se insiste. Queda apuntado, la web sigue con los datos anteriores y dice su edad |
+| Formato o recuento extraño | El fichero se aparta y no se publica nada nuevo |
+| Dos pasadas seguidas mal | Se abre una incidencia, que se cierra sola al arreglarse |
+| 36 horas sin datos nuevos | La web lo avisa |
+| 4 días | La web retira la bandeja, porque las alertas caducan |
+
+## Seguridad
+
+No hay claves en el proyecto. Las acciones van fijadas por SHA y la imagen de PostgreSQL, por huella. Cada tarea tiene los permisos mínimos, y la única
+que escribe en el repo no ejecuta código del proyecto. Las descargas tienen límite de tamaño y de tiempo, y no siguen redirecciones.
+
+## Límites
+
+- **No sirve para operar satélites.** Los datos públicos tienen errores de cientos de metros a muchos kilómetros. Quien opera un satélite tiene otros mejores.
+- No es un encargo ni un consejo. Los satélites son reales y se nombran como en el catálogo público, sin valorar el trabajo de nadie.
+- «Preparar una maniobra» es una simulación: qué convendría si ese satélite pudiera maniobrar. Muchos pequeños no llevan motor.
+- El tamaño de los objetos es casi siempre supuesto.
+- Los satélites de Starlink maniobran solos y los datos públicos los sitúan mal. Muchas alertas con ellos se resuelven sin que nadie haga nada.
+- «Lo que pasó» nunca es un choque: es la última estimación antes del cruce.
+- Quedan fuera los geoestacionarios, que se cruzan demasiado despacio para este cálculo.
+- Falta en torno al 2 % de los avisos, porque el otro objeto no sale en las consultas que se usan.
+
+## Fuentes
+
+CelesTrak: [política de uso](https://celestrak.org/usage-policy.php), [formatos](https://celestrak.org/NORAD/documentation/gp-data-formats.php) y
+[SOCRATES](https://celestrak.org/SOCRATES/). ESA: [datos](https://zenodo.org/records/4463683) y [artículo](https://arxiv.org/abs/2008.03069).
