@@ -95,7 +95,8 @@ test('se puede decidir con casos reales y ver cómo acabaron', async ({pagina}) 
   const antes = await evaluacion.locator('circle').count();
   for (let caso = 1; caso <= 24; caso++) {
     await evaluacion.getByRole('button', {name: 'Sí, la revisaría'}).click();
-    if (caso === 1) expect(await evaluacion.locator('circle').count()).toBeGreaterThan(antes);
+    // Al decidir aparecen los avisos que faltaban. Se espera a que se pinten.
+    if (caso === 1) await expect.poll(() => evaluacion.locator('circle').count()).toBeGreaterThan(antes);
     await evaluacion.getByRole('button', {name: caso < 24 ? 'Siguiente caso' : 'Ver el resultado'}).click();
   }
   // La mitad acabó mal, y se ha dicho siempre que sí.

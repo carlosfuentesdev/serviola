@@ -96,6 +96,14 @@ def medir(d):
                     lambda k, n=nota, c=cerca, b=notas[BASE]: metricas.precision_media(c[k], n[k]) - metricas.precision_media(c[k], b[k]) if c[k].any() else None,
                     veces=1000,
                 )
+            if nombre == "aprendido":
+                # Un modelo aprendido solo se queda si le gana también al físico, que es más simple.
+                fila["mejora_sobre_fisico"] = fila["precision_media"] - metricas.precision_media(cerca, notas["fisico"])
+                fila["mejora_sobre_fisico_ic"] = metricas.remuestrear(
+                    parejas,
+                    lambda k, n=nota, c=cerca, b=notas["fisico"]: metricas.precision_media(c[k], n[k]) - metricas.precision_media(c[k], b[k]) if c[k].any() else None,
+                    veces=1000,
+                )
             filas.append(fila)
         resultado[int(antelacion)] = {
             "cruces": len(t),
@@ -143,6 +151,7 @@ def informe(r):
                     for m in a["modelos"]
                 ],
             ),
+            f"Los árboles, frente al modelo físico: {_n(a['modelos'][-1]['mejora_sobre_fisico'])} ({_ic(a['modelos'][-1]['mejora_sobre_fisico_ic'])}).",
             *(
                 f"¿Son de fiar las probabilidades? {NOMBRES[n]}:\n\n"
                 + _tabla(

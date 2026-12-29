@@ -15,6 +15,11 @@ qué es así y qué resultados contarían como fracaso.
 **No sirve para operar satélites.** Usa datos públicos, con errores de cientos de metros a muchos kilómetros. Es un caso propio, no el
 encargo de ningún operador.
 
+## ¿Sirve?
+
+Con los avisos reales que publicó la ESA, [nuestros modelos no demuestran predecir mejor](docs/evaluacion/informe.md) que fijarse en el último aviso. Por eso la
+bandeja no los usa.
+
 ## Compilar
 
 Hace falta Java 25 y Maven.

@@ -78,7 +78,7 @@ class PasadaTest {
     assertThat(alertas).isPositive();
     assertThat(bandeja.at("/cribado/objetos").asInt()).isEqualTo(5);
     assertThat(bandeja.at("/fuentes").size()).isEqualTo(6);
-    assertThat(bandeja.at("/metodo").asString()).isEqualTo("umbrales-2");
+    assertThat(bandeja.at("/metodo").asString()).isEqualTo("umbrales-3");
     for (JsonNode a : List.of(bandeja.get("alertas"), descartadas).stream().flatMap(JsonNode::valueStream).toList()) {
       assertThat(a.at("/principal/tamano").asString()).isEqualTo("CATALOGO");
       assertThat(a.at("/principal/radioM").asDouble() + a.at("/otro/radioM").asDouble()).isCloseTo(a.get("radioM").asDouble(), within(1e-3));

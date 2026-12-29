@@ -85,6 +85,6 @@ class ReglaPorUmbralesTest {
     }
     assertThat(Incertidumbre.de("STARLINK-5125")).isEqualTo(Incertidumbre.STARLINK);
     assertThat(Incertidumbre.de("LUR-1")).isEqualTo(Incertidumbre.RESTO);
-    assertThat(Incertidumbre.RESTO.a(2).transversalKm()).isCloseTo(1.348, within(1e-12));
+    assertThat(Incertidumbre.RESTO.a(1.99).transversalKm()).isCloseTo(1.746, within(1e-12));
   }
 }

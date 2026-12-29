@@ -50,7 +50,7 @@ public final class Tamanos {
   }
 
   /**
-   * Valores centrales de lo que hay en órbita, medidos el 30/12/2026. En GCAT, la mitad de los satélites que no son Starlink tiene menos de 2,5 m
+   * Valores centrales de lo que hay en órbita, medidos el 29/12/2026. En GCAT, la mitad de los satélites que no son Starlink tiene menos de 2,5 m
    * de radio, y la mitad de los cohetes, menos de 2,1. Los restos tienen una mediana de 0,07 m por radar, que ve menos de lo que ocupan: se toma el doble.
    */
   private static double habitual(Satcat.Tipo tipo) {

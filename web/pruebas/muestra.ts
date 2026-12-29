@@ -83,7 +83,7 @@ export function bandeja(ahora: number, horasDeEdad: number): Bandeja {
   });
   return {
     pasada: new Date(ahora - horasDeEdad * HORA).toISOString(),
-    metodo: 'umbrales-2',
+    metodo: 'umbrales-3',
     codigo: 'local',
     cribado: {objetos: 29_545, vigilados: 59, parejas: 249_732, acercamientos: 1_729, segundos: 45.85},
     examen: {desde: new Date(ahora - 9 * HORA).toISOString(), objetos: 24_613, objetosIguales: 5_812, tramos: [tramo(24, 40), tramo(72, 130), tramo(168, 280)]},
