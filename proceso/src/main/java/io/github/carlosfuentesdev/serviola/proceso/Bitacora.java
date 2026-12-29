@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 /**
  * Registro de todo lo dicho, en ficheros de una rama a la que solo se añade.
  *
- * <p>Cada pasada deja dos ficheros nuevos: un resumen y sus predicciones. El commit es anterior a los cruces, y eso demuestra que las predicciones
+ * <p>Cada pasada deja dos ficheros nuevos: un resumen y sus predicciones. Un intento sin datos deja uno, con el motivo. El commit es anterior a los cruces, y eso demuestra que las predicciones
  * se hicieron antes.
  */
 @Component
@@ -21,10 +21,12 @@ class Bitacora {
 
   private final Path pasadas;
   private final Path predicciones;
+  private final Path fallos;
 
   Bitacora(Ajustes ajustes) {
     pasadas = ajustes.bitacora().resolve("pasadas");
     predicciones = ajustes.bitacora().resolve("predicciones");
+    fallos = ajustes.bitacora().resolve("fallos");
   }
 
   void cargar(Historia historia) throws IOException, SQLException {
@@ -52,6 +54,13 @@ class Bitacora {
       historia.escribirPredicciones(destino);
     }
     Files.writeString(json, resumen);
+  }
+
+  /** Deja constancia de un intento que se quedó sin datos. */
+  void anotarFallo(Instant momento, String intento) throws IOException {
+    var fichero = fichero(fallos, momento, ".json");
+    Files.createDirectories(fichero.getParent());
+    Files.writeString(fichero, intento);
   }
 
   private List<Path> resumenes() throws IOException {

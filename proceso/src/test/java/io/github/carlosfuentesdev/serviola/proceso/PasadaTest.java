@@ -118,12 +118,15 @@ class PasadaTest {
   @Test
   void anteUna403NoInsisteYLaSiguienteSoloPideLoQueFalta() throws Exception {
     celestrak.respuesta.put(Fuente.COHETES, 403);
-    assertThat(lanzar("")).isEqualTo(1);
+    assertThat(lanzar("")).isEqualTo(Lanzador.SIN_DATOS);
     assertThat(celestrak.peticiones).hasSize(3);
+    assertThat(leer("datos/web/intento.json").get("motivo").asString()).contains("403");
+    assertThat(Files.readString(unico("bitacora/fallos", ".json"))).contains("403");
 
     celestrak.respuesta.clear();
     assertThat(lanzar("")).isZero();
     assertThat(celestrak.peticiones).hasSize(6);
+    assertThat(leer("datos/web/intento.json").get("motivo").isNull()).isTrue();
   }
 
   @Test
@@ -136,9 +139,10 @@ class PasadaTest {
   @Test
   void unosDatosRarosSeApartanYNoSeRetoman() throws Exception {
     celestrak.contenido.put(Fuente.RESTOS, "<html>Mantenimiento</html>");
-    assertThat(lanzar("")).isEqualTo(1);
+    assertThat(lanzar("")).isEqualTo(Lanzador.SIN_DATOS);
     assertThat(carpeta.resolve("datos/cuarentena/restos.csv.gz")).exists();
-    assertThat(carpeta.resolve("bitacora")).doesNotExist();
+    assertThat(carpeta.resolve("bitacora/pasadas")).doesNotExist();
+    unico("bitacora/fallos", ".json");
     assertThat(consultar("select count(*) from batch_job_execution where status = 'ABANDONED'")).isEqualTo(1);
   }
 
