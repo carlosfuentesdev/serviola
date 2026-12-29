@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {dibujar, redondo} from '../src/app/geometria.ts';
-import {distancia, duracion, explicar, frescura, grupoDe, parejas, unoEntre} from '../src/app/texto.ts';
+import {describirPlan, distancia, duracion, explicar, frescura, grupoDe, parejas, unoEntre} from '../src/app/texto.ts';
 import {alerta} from './muestra.ts';
 
 const AHORA = Date.UTC(2026, 11, 30, 12);
@@ -45,7 +45,7 @@ test('lo que aún no se puede saber no se mezcla con lo que hay que vigilar', ()
   assert.equal(grupo(['CRUCE_LENTO'], null), 'vigilar');
 });
 
-test('los cruces de la misma pareja se juntan y manda el más probable', () => {
+test('los cruces de la misma pareja se juntan y manda el más urgente', () => {
   const cruce = (horas: number, otro: number, probabilidad: number | null) =>
     alerta(AHORA, {horas, otro, propuesta: 'VIGILAR', motivos: ['PROBABILIDAD_MEDIA'], probabilidad});
   const juntas = parejas([cruce(8, 1, 1e-6), cruce(4, 2, null), cruce(6, 1, 5e-6), cruce(3, 1, 2e-6)]);
@@ -53,6 +53,27 @@ test('los cruces de la misma pareja se juntan y manda el más probable', () => {
     ['90001-95001', '1-1-6', ['1-1-3', '1-1-8']],
     ['90001-95002', '1-2-4', []],
   ]);
+});
+
+test('una pareja va donde es más urgente, aunque otro cruce sea más probable', () => {
+  const vigilar = alerta(AHORA, {horas: 5, otro: 1, propuesta: 'VIGILAR', motivos: ['PROBABILIDAD_BAJA', 'PEOR_CASO_ALTO'], probabilidad: 1e-9});
+  const sinDatos = alerta(AHORA, {horas: 9, otro: 1, propuesta: 'VIGILAR', motivos: ['PROBABILIDAD_BAJA', 'DATOS_IMPRECISOS'], probabilidad: 9e-7});
+  assert.deepEqual(parejas([sinDatos, vigilar]).map((p) => p.peor.id), [vigilar.id]);
+});
+
+test('la maniobra se cuenta con el verbo que toca', () => {
+  const plan = {
+    impulso: {momento: new Date(AHORA).toISOString(), metrosPorSegundo: -0.05},
+    vueltasAntes: 0.5,
+    probabilidad: 0,
+    distanciaKm: null,
+    cambioAlturaKm: -0.09,
+    parejas: 9_814,
+    descartadas: 0,
+  };
+  const frases = describirPlan({alerta: 'x', plan}).join(' ');
+  assert.match(frases, /^Frenar 5 cm\/s .* 0,5 vueltas .* bajaría 90 m .* Ya no pasarían a menos de 5 km\. .* 9\.814 parejas/);
+  assert.match(describirPlan({alerta: 'x', plan: null}).join(' '), /^Ninguno/);
 });
 
 test('cada motivo se explica con sus cifras', () => {

@@ -64,7 +64,7 @@ const DE_UNA_VEZ = 15;
             <p class="columnas" aria-hidden="true"><span>Satélite y con qué se cruza</span><span>Cuándo</span><span>Probabilidad de choque</span><span>Distancia</span></p>
             <ul class="filas">
               @for (p of maniobra(); track p.clave) {
-                <li><app-fila [pareja]="p" [ahora]="ahora()" /></li>
+                <li><app-fila [pareja]="p" [ahora]="ahora()" [hayAnterior]="hayAnterior()" [maniobra]="planes().get(p.peor.id)" /></li>
               } @empty {
                 <li class="vacio">Ninguna ahora mismo.</li>
               }
@@ -77,7 +77,7 @@ const DE_UNA_VEZ = 15;
             <p class="columnas" aria-hidden="true"><span>Satélite y con qué se cruza</span><span>Cuándo</span><span>Probabilidad de choque</span><span>Distancia</span></p>
             <ul class="filas">
               @for (p of vigilar().slice(0, verVigilar()); track p.clave) {
-                <li><app-fila [pareja]="p" [ahora]="ahora()" /></li>
+                <li><app-fila [pareja]="p" [ahora]="ahora()" [hayAnterior]="hayAnterior()" /></li>
               } @empty {
                 <li class="vacio">Ninguna ahora mismo.</li>
               }
@@ -96,7 +96,7 @@ const DE_UNA_VEZ = 15;
             @if (verSinDatos()) {
               <ul class="filas">
                 @for (p of sinDatos().slice(0, verSinDatos()); track p.clave) {
-                  <li><app-fila [pareja]="p" [ahora]="ahora()" /></li>
+                  <li><app-fila [pareja]="p" [ahora]="ahora()" [hayAnterior]="hayAnterior()" /></li>
                 }
               </ul>
             }
@@ -117,7 +117,7 @@ const DE_UNA_VEZ = 15;
             @if (descartadas()) {
               <ul class="filas">
                 @for (p of parejasDescartadas().slice(0, verDescartadas()); track p.clave) {
-                  <li><app-fila [pareja]="p" [ahora]="ahora()" /></li>
+                  <li><app-fila [pareja]="p" [ahora]="ahora()" [hayAnterior]="hayAnterior()" /></li>
                 }
               </ul>
               @if (parejasDescartadas().length > verDescartadas()) {
@@ -176,10 +176,13 @@ export class Raiz {
   );
   protected readonly futuras = computed(() => this.delSatelite(this.sinPasar()));
 
-  private readonly grupos = computed(() => Map.groupBy(this.futuras(), grupoDe));
-  protected readonly maniobra = computed(() => parejas(this.grupos().get('maniobra') ?? []));
-  protected readonly vigilar = computed(() => parejas(this.grupos().get('vigilar') ?? []));
-  protected readonly sinDatos = computed(() => parejas(this.grupos().get('sinDatos') ?? []));
+  /** Primero se juntan las parejas y después se reparten: así cada una sale una sola vez, donde es más urgente. */
+  private readonly grupos = computed(() => Map.groupBy(parejas(this.futuras()), (p) => grupoDe(p.peor)));
+  protected readonly maniobra = computed(() => this.grupos().get('maniobra') ?? []);
+  protected readonly vigilar = computed(() => this.grupos().get('vigilar') ?? []);
+  protected readonly sinDatos = computed(() => this.grupos().get('sinDatos') ?? []);
+  protected readonly planes = computed(() => new Map((this.bandeja()?.maniobras ?? []).map((m) => [m.alerta, m])));
+  protected readonly hayAnterior = computed(() => (this.bandeja()?.registro.pasadas ?? 0) > 0);
   protected readonly parejasDescartadas = computed(() =>
     parejas(this.delSatelite((this.descartadas() ?? []).filter((a) => Date.parse(a.tca) > this.ahora()))),
   );

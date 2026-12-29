@@ -1,6 +1,7 @@
 import {Component, computed, inject, input, signal} from '@angular/core';
 import {Cruce} from './cruce';
-import {cambio, conDecimal, distancia, duracion, explicar, fecha, grupoDe, type Pareja, tipo, unoEntre} from './texto';
+import type {Maniobra} from './datos';
+import {cambio, conDecimal, describirPlan, distancia, duracion, explicar, fecha, grupoDe, type Pareja, tipo, unoEntre} from './texto';
 import {Vistas} from './vistas';
 
 /** Una alerta: en una línea lo que hace falta para decidir si se mira, y dentro el porqué. */
@@ -29,11 +30,18 @@ import {Vistas} from './vistas';
                 <li>{{ explicar(m, a()) }}</li>
               }
             </ul>
-            <p>{{ cambio(a()) }}</p>
+            <p>{{ cambio(a(), hayAnterior()) }}</p>
+            @if (maniobra(); as m) {
+              <h3>Qué maniobra bastaría</h3>
+              @for (frase of describirPlan(m); track frase) {
+                <p>{{ frase }}</p>
+              }
+              <p class="nota">Es una simulación: supone que el satélite puede maniobrar y que lo hace a la perfección.</p>
+            }
             @if (pareja().resto.length) {
               <p>
-                Se cruzan otras {{ pareja().resto.length === 1 ? 'una vez' : pareja().resto.length + ' veces' }} con la misma propuesta. Esta es la más
-                probable. Las otras: {{ otras() }}.
+                Se cruzan {{ pareja().resto.length === 1 ? 'otra vez' : 'otras ' + pareja().resto.length + ' veces' }} esta semana, con menos urgencia:
+                {{ otras() }}.
               </p>
             }
             <button type="button" class="boton" [attr.aria-pressed]="vista()" (click)="vistas.cambiar(a())">
@@ -96,6 +104,8 @@ import {Vistas} from './vistas';
 export class FilaPareja {
   readonly pareja = input.required<Pareja>();
   readonly ahora = input.required<number>();
+  readonly maniobra = input<Maniobra>();
+  readonly hayAnterior = input(true);
 
   protected readonly TITULOS = {
     maniobra: 'Por qué preparar una maniobra',
@@ -109,6 +119,7 @@ export class FilaPareja {
   protected readonly fecha = fecha;
   protected readonly explicar = explicar;
   protected readonly cambio = cambio;
+  protected readonly describirPlan = describirPlan;
   protected readonly tipo = tipo;
 
   protected readonly vistas = inject(Vistas);

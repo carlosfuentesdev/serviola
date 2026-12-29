@@ -35,6 +35,8 @@ test('separa por urgencia y explica cada alerta', async ({pagina}, info) => {
   await seccion(pagina, /^Preparar una maniobra/).locator('summary').click();
   await expect(pagina.getByText('1 entre 4.300, pasa de 1 entre 10.000')).toBeVisible();
   await expect(pagina.getByRole('img', {name: /^Dibujo del cruce: 330 m/})).toBeVisible();
+  await expect(pagina.getByText('Acelerar 2 cm/s')).toBeVisible();
+  await expect(pagina.getByText('Se cruzan otra vez esta semana')).toBeVisible();
   expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await pagina.screenshot({path: `capturas/${info.project.name}.png`, fullPage: true});
 });
