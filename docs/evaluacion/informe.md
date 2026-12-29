@@ -1,6 +1,6 @@
 # Evaluación con los avisos reales de la ESA
 
-Ejecutada el 2026-12-29 con el código `ba4afdd`. Se repite con `python -m serviola_evaluacion`, en `evaluacion/`.
+Ejecutada el 2026-12-29 con el código `00c418f`. Se repite con `python -m serviola_evaluacion`, en `evaluacion/`.
 
 La pregunta: con lo que se sabe **dos días antes** del cruce, ¿se puede saber si el último aviso será grave (más de 1 entre un millón)?
 
@@ -16,7 +16,7 @@ La pregunta: con lo que se sabe **dos días antes** del cruce, ¿se puede saber 
 |---|---:|---:|---:|---:|
 | Línea base | 0,179 | de 0,125 a 0,265 |  |  |
 | Modelo físico | 0,207 | de 0,146 a 0,307 | 0,028 | de -0,018 a 0,080 |
-| LightGBM | 0,242 | de 0,163 a 0,355 | 0,063 | de -0,010 a 0,144 |
+| Árboles potenciados (scikit-learn) | 0,218 | de 0,151 a 0,328 | 0,039 | de -0,027 a 0,116 |
 
 Con la puntuación del reto de la ESA:
 
@@ -24,7 +24,27 @@ Con la puntuación del reto de la ESA:
 |---|---:|---:|---:|---:|---:|
 | Línea base | 0,804 | 0,330 | 0,411 | 47 de 66 | 308 |
 | Modelo físico | 0,776 | 0,326 | 0,420 | 43 de 66 | 248 |
-| LightGBM | 0,905 | 0,394 | 0,435 | 42 de 66 | 219 |
+| Árboles potenciados (scikit-learn) | 0,981 | 0,399 | 0,407 | 38 de 66 | 203 |
+
+## La prueba oficial
+
+2.167 de sus 2.167 eventos tienen todos los datos; 150 son graves. La proporción de casos graves es mucho mayor que en el entrenamiento, así que sus cifras no se pueden comparar con las de arriba. Una exploración anterior ya la había mirado, y esta es la segunda y última vez.
+
+**Ninguno demuestra una mejora:** el margen incluye el cero. La línea base se queda.
+
+| Modelo | Precisión media | Margen del 95 % | Mejora sobre la línea base | Margen del 95 % |
+|---|---:|---:|---:|---:|
+| Línea base | 0,662 | de 0,574 a 0,742 |  |  |
+| Modelo físico | 0,694 | de 0,612 a 0,769 | 0,032 | de -0,020 a 0,084 |
+| Árboles potenciados (scikit-learn) | 0,649 | de 0,570 a 0,737 | -0,013 | de -0,087 a 0,064 |
+
+Con la puntuación del reto de la ESA:
+
+| Modelo | Puntuación (menos es mejor) | Error | F2 | Graves detectados | Señalados |
+|---|---:|---:|---:|---:|---:|
+| Línea base | 0,694 | 0,513 | 0,739 | 115 de 150 | 178 |
+| Modelo físico | 0,980 | 0,618 | 0,631 | 93 de 150 | 137 |
+| Árboles potenciados (scikit-learn) | 2,210 | 0,988 | 0,447 | 61 de 150 | 82 |
 
 ## ¿Son de fiar las probabilidades?
 
@@ -39,16 +59,16 @@ Modelo físico:
 | 15,0 a 30,0 % | 190 | 22,39 % | 10,00 % |
 | 30,0 a 100,0 % | 93 | 38,99 % | 26,88 % |
 
-LightGBM:
+Árboles potenciados (scikit-learn):
 
 | Probabilidad prevista | Eventos | Media prevista | Ocurrió |
 |---|---:|---:|---:|
-| 0,0 a 0,1 % | 6.797 | 0,03 % | 0,01 % |
-| 0,1 a 1,0 % | 1.035 | 0,31 % | 1,06 % |
-| 1,0 a 5,0 % | 289 | 2,33 % | 5,19 % |
-| 5,0 a 15,0 % | 90 | 8,70 % | 17,78 % |
-| 15,0 a 30,0 % | 42 | 21,23 % | 26,19 % |
-| 30,0 a 100,0 % | 40 | 47,94 % | 30,00 % |
+| 0,0 a 0,1 % | 6.936 | 0,02 % | 0,03 % |
+| 0,1 a 1,0 % | 943 | 0,33 % | 1,38 % |
+| 1,0 a 5,0 % | 253 | 2,27 % | 5,53 % |
+| 5,0 a 15,0 % | 86 | 9,06 % | 18,60 % |
+| 15,0 a 30,0 % | 35 | 22,04 % | 31,43 % |
+| 30,0 a 100,0 % | 40 | 48,56 % | 25,00 % |
 
 Los intervalos del 90 % del modelo físico, sobre el riesgo final:
 
@@ -67,7 +87,7 @@ Qué parte de las alertas hay que revisar para no perder más que una de cada di
 |---|---:|---:|
 | Línea base | 9,4 % (60 de 66) | 100,0 % (66 de 66) |
 | Modelo físico | 12,1 % (60 de 66) | 18,4 % (63 de 66) |
-| LightGBM | 10,1 % (60 de 66) | 12,7 % (63 de 66) |
+| Árboles potenciados (scikit-learn) | 8,8 % (60 de 66) | 13,1 % (63 de 66) |
 
 Dos formas de decidir. La fija revisa lo que hoy es grave. La otra revisa si la probabilidad del modelo físico compensa el coste de equivocarse. El gasto se cuenta en revisiones por cada mil alertas.
 
@@ -81,12 +101,16 @@ Dos formas de decidir. La fija revisa lo que hoy es grave. La otra revisa si la 
 
 ## ¿Coincide nuestra probabilidad con la de la ESA?
 
-Recalculada con la fórmula corta, desde la posición, la velocidad y el error que trae cada aviso, y tomando la mitad del tamaño como radio:
+Recalculada desde la posición, la velocidad y el error que trae cada aviso, con la mitad del tamaño como radio:
 
-| Avisos | Cuántos | A menos de un 12 % | A menos del doble |
-|---|---:|---:|---:|
-| Todos los calculables | 94.571 | 78,6 % | 94,0 % |
-| Riesgo mayor que 1 entre un millón | 10.183 | 89,6 % | 95,3 % |
+| Fórmula | Avisos | Cuántos | A menos de un 12 % | A menos del doble |
+|---|---:|---:|---:|---:|
+| Exacta | Todos | 94.571 | 84,8 % | 96,3 % |
+| Exacta | Graves | 10.183 | 92,0 % | 95,6 % |
+| Corta | Todos | 94.571 | 78,6 % | 94,0 % |
+| Corta | Graves | 10.183 | 89,6 % | 95,3 % |
+
+El mínimo fijado antes de medir era el 90 % de los graves a menos de un 12 %. La primera vez se midió con la fórmula corta y no llegaba. La causa es que supone objetos pequeños frente al error, y algunos no lo son. La bandeja usa la exacta. Los modelos de este informe usan la corta, corregida con la diferencia de cada aviso. De los graves que siguen lejos, el 80 % se desvía lo mismo en todos los avisos del mismo evento: apunta a que la ESA usó un tamaño distinto del que publicó.
 
 ## ¿Compensa esperar?
 
