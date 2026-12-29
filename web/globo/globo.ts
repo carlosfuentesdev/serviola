@@ -42,7 +42,8 @@ async function dibujar(r: Recorrido): Promise<void> {
   elegir('otro').textContent = otro;
   elegir('globo').setAttribute('aria-label', `La Tierra, con el camino de ${uno} y el de ${otro}. Se cruzan en el centro.`);
 
-  buildModuleUrl.setBaseUrl('./globo/cesium/');
+  // Los tipos de Cesium no traen esta función.
+  (buildModuleUrl as unknown as {setBaseUrl(base: string): void}).setBaseUrl('./globo/cesium/');
   Ion.defaultAccessToken = '';
   CreditDisplay.cesiumCredit = new Credit('CesiumJS', true);
   const textura = await TileMapServiceImageryProvider.fromUrl(buildModuleUrl('Assets/Textures/NaturalEarthII'));
