@@ -57,8 +57,14 @@ def descargar(carpeta: Path) -> Path:
         csv.mkdir()
         with zipfile.ZipFile(zip_) as z:
             for nombre in z.namelist():
-                if "kelvins_competition_data/" in nombre and nombre.endswith(".csv"):
+                if "/kelvins_competition_data/" not in nombre:
+                    continue
+                if nombre.endswith(".csv"):
                     (csv / Path(nombre).name).write_bytes(z.read(nombre))
+                elif nombre.endswith("/train_data.zip"):
+                    # El entrenamiento viene en un ZIP dentro del ZIP.
+                    with z.open(nombre) as dentro, zipfile.ZipFile(dentro) as otro:
+                        (csv / "train_data.csv").write_bytes(otro.read("train_data.csv"))
     return csv
 
 
