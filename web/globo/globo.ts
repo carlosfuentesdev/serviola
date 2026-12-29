@@ -79,7 +79,7 @@ async function dibujar(r: Recorrido): Promise<void> {
   };
 
   const centro = enMetros(posicion(r.km[0], r.pasoSegundos, 0));
-  const lejos = innerWidth < 600 ? 26_000_000 : 17_000_000;
+  const lejos = innerWidth < 600 ? 22_000_000 : 25_000_000;
   camara.setView({destination: Cartesian3.multiplyByScalar(Cartesian3.normalize(centro, new Cartesian3()), lejos, new Cartesian3())});
 
   let reloj = 0;
