@@ -17,6 +17,8 @@ const momento = new Intl.DateTimeFormat('es-ES', {
 
 export const cifra = (n: number) => entero.format(n);
 export const conDecimal = (n: number) => decimal.format(n);
+const enPorcentaje = new Intl.NumberFormat('es-ES', {style: 'percent', maximumFractionDigits: 1});
+export const porcentaje = (parte: number) => enPorcentaje.format(parte);
 export const plural = (n: number, uno: string, varios: string) => `${cifra(n)} ${n === 1 ? uno : varios}`;
 
 /** Una probabilidad como «1 entre 4.300», que se entiende mejor que «2,3e-4». */

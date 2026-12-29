@@ -51,6 +51,9 @@ test.describe('accesibilidad', () => {
       await abrir(page);
       await seccion(page, /^Vigilar/).locator('summary').first().click();
       await expect(page.getByRole('heading', {name: 'Por qué vigilarla'})).toBeVisible();
+      const evaluacion = seccion(page, /^¿Se puede predecir/);
+      await evaluacion.getByRole('button', {name: 'Empezar'}).click();
+      await evaluacion.getByRole('button', {name: 'No, la dejaría'}).click();
       const {violations} = await new AxeBuilder({page}).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.html} ${n.failureSummary}`).join(' | ')}`)).toEqual([]);
       if (colorScheme === 'dark') await page.screenshot({path: `capturas/${info.project.name}-oscuro.png`, fullPage: true});
@@ -79,6 +82,24 @@ test('recuerda en este navegador lo ya mirado', async ({pagina}) => {
   // Otra visita con los mismos datos.
   await pagina.reload();
   await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Quedan 26 alertas por mirar, de 27');
+});
+
+test('se puede decidir con casos reales y ver cómo acabaron', async ({pagina}) => {
+  await abrir(pagina);
+  const evaluacion = seccion(pagina, /^¿Se puede predecir/);
+  await expect(evaluacion.getByRole('row')).toHaveCount(4);
+  await evaluacion.getByRole('button', {name: 'Empezar'}).click();
+  await expect(evaluacion.getByRole('heading', {name: 'Caso 1 de 24'})).toBeVisible();
+  const antes = await evaluacion.locator('circle').count();
+  for (let caso = 1; caso <= 24; caso++) {
+    await evaluacion.getByRole('button', {name: 'Sí, la revisaría'}).click();
+    if (caso === 1) expect(await evaluacion.locator('circle').count()).toBeGreaterThan(antes);
+    await evaluacion.getByRole('button', {name: caso < 24 ? 'Siguiente caso' : 'Ver el resultado'}).click();
+  }
+  // La mitad acabó mal, y se ha dicho siempre que sí.
+  await expect(evaluacion.getByText('Aciertas 12 de 24')).toBeVisible();
+  await expect(evaluacion.getByRole('heading', {name: 'Has terminado'})).toBeFocused();
+  expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test('enseña el cruce en el globo', async ({pagina}, info) => {

@@ -1,6 +1,7 @@
 import {Component, computed, DestroyRef, inject, signal} from '@angular/core';
 import {Acierta} from './acierta';
 import {type Alerta, type Bandeja, type Intento, leerBandeja, leerDescartadas, leerIntento} from './datos';
+import {Evaluacion} from './evaluacion';
 import {FilaPareja} from './fila';
 import {Horizonte} from './horizonte';
 import {Metodo} from './metodo';
@@ -11,7 +12,7 @@ const DE_UNA_VEZ = 15;
 
 @Component({
   selector: 'app-raiz',
-  imports: [Acierta, FilaPareja, Horizonte, Metodo],
+  imports: [Acierta, Evaluacion, FilaPareja, Horizonte, Metodo],
   template: `
     <header>
       <p class="pruebas"><strong>Versión en pruebas.</strong> No sirve para operar satélites: usa datos públicos, con errores de hasta muchos kilómetros.</p>
@@ -134,6 +135,7 @@ const DE_UNA_VEZ = 15;
           </section>
         }
         <app-acierta [bandeja]="b" />
+        <app-evaluacion />
         <app-metodo [bandeja]="b" />
       } @else {
         <p class="espera" role="status">Cargando las alertas…</p>
