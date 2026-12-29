@@ -23,6 +23,7 @@
 
   <modules>
     <module>nucleo</module>
+    <module>proceso</module>
   </modules>
 
   <properties>

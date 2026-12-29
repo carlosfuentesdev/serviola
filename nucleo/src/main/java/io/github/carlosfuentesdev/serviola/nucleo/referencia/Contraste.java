@@ -90,7 +90,8 @@ public record Contraste(
         deMas);
   }
 
-  private static Set<Integer> conLosMismosDatos(List<Socrates.Fila> socrates, Map<Integer, Elementos> catalogo) {
+  /** Objetos para los que SOCRATES usó los mismos datos que hay en este catálogo. */
+  public static Set<Integer> conLosMismosDatos(List<Socrates.Fila> socrates, Map<Integer, Elementos> catalogo) {
     var iguales = new HashSet<Integer>();
     Socrates.epocas(socrates)
         .forEach(

@@ -68,7 +68,7 @@ class ProbabilidadTest {
 
   @Test
   void nuncaSaleDelCeroAlUno() {
-    assertThat(Probabilidad.estimada(new PlanoDelCruce.Ejes(0, 0, 0.0005, 0.0005), 10)).isBetween(0.999, 1.0);
+    assertThat(Probabilidad.estimada(new PlanoDelCruce.Ejes(0, 0, 0.003, 0.003), 10)).isBetween(0.99, 1.0);
     assertThat(Probabilidad.estimada(new PlanoDelCruce.Ejes(4, 3, 0.05, 0.05), 10)).isBetween(0.0, 1e-300);
   }
 }

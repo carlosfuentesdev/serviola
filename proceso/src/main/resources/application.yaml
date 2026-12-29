@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: serviola
+  main:
+    web-application-type: none
+    banner-mode: "off"
+  datasource:
+    # La base nace y muere en cada pasada, dentro de la misma máquina: no hay contraseña que guardar.
+    url: jdbc:postgresql://127.0.0.1:5432/serviola
+    username: postgres
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      # Las tablas de Spring Batch también las crea Flyway.
+      initialize-schema: never
+
+serviola:
+  celestrak: https://celestrak.org
+  datos: datos
+  bitacora: bitacora
+  minimo-objetos: 20000
+  reanudable: 10h
+  guardar-fotos: 3d

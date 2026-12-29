@@ -1,0 +1,155 @@
+package io.github.carlosfuentesdev.serviola.proceso;
+
+import io.github.carlosfuentesdev.serviola.nucleo.alerta.Enlazador;
+import io.github.carlosfuentesdev.serviola.nucleo.catalogo.FormatoInesperado;
+import io.github.carlosfuentesdev.serviola.nucleo.cribado.Cribador;
+import io.github.carlosfuentesdev.serviola.nucleo.riesgo.ReglaPorUmbrales;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.sql.SQLException;
+import java.time.DateTimeException;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Lo que hace cada paso de la pasada. Todos se pueden repetir sin estropear nada. */
+@Component
+class Pasos {
+
+  private static final Logger LOG = LoggerFactory.getLogger(Pasos.class);
+  private static final Duration VENTANA = Duration.ofDays(7);
+
+  /** Cifras del cribado que se enseñan. */
+  record Cribado(
+      int objetos, int apartadas, int espanoles, int vigilados, int candidatos, long parejas, long posiciones, int incompletos,
+      int acercamientos, double segundos) {}
+
+  private final Ajustes ajustes;
+  private final Almacen almacen;
+  private final Descargador descargador;
+  private final Bitacora bitacora;
+  private final Historia historia;
+  private final JsonMapper json;
+  private final String codigo;
+
+  Pasos(
+      Ajustes ajustes,
+      Almacen almacen,
+      Descargador descargador,
+      Bitacora bitacora,
+      Historia historia,
+      JsonMapper json,
+      @Value("${GITHUB_SHA:local}") String codigo) {
+    this.ajustes = ajustes;
+    this.almacen = almacen;
+    this.descargador = descargador;
+    this.bitacora = bitacora;
+    this.historia = historia;
+    this.json = json;
+    this.codigo = codigo;
+  }
+
+  void cargar(Instant pasada) throws IOException, SQLException {
+    bitacora.cargar(historia);
+    LOG.info("Historia: {}", historia.registro());
+  }
+
+  void descargar(Instant pasada) throws IOException, InterruptedException {
+    almacen.olvidarAntesDe(pasada.minus(ajustes.guardarFotos()));
+    for (Fuente fuente : Fuente.values()) {
+      if (almacen.tiene(pasada, fuente)) {
+        LOG.info("{} ya estaba descargado", fuente.nombre);
+        continue;
+      }
+      try {
+        almacen.guardar(pasada, fuente, descargador);
+      } catch (IOException e) {
+        if (fuente.obligatoria) {
+          throw e;
+        }
+        LOG.warn("Se sigue sin {}: {}", fuente.nombre, e.getMessage());
+      }
+    }
+  }
+
+  void comprobar(Instant pasada) throws IOException {
+    try {
+      var problemas =
+          Control.problemas(
+              almacen.elementos(pasada), almacen.satcat(pasada), pasada, ajustes.minimoObjetos(), historia.objetosDeLaAnterior());
+      if (!problemas.isEmpty()) {
+        throw new DatosInvalidos(String.join(". ", problemas));
+      }
+    } catch (FormatoInesperado | IllegalArgumentException | UncheckedIOException e) {
+      throw new DatosInvalidos(e);
+    }
+  }
+
+  void cribar(Instant pasada) throws IOException {
+    var lectura = almacen.elementos(pasada);
+    var satcat = almacen.satcat(pasada);
+    var catalogo = lectura.elementos();
+    var vigilados = satcat.activosDe("SPN");
+    var r = new Cribador(Cribador.Ajustes.HABITUALES).cribar(vigilados, catalogo, pasada, VENTANA);
+    var identificadores = Enlazador.enlazar(r.acercamientos(), historia.conocidas(pasada));
+    var alertas =
+        r.acercamientos().stream()
+            .map(c -> Alerta.de(identificadores.get(c), c, catalogo.get(c.principal()), catalogo.get(c.otro()), satcat))
+            .toList();
+    historia.guardarHoy(pasada, alertas);
+    var cifras =
+        new Cribado(
+            catalogo.size(), lectura.rechazos().size(), vigilados.size(), r.vigilados(), r.candidatos(), r.parejas(), r.posiciones(),
+            r.incompletos().size(), alertas.size(), r.tiempo().toMillis() / 1000.0);
+    historia.guardarParte("cribado", json.writeValueAsString(cifras));
+    LOG.info("{}", cifras);
+  }
+
+  void examinar(Instant pasada) throws IOException {
+    Examen examen = null;
+    if (almacen.tiene(pasada, Fuente.SOCRATES)) {
+      try {
+        examen = Examen.hacer(almacen, pasada);
+      } catch (FormatoInesperado | IllegalArgumentException | DateTimeException | UncheckedIOException e) {
+        LOG.warn("No se entiende la lista de SOCRATES y se sigue sin comparar", e);
+      }
+    }
+    historia.guardarParte("examen", json.writeValueAsString(examen));
+    LOG.info("{}", examen);
+  }
+
+  void publicar(Instant pasada) throws IOException, SQLException {
+    var alertas = historia.vista(almacen.satcat(pasada));
+    var propuestas = alertas.stream().collect(Collectors.groupingBy(Vista.Alerta::propuesta, Collectors.counting()));
+    var resumen = new LinkedHashMap<String, Object>();
+    resumen.put("pasada", pasada);
+    resumen.put("metodo", ReglaPorUmbrales.VERSION);
+    resumen.put("codigo", codigo);
+    resumen.put("fuentes", almacen.recibos(pasada));
+    resumen.put("cribado", json.readTree(historia.parte("cribado")));
+    resumen.put("examen", json.readTree(historia.parte("examen")));
+    resumen.put("propuestas", propuestas);
+    bitacora.anotar(pasada, json.writeValueAsString(resumen), historia);
+
+    resumen.put("registro", historia.registro());
+    resumen.put("aciertos", historia.aciertos(Instant.now()));
+    resumen.put("alertas", solo(alertas, a -> !a.propuesta().equals("DESCARTAR")));
+    var web = Files.createDirectories(ajustes.datos().resolve("web"));
+    json.writeValue(web.resolve("bandeja.json"), resumen);
+    json.writeValue(web.resolve("descartadas.json"), solo(alertas, a -> a.propuesta().equals("DESCARTAR")));
+    LOG.info("Publicado: {}", propuestas);
+  }
+
+  private static List<Vista.Alerta> solo(List<Vista.Alerta> alertas, Predicate<Vista.Alerta> condicion) {
+    return alertas.stream().filter(condicion).toList();
+  }
+}

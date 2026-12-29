@@ -57,9 +57,10 @@ class ReglaPorUmbralesTest {
   void conDatosMuyImprecisosNoSeDescartaUnCruceCercano() {
     var malos = new Sigmas(3, 160, 1.3);
     var v = ReglaPorUmbrales.valorar(cruce(0.02, 0.1, HACIA_EL_NORTE), malos, malos, 10);
-    assertThat(v.probabilidad()).isLessThan(ReglaPorUmbrales.ALTA);
+    assertThat(v.probabilidad()).isLessThan(ReglaPorUmbrales.MEDIA);
+    assertThat(v.peorCaso()).isLessThan(ReglaPorUmbrales.ALTA);
     assertThat(v.propuesta()).isEqualTo(Propuesta.VIGILAR);
-    assertThat(v.motivos()).contains(Motivo.DATOS_IMPRECISOS);
+    assertThat(v.motivos()).containsExactly(Motivo.PROBABILIDAD_BAJA, Motivo.DATOS_IMPRECISOS);
   }
 
   @Test

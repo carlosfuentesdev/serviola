@@ -27,6 +27,9 @@ public final class ReglaPorUmbrales {
 
   private static final double ERRORES_DE_MARGEN = 3;
 
+  /** Por debajo de esta distancia, medida en errores al cuadrado, unos datos mejores subirían la probabilidad en vez de bajarla. */
+  private static final double DENTRO_DEL_ERROR = 2;
+
   private ReglaPorUmbrales() {}
 
   public static Valoracion valorar(
@@ -39,18 +42,20 @@ public final class ReglaPorUmbrales {
     double probabilidad = Probabilidad.estimada(ejes, radioM);
     double peorCaso = Math.max(probabilidad, Probabilidad.peorCaso(ejes, radioM));
 
+    boolean imprecisos = ejes.mahalanobis2() < DENTRO_DEL_ERROR;
+
     var motivos = new ArrayList<Motivo>();
     Propuesta propuesta;
     if (probabilidad >= ALTA) {
       propuesta = Propuesta.MANIOBRA;
       motivos.add(Motivo.PROBABILIDAD_ALTA);
-    } else if (probabilidad >= MEDIA || peorCaso >= ALTA) {
+    } else if (probabilidad >= MEDIA || peorCaso >= ALTA || imprecisos) {
       propuesta = Propuesta.VIGILAR;
       motivos.add(probabilidad >= MEDIA ? Motivo.PROBABILIDAD_MEDIA : Motivo.PROBABILIDAD_BAJA);
       if (peorCaso >= ALTA) {
         motivos.add(Motivo.PEOR_CASO_ALTO);
       }
-      if (ejes.mahalanobis2() < 2) {
+      if (imprecisos) {
         motivos.add(Motivo.DATOS_IMPRECISOS);
       }
     } else {

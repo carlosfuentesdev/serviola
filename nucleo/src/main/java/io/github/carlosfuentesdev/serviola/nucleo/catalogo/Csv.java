@@ -1,11 +1,14 @@
 package io.github.carlosfuentesdev.serviola.nucleo.catalogo;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.zip.GZIPInputStream;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 
@@ -27,7 +30,17 @@ public final class Csv {
     return csv;
   }
 
+  /** Abre un fichero, comprimido o no según su nombre. */
   public static Reader fichero(Path ruta) throws IOException {
-    return Files.newBufferedReader(ruta, StandardCharsets.UTF_8);
+    if (!ruta.toString().endsWith(".gz")) {
+      return Files.newBufferedReader(ruta, StandardCharsets.UTF_8);
+    }
+    var bytes = Files.newInputStream(ruta);
+    try {
+      return new BufferedReader(new InputStreamReader(new GZIPInputStream(bytes, 1 << 16), StandardCharsets.UTF_8));
+    } catch (IOException e) {
+      bytes.close();
+      throw e;
+    }
   }
 }
