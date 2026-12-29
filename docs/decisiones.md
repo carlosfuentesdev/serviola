@@ -109,9 +109,18 @@ El modelo aprendido era LightGBM. El 29/12/2026 el control de dependencias lo re
 [aviso de seguridad](https://github.com/advisories/GHSA-fhjh-xqqj-cjf5) sin versión corregida. En lugar de abrir una excepción se cambió por el modelo equivalente
 de scikit-learn, `HistGradientBoostingClassifier`.
 
-- El motivo fue el aviso, no los resultados. Pero se hizo con la validación de LightGBM ya vista y la prueba oficial sin mirar.
-- La configuración es la misma traducida, sin ajustar nada. Solo falta una pieza: scikit-learn no sortea filas en cada árbol (LightGBM usaba el 80 %).
-- Las variables, los grupos y los criterios de éxito no cambian. Salga lo que salga en la validación, la configuración queda cerrada.
+El motivo fue el aviso, no los resultados. Aun así, conviene saber que se hizo con la validación de LightGBM ya vista. La prueba oficial no se ha mirado
+con ninguna de estas configuraciones.
+
+La configuración es la misma traducida, sin ajustar nada, y las variables, los grupos y los criterios de éxito no cambian. Hay dos diferencias que no se
+compensan: scikit-learn no sortea filas (LightGBM usaba el 80 % en cada árbol) y sortea las variables en cada división, no una vez por árbol.
+
+| En validación cruzada | Precisión media | Mejora sobre la línea base (margen del 95 %) | Puntuación del reto | Hay que revisar para conservar el 90 % |
+|---|---:|---:|---:|---:|
+| LightGBM 4.7.0, código `a3c7145` | 0,242 | 0,063 (de -0,010 a 0,144) | 0,905 | 10,1 % |
+| scikit-learn 1.10.0, código `2cacaca` | 0,218 | 0,039 (de -0,027 a 0,116) | 0,981 | 8,8 % |
+
+Ninguna de las dos demuestra una mejora. La configuración queda cerrada en el commit `2cacaca`.
 
 ## Cuando algo falla
 
