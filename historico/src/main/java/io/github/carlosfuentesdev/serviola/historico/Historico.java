@@ -1,15 +1,15 @@
 package io.github.carlosfuentesdev.serviola.historico;
 
+import io.github.carlosfuentesdev.serviola.nucleo.catalogo.Csv;
 import io.github.carlosfuentesdev.serviola.nucleo.catalogo.Elementos;
+import io.github.carlosfuentesdev.serviola.nucleo.catalogo.Medidas;
 import io.github.carlosfuentesdev.serviola.nucleo.catalogo.Satcat;
 import io.github.carlosfuentesdev.serviola.nucleo.cribado.Acercamiento;
 import io.github.carlosfuentesdev.serviola.nucleo.cribado.Cribador;
 import io.github.carlosfuentesdev.serviola.nucleo.riesgo.ReglaPorUmbrales;
-import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Tamano;
+import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Tamanos;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -19,7 +19,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.zip.GZIPInputStream;
 
 /**
  * Reconstruye con fotos antiguas del catálogo qué se habría dicho de cada cruce uno y tres días antes, y en qué quedó.
@@ -38,17 +37,21 @@ public final class Historico {
 
   private Historico() {}
 
-  /** Argumentos: carpeta de fotos, catálogo comprimido y carpeta de salida. */
+  /** Argumentos: carpeta de fotos, catálogo, tamaños de GCAT y carpeta de salida. */
   public static void main(String[] args) throws IOException {
     List<Foto> fotos;
     try (var ficheros = Files.list(Path.of(args[0]))) {
       fotos = ficheros.map(Historico::leer).sorted(Comparator.comparing(Foto::momento)).toList();
     }
     Satcat satcat;
-    try (var texto = new InputStreamReader(new GZIPInputStream(Files.newInputStream(Path.of(args[1]))), StandardCharsets.UTF_8)) {
+    try (var texto = Csv.fichero(Path.of(args[1]))) {
       satcat = Satcat.leer(texto);
     }
-    var salida = Files.createDirectories(Path.of(args[2]));
+    Tamanos tamanos;
+    try (var texto = Csv.fichero(Path.of(args[2]))) {
+      tamanos = new Tamanos(satcat, Medidas.leer(texto));
+    }
+    var salida = Files.createDirectories(Path.of(args[3]));
     int corte = (int) (fotos.size() * PARTE_DE_ENTRENAMIENTO);
     var starlink = ErrorMedido.medir(fotos.subList(0, corte), true);
     var resto = ErrorMedido.medir(fotos.subList(0, corte), false);
@@ -86,7 +89,7 @@ public final class Historico {
           var v =
               ReglaPorUmbrales.valorar(
                   cruce, tablaA.a(edadA), tablaB.a(edadB),
-                  Tamano.radioM(satcat.ficha(cruce.principal())) + Tamano.radioM(satcat.ficha(cruce.otro())));
+                  tamanos.de(cruce.principal()).radioM() + tamanos.de(cruce.otro()).radioM());
           if (v.probabilidad() == null) {
             continue;
           }

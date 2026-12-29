@@ -46,7 +46,7 @@ jobs:
         run: |
           satcat=$(ls datos/crudo/*/satcat.csv.gz | tail -n 1)
           java -Xmx10g -cp 'historico/target/classes:nucleo/target/classes:historico/target/dependency/*' \
-            io.github.carlosfuentesdev.serviola.historico.Historico "$RUNNER_TEMP/fotos" "$satcat" "$RUNNER_TEMP/salida"
+            io.github.carlosfuentesdev.serviola.historico.Historico "$RUNNER_TEMP/fotos" "$satcat" datos/gcat/satcat.tsv.gz "$RUNNER_TEMP/salida"
       - name: Comparar las formas de predecir
         working-directory: evaluacion
         run: |

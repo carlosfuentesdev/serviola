@@ -10,9 +10,9 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-import lightgbm as lgb
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
 
 from . import metricas
 from .informe import _ic, _n, _pc, _tabla
@@ -29,7 +29,7 @@ NOMBRES = {
     "probabilidad": "Probabilidad de choque",
     "peor_caso": "Peor caso",
     "fisico": "Modelo físico",
-    "aprendido": "Modelo aprendido (LightGBM)",
+    "aprendido": "Árboles potenciados (scikit-learn)",
 }
 BASE = "distancia"
 VARIABLES = ["antelacion", "starlink", "distancia", "altura", "lado", "cxx", "cxy", "cyy", "velocidad", "edad", "edad_otro", "fisico"]
@@ -71,8 +71,8 @@ def variables(d):
 
 def medir(d):
     aprende, prueba = d[d.entrenamiento], d[d.prueba].copy()
-    modelo = lgb.LGBMClassifier(
-        num_leaves=7, min_child_samples=60, learning_rate=0.03, n_estimators=300, reg_lambda=5, verbosity=-1, deterministic=True, force_row_wise=True, seed=0
+    modelo = HistGradientBoostingClassifier(
+        learning_rate=0.03, max_iter=300, max_leaf_nodes=7, min_samples_leaf=60, l2_regularization=5.0, early_stopping=False, random_state=0
     )
     modelo.fit(variables(aprende), aprende.cerca)
     prueba["aprendido"] = modelo.predict_proba(variables(prueba))[:, 1]
