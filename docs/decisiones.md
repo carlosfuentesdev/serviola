@@ -103,6 +103,16 @@ Fijado el 29 de diciembre de 2026, antes de escribir el código.
 Un aviso de honestidad: en una exploración previa ya se miró la prueba oficial de la ESA. Desde entonces todo se decide con validación cruzada, y
 esa prueba se mirará una vez más, con la configuración congelada en un commit.
 
+### Cambio de modelo antes de la prueba oficial
+
+El modelo aprendido era LightGBM. El 29/12/2026 el control de dependencias lo rechazó por un
+[aviso de seguridad](https://github.com/advisories/GHSA-fhjh-xqqj-cjf5) sin versión corregida. En lugar de abrir una excepción se cambió por el modelo equivalente
+de scikit-learn, `HistGradientBoostingClassifier`.
+
+- El motivo fue el aviso, no los resultados. Pero se hizo con la validación de LightGBM ya vista y la prueba oficial sin mirar.
+- La configuración es la misma traducida, sin ajustar nada. Solo falta una pieza: scikit-learn no sortea filas en cada árbol (LightGBM usaba el 80 %).
+- Las variables, los grupos y los criterios de éxito no cambian. Salga lo que salga en la validación, la configuración queda cerrada.
+
 ## Cuando algo falla
 
 | Fallo | Qué pasa |

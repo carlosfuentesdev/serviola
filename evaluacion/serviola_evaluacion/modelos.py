@@ -3,9 +3,9 @@
 Todas tienen la misma forma: `ajustar(ahora, final)` y `predecir(ahora)`, que devuelve la probabilidad de acabar en riesgo alto.
 """
 
-import lightgbm as lgb
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
 
 from . import geometria
 from .datos import ALTO, SITUACION
@@ -86,23 +86,18 @@ class Fisico:
 
 
 class Arboles:
-    """LightGBM con lo que dice el último aviso y cómo venía cambiando."""
+    """Árboles potenciados con lo que dice el último aviso y cómo venía cambiando."""
 
-    nombre = "LightGBM"
+    nombre = "Árboles potenciados (scikit-learn)"
     PARAMETROS = {
-        "objective": "binary",
         "learning_rate": 0.03,
-        "num_leaves": 15,
-        "min_child_samples": 40,
-        "subsample": 0.8,
-        "subsample_freq": 1,
-        "colsample_bytree": 0.7,
-        "reg_lambda": 5.0,
-        "n_estimators": 300,
-        "verbosity": -1,
-        "deterministic": True,
-        "force_row_wise": True,
-        "seed": 0,
+        "max_iter": 300,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 40,
+        "l2_regularization": 5.0,
+        "max_features": 0.7,
+        "early_stopping": False,
+        "random_state": 0,
     }
 
     @staticmethod
@@ -117,7 +112,7 @@ class Arboles:
         return x.astype(float)
 
     def ajustar(self, ahora, final):
-        self.modelo = lgb.LGBMClassifier(**self.PARAMETROS)
+        self.modelo = HistGradientBoostingClassifier(**self.PARAMETROS)
         self.modelo.fit(self.variables(ahora), (final.risk >= ALTO).astype(int))
         return self
 

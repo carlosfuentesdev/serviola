@@ -226,7 +226,7 @@ def principal():
     resultado = {
         "fecha": datetime.now(UTC).strftime("%Y-%m-%d"),
         "codigo": o.codigo,
-        "entorno": {"python": platform.python_version(), **{p: version(p) for p in ("numpy", "pandas", "scikit-learn", "lightgbm")}},
+        "entorno": {"python": platform.python_version(), **{p: version(p) for p in ("numpy", "pandas", "scikit-learn")}},
         "datos": {
             "avisos": len(avisos),
             "eventos": int(avisos.event_id.nunique()),

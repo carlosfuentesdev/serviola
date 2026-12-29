@@ -111,7 +111,7 @@ class Modelos(unittest.TestCase):
         otra.mueve[otra.eventos == self.ahora.index[0]] = 1e6
         np.testing.assert_array_equal(cerca, otra.sortear(self.ahora.iloc[:1]))
 
-    def test_lightgbm_solo_usa_numeros(self):
+    def test_los_arboles_solo_usan_numeros(self):
         x = modelos.Arboles.variables(self.ahora)
         self.assertEqual(len(x), len(self.ahora))
         self.assertTrue((x.dtypes == float).all())
