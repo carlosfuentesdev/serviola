@@ -30,6 +30,17 @@ final class CieloDePrueba {
       "OBJECT_NAME,OBJECT_ID,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,ARG_OF_PERICENTER,MEAN_ANOMALY,EPHEMERIS_TYPE,"
           + "CLASSIFICATION_TYPE,NORAD_CAT_ID,ELEMENT_SET_NO,REV_AT_EPOCH,BSTAR,MEAN_MOTION_DOT,MEAN_MOTION_DDOT\n";
 
+  /** El de los satélites vigilados viene del catálogo; el del Starlink, también, pero dudoso. */
+  static final String GCAT =
+      """
+      #JCAT\tSatcat\tLength\tLFlag\tDiameter\tDFlag\tSpan\tSpanFlag
+      S1\t90001\t1.0\t\t1.0\t\t6.0\t
+      S2\t90002\t0.3\t\t0.1\t\t0.3\t
+      S3\t90003\t0.3\t?\t4.1\t\t29.0\t?
+      S5\t90005\t7.0\t\t2.0\t\t7.0\t
+      S6\t90006\t7.0\t\t2.0\t\t7.0\t
+      """;
+
   private final Instant epoca;
   final String activos;
   final String restos;

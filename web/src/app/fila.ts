@@ -1,7 +1,7 @@
 import {Component, computed, inject, input, signal} from '@angular/core';
 import {Cruce} from './cruce';
 import type {Maniobra} from './datos';
-import {cambio, conDecimal, describirPlan, distancia, duracion, explicar, fecha, grupoDe, type Pareja, tipo, unoEntre} from './texto';
+import {cambio, conDecimal, describirPlan, describirTamano, distancia, duracion, explicar, fecha, grupoDe, type Pareja, tamanoSupuesto, tipo, unoEntre} from './texto';
 import {Vistas} from './vistas';
 
 /** Una alerta: en una línea lo que hace falta para decidir si se mira, y dentro el porqué. */
@@ -15,6 +15,9 @@ import {Vistas} from './vistas';
           ><strong>{{ a().principal.nombre }}</strong> con {{ a().otro.nombre }}
           @if (vista()) {
             <span class="marca-vista">Mirada</span>
+          }
+          @if (dudosa()) {
+            <span class="marca-tamano">Depende de un tamaño supuesto</span>
           }
         </span>
         <span class="cuando">en {{ falta() }}</span>
@@ -30,6 +33,9 @@ import {Vistas} from './vistas';
                 <li>{{ explicar(m, a()) }}</li>
               }
             </ul>
+            @if (dudosa()) {
+              <p>No se conoce el tamaño de uno de los dos. La probabilidad va con el cuadrado del tamaño conjunto: con la mitad, sería cuatro veces menor.</p>
+            }
             <p>{{ cambio(a(), hayAnterior()) }}</p>
             @if (maniobra(); as m) {
               <h3>Qué maniobra bastaría</h3>
@@ -91,7 +97,7 @@ import {Vistas} from './vistas';
             <div>
               <dt>Tamaño conjunto</dt>
               <dd>{{ conDecimal(a().radioM) }} m de radio</dd>
-              <dd class="que">Casi siempre supuesto: los datos públicos rara vez dan el real.</dd>
+              <dd class="que">{{ describirTamano(a()) }}</dd>
             </div>
             <div>
               <dt>Números de catálogo</dt>
@@ -123,12 +129,14 @@ export class FilaPareja {
   protected readonly explicar = explicar;
   protected readonly cambio = cambio;
   protected readonly describirPlan = describirPlan;
+  protected readonly describirTamano = describirTamano;
   protected readonly tipo = tipo;
 
   protected readonly vistas = inject(Vistas);
   protected readonly abierta = signal(false);
   protected readonly a = computed(() => this.pareja().peor);
   protected readonly grupo = computed(() => grupoDe(this.a()));
+  protected readonly dudosa = computed(() => this.grupo() === 'maniobra' && tamanoSupuesto(this.a()));
   protected readonly vista = computed(() => this.vistas.tiene(this.a()));
   protected readonly falta = computed(() => duracion(Date.parse(this.a().tca) - this.ahora()));
   protected readonly otras = computed(() => this.pareja().resto.map((c) => `${fecha(c.tca)} (${distancia(c.distanciaKm)})`).join('; '));

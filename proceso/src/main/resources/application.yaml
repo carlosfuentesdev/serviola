@@ -17,6 +17,7 @@ spring:
 
 serviola:
   celestrak: https://celestrak.org
+  gcat: https://planet4589.org/space/gcat/tsv/cat/satcat.tsv
   datos: datos
   bitacora: bitacora
   minimo-objetos: 20000

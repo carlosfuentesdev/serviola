@@ -3,6 +3,7 @@ package io.github.carlosfuentesdev.serviola.proceso;
 import io.github.carlosfuentesdev.serviola.nucleo.alerta.Enlazador.Conocida;
 import io.github.carlosfuentesdev.serviola.nucleo.catalogo.Satcat;
 import io.github.carlosfuentesdev.serviola.nucleo.riesgo.ReglaPorUmbrales;
+import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Tamanos;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -157,7 +158,7 @@ class Historia {
   }
 
   /** Lo que la web necesita de cada alerta, con lo que se decía de ella en la pasada anterior. */
-  List<Vista.Alerta> vista(Satcat satcat) {
+  List<Vista.Alerta> vista(Satcat satcat, Tamanos tamanos) {
     return sql.sql(
             """
             select h.*, a.desde, u.distancia_km as antes_km, u.propuesta as antes_propuesta
@@ -169,7 +170,7 @@ class Historia {
             order by case h.propuesta when 'MANIOBRA' then 1 when 'VIGILAR' then 2 else 3 end,
               h.probabilidad desc nulls last, h.peor_caso desc nulls last, h.distancia_km
             """)
-        .query((r, n) -> Vista.alerta(r, satcat))
+        .query((r, n) -> Vista.alerta(r, satcat, tamanos))
         .list();
   }
 

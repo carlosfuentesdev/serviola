@@ -18,7 +18,7 @@ class DescargadorTest {
   @TempDir Path carpeta;
 
   private Ajustes ajustes(URI servidor) {
-    return new Ajustes(servidor, carpeta, carpeta, 1, Duration.ofHours(1), Duration.ofDays(1), "");
+    return new Ajustes(servidor, servidor.resolve("/gcat.tsv"), carpeta, carpeta, 1, Duration.ofHours(1), Duration.ofDays(1), "");
   }
 
   @Test

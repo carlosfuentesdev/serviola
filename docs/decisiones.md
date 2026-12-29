@@ -72,13 +72,25 @@ Primera pasada, 29 de diciembre de 2026:
 
 Hay pocos comparables porque las dos fotos del catálogo eran de horas distintas. La web enseña esta tabla en cada pasada.
 
-## La propuesta, versión `umbrales-1`
+## La propuesta, versión `umbrales-2`
 
 - **Preparar una maniobra** si la probabilidad estimada llega a 1 entre 10.000. Es el umbral que cita el
   [artículo de la ESA](https://arxiv.org/abs/2008.03069) para muchas misiones en órbita baja.
 - **Vigilar** si pasa de 1 entre un millón, si el peor caso llega a 1 entre 10.000, si los objetos se cruzan muy despacio o si los datos son demasiado
   malos para saberlo. Una probabilidad baja por culpa de unos datos malos **no** cuenta como segura.
 - **Descartar** el resto.
+
+El tamaño de los objetos pesa mucho, porque la probabilidad va con el cuadrado del radio. En la primera versión, `umbrales-1`, cualquier satélite sin dato de
+radar medía 5 m, y las dos primeras maniobras propuestas dependían de eso. Desde `umbrales-2` se toma el mejor dato que haya:
+
+1. La mayor dimensión que da [GCAT](https://planet4589.org/space/gcat), el catálogo de J. McDowell, que marca las dudosas.
+2. En los Starlink que GCAT aún no recoge, la de los últimos medidos.
+3. La sección de radar de CelesTrak.
+4. Un valor habitual: 2,5 m para un satélite y 2,1 m para un cohete, las medianas de lo que hay en órbita según GCAT el 30/12/2026, y 0,15 m para un resto.
+
+Con un valor central, un objeto grande sin dato puede quedar por debajo del umbral de maniobra. No se pierde: para bajar de «vigilar» a «descartar» harían falta
+además 100 veces menos de probabilidad y un peor caso también bajo. La bandeja dice de dónde sale cada tamaño y avisa si una maniobra depende de uno supuesto. Lo
+apuntado con `umbrales-1` se queda como estaba.
 
 La incertidumbre sale de comparar fotos viejas del catálogo con otras más nuevas. De momento son seis fotos: es provisional.
 
@@ -143,7 +155,7 @@ que escribe en el repo no ejecuta código del proyecto. Las descargas tienen lí
 - **No sirve para operar satélites.** Los datos públicos tienen errores de cientos de metros a muchos kilómetros. Quien opera un satélite tiene otros mejores.
 - No es un encargo ni un consejo. Los satélites son reales y se nombran como en el catálogo público, sin valorar el trabajo de nadie.
 - «Preparar una maniobra» es una simulación: qué convendría si ese satélite pudiera maniobrar. Muchos pequeños no llevan motor.
-- El tamaño de los objetos es casi siempre supuesto.
+- El tamaño de muchos objetos es supuesto, y se toma como si fueran esferas: sale una probabilidad mayor que la real en los alargados.
 - Los satélites de Starlink maniobran solos y los datos públicos los sitúan mal. Muchas alertas con ellos se resuelven sin que nadie haga nada.
 - «Lo que pasó» nunca es un choque: es la última estimación antes del cruce.
 - Quedan fuera los geoestacionarios, que se cruzan demasiado despacio para este cálculo.

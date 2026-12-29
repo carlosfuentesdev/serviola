@@ -1,0 +1,379 @@
+{
+ "fecha": "2026-12-29",
+ "codigo": "ba4afdd84c74ba60eb56233c44c7e2ef91748529",
+ "entorno": {
+  "python": "3.14.11",
+  "numpy": "2.6.0",
+  "pandas": "3.1.2",
+  "scikit-learn": "1.10.0",
+  "lightgbm": "4.7.0"
+ },
+ "datos": {
+  "avisos": 162634,
+  "eventos": 13154,
+  "evaluables": 8293,
+  "graves": 66,
+  "grupos": 5286
+ },
+ "modelos": [
+  {
+   "modelo": "Línea base",
+   "precision_media": 0.17916710708117528,
+   "precision_media_ic": [
+    0.12461987978082642,
+    0.2652127581508978
+   ],
+   "reto": {
+    "puntuacion": 0.8037528478120636,
+    "error": 0.330213145517194,
+    "f2": 0.4108391608391609,
+    "graves": 66,
+    "graves_detectados": 47,
+    "senalados": 308
+   },
+   "trabajo": [
+    {
+     "conservar": 0.9,
+     "graves": 66,
+     "conservadas": 60,
+     "revisar": 0.09429639454962016
+    },
+    {
+     "conservar": 0.95,
+     "graves": 66,
+     "conservadas": 66,
+     "revisar": 1.0
+    }
+   ]
+  },
+  {
+   "modelo": "Modelo físico",
+   "precision_media": 0.2067538056355138,
+   "precision_media_ic": [
+    0.14574567953051445,
+    0.3072711342444265
+   ],
+   "reto": {
+    "puntuacion": 0.7764901732971854,
+    "error": 0.326065209490029,
+    "f2": 0.41992187499999994,
+    "graves": 66,
+    "graves_detectados": 43,
+    "senalados": 248
+   },
+   "trabajo": [
+    {
+     "conservar": 0.9,
+     "graves": 66,
+     "conservadas": 60,
+     "revisar": 0.12070420836850355
+    },
+    {
+     "conservar": 0.95,
+     "graves": 66,
+     "conservadas": 63,
+     "revisar": 0.18401061135897745
+    }
+   ],
+   "mejora": 0.027586698554338512,
+   "mejora_ic": [
+    -0.01754938025857527,
+    0.0795076857678679
+   ]
+  },
+  {
+   "modelo": "LightGBM",
+   "precision_media": 0.2422435037405594,
+   "precision_media_ic": [
+    0.16321558381074194,
+    0.3552527268863014
+   ],
+   "reto": {
+    "puntuacion": 0.905137993631575,
+    "error": 0.3935382581006848,
+    "f2": 0.4347826086956522,
+    "graves": 66,
+    "graves_detectados": 42,
+    "senalados": 219
+   },
+   "trabajo": [
+    {
+     "conservar": 0.9,
+     "graves": 66,
+     "conservadas": 60,
+     "revisar": 0.10080791028578319
+    },
+    {
+     "conservar": 0.95,
+     "graves": 66,
+     "conservadas": 63,
+     "revisar": 0.12721572410466658
+    }
+   ],
+   "mejora": 0.06307639665938411,
+   "mejora_ic": [
+    -0.01016296664987453,
+    0.14377784493941592
+   ]
+  }
+ ],
+ "calibracion": {
+  "Modelo físico": [
+   {
+    "desde": 0,
+    "hasta": 0.001,
+    "eventos": 5780,
+    "previsto": 1.319904914279084e-07,
+    "real": 0.00017301038062283736
+   },
+   {
+    "desde": 0.001,
+    "hasta": 0.01,
+    "eventos": 1402,
+    "previsto": 0.003852728993316192,
+    "real": 0.003566333808844508
+   },
+   {
+    "desde": 0.01,
+    "hasta": 0.05,
+    "eventos": 703,
+    "previsto": 0.020472465671442695,
+    "real": 0.012802275960170697
+   },
+   {
+    "desde": 0.05,
+    "hasta": 0.15,
+    "eventos": 125,
+    "previsto": 0.0873334930881036,
+    "real": 0.056
+   },
+   {
+    "desde": 0.15,
+    "hasta": 0.3,
+    "eventos": 190,
+    "previsto": 0.22388043652241452,
+    "real": 0.1
+   },
+   {
+    "desde": 0.3,
+    "hasta": 1,
+    "eventos": 93,
+    "previsto": 0.3899213029999527,
+    "real": 0.26881720430107525
+   }
+  ],
+  "LightGBM": [
+   {
+    "desde": 0,
+    "hasta": 0.001,
+    "eventos": 6797,
+    "previsto": 0.0002614521935303861,
+    "real": 0.00014712373105781962
+   },
+   {
+    "desde": 0.001,
+    "hasta": 0.01,
+    "eventos": 1035,
+    "previsto": 0.00312505307322483,
+    "real": 0.010628019323671498
+   },
+   {
+    "desde": 0.01,
+    "hasta": 0.05,
+    "eventos": 289,
+    "previsto": 0.02325826848439151,
+    "real": 0.05190311418685121
+   },
+   {
+    "desde": 0.05,
+    "hasta": 0.15,
+    "eventos": 90,
+    "previsto": 0.08699283231152188,
+    "real": 0.17777777777777778
+   },
+   {
+    "desde": 0.15,
+    "hasta": 0.3,
+    "eventos": 42,
+    "previsto": 0.21230017783317226,
+    "real": 0.2619047619047619
+   },
+   {
+    "desde": 0.3,
+    "hasta": 1,
+    "eventos": 40,
+    "previsto": 0.47939532285218134,
+    "real": 0.3
+   }
+  ]
+ },
+ "cobertura": [
+  {
+   "grupo": "Todos",
+   "eventos": 8293,
+   "dentro": 0.98492704690703,
+   "anchura": 0.0
+  },
+  {
+   "grupo": "Riesgo de hoy mayor que 1 entre 100 millones",
+   "eventos": 942,
+   "dentro": 0.9543524416135881,
+   "anchura": 5.766655416551876
+  }
+ ],
+ "decision": [
+  {
+   "coste": 10,
+   "opciones": [
+    {
+     "nombre": "fijo",
+     "revisar": 0.037139756421078016,
+     "perdidas": 19,
+     "gasto": 60.05064512239238
+    },
+    {
+     "nombre": "costes",
+     "revisar": 0.03943084529120945,
+     "perdidas": 18,
+     "gasto": 61.13589774508622
+    }
+   ],
+   "ahorro_ic": [
+    -3.016109090848705,
+    1.5212958034035458
+   ]
+  },
+  {
+   "coste": 30,
+   "opciones": [
+    {
+     "nombre": "fijo",
+     "revisar": 0.037139756421078016,
+     "perdidas": 19,
+     "gasto": 105.87242252502111
+    },
+    {
+     "nombre": "costes",
+     "revisar": 0.062100566743036295,
+     "perdidas": 12,
+     "gasto": 105.51067165078983
+    }
+   ],
+   "ahorro_ic": [
+    -16.116386152729486,
+    19.364952661614446
+   ]
+  },
+  {
+   "coste": 100,
+   "opciones": [
+    {
+     "nombre": "fijo",
+     "revisar": 0.037139756421078016,
+     "perdidas": 19,
+     "gasto": 266.2486434342216
+    },
+    {
+     "nombre": "costes",
+     "revisar": 0.13396840709031713,
+     "perdidas": 6,
+     "gasto": 206.31858193657303
+    }
+   ],
+   "ahorro_ic": [
+    -18.96982294435659,
+    150.11072227197462
+   ]
+  },
+  {
+   "coste": 300,
+   "opciones": [
+    {
+     "nombre": "fijo",
+     "revisar": 0.037139756421078016,
+     "perdidas": 19,
+     "gasto": 724.4664174605089
+    },
+    {
+     "nombre": "costes",
+     "revisar": 0.22512962739659953,
+     "perdidas": 2,
+     "gasto": 297.47980224285544
+    }
+   ],
+   "ahorro_ic": [
+    146.2394917035796,
+    723.2820712265358
+   ]
+  },
+  {
+   "coste": 1000,
+   "opciones": [
+    {
+     "nombre": "fijo",
+     "revisar": 0.037139756421078016,
+     "perdidas": 19,
+     "gasto": 2328.228626552514
+    },
+    {
+     "nombre": "costes",
+     "revisar": 0.30302664898106835,
+     "perdidas": 1,
+     "gasto": 423.6102737248282
+    }
+   ],
+   "ahorro_ic": [
+    957.1416993449837,
+    2926.989164491389
+   ]
+  }
+ ],
+ "esperar": [
+  {
+   "dias": 5.0,
+   "conservar": 0.9,
+   "graves": 45,
+   "conservadas": 41,
+   "revisar": 0.2937223155643806,
+   "eventos": 6547
+  },
+  {
+   "dias": 4.0,
+   "conservar": 0.9,
+   "graves": 45,
+   "conservadas": 41,
+   "revisar": 0.182831831373148,
+   "eventos": 6547
+  },
+  {
+   "dias": 3.0,
+   "conservar": 0.9,
+   "graves": 45,
+   "conservadas": 41,
+   "revisar": 0.12005498701695433,
+   "eventos": 6547
+  },
+  {
+   "dias": 2.0,
+   "conservar": 0.9,
+   "graves": 45,
+   "conservadas": 41,
+   "revisar": 0.07484343974339393,
+   "eventos": 6547
+  }
+ ],
+ "recalculo": [
+  {
+   "grupo": "Todos los calculables",
+   "avisos": 94571,
+   "a_005": 0.7857588478497637,
+   "a_03": 0.9400661936534456
+  },
+  {
+   "grupo": "Riesgo mayor que 1 entre un millón",
+   "avisos": 10183,
+   "a_005": 0.8957085338308947,
+   "a_03": 0.9532554257095158
+  }
+ ]
+}

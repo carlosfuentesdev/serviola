@@ -27,7 +27,9 @@ const seccion = (page: Page, nombre: RegExp) => page.getByRole('region', {name: 
 
 test('separa por urgencia y explica cada alerta', async ({pagina}, info) => {
   await abrir(pagina);
-  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Hoy hay 27 alertas que mirar');
+  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('De 1.729 acercamientos, 1 pide preparar una maniobra');
+  await expect(pagina.getByText('Conviene vigilar 25 parejas.')).toBeVisible();
+  await expect(seccion(pagina, /^Preparar una maniobra/).getByText('Depende de un tamaño supuesto')).toBeVisible();
   await expect(seccion(pagina, /^Preparar una maniobra/).locator('details')).toHaveCount(1);
   await expect(seccion(pagina, /^Vigilar/).locator('details')).toHaveCount(15);
   await expect(seccion(pagina, /^Aún no se puede saber/).locator('details')).toHaveCount(0);
@@ -51,6 +53,9 @@ test.describe('accesibilidad', () => {
       await abrir(page);
       await seccion(page, /^Vigilar/).locator('summary').first().click();
       await expect(page.getByRole('heading', {name: 'Por qué vigilarla'})).toBeVisible();
+      const evaluacion = seccion(page, /^¿Se puede predecir/);
+      await evaluacion.getByRole('button', {name: 'Empezar'}).click();
+      await evaluacion.getByRole('button', {name: 'No, la dejaría'}).click();
       const {violations} = await new AxeBuilder({page}).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.html} ${n.failureSummary}`).join(' | ')}`)).toEqual([]);
       if (colorScheme === 'dark') await page.screenshot({path: `capturas/${info.project.name}-oscuro.png`, fullPage: true});
@@ -75,10 +80,28 @@ test('recuerda en este navegador lo ya mirado', async ({pagina}) => {
   const primera = seccion(pagina, /^Preparar una maniobra/);
   await primera.locator('summary').click();
   await primera.getByRole('button', {name: 'Ya la he mirado'}).click();
-  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Quedan 26 alertas por mirar, de 27');
+  await expect(pagina.getByText('Te quedan 25 por mirar, de 26.')).toBeVisible();
   // Otra visita con los mismos datos.
   await pagina.reload();
-  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Quedan 26 alertas por mirar, de 27');
+  await expect(pagina.getByText('Te quedan 25 por mirar, de 26.')).toBeVisible();
+});
+
+test('se puede decidir con casos reales y ver cómo acabaron', async ({pagina}) => {
+  await abrir(pagina);
+  const evaluacion = seccion(pagina, /^¿Se puede predecir/);
+  await expect(evaluacion.getByRole('row')).toHaveCount(4);
+  await evaluacion.getByRole('button', {name: 'Empezar'}).click();
+  await expect(evaluacion.getByRole('heading', {name: 'Caso 1 de 24'})).toBeVisible();
+  const antes = await evaluacion.locator('circle').count();
+  for (let caso = 1; caso <= 24; caso++) {
+    await evaluacion.getByRole('button', {name: 'Sí, la revisaría'}).click();
+    if (caso === 1) expect(await evaluacion.locator('circle').count()).toBeGreaterThan(antes);
+    await evaluacion.getByRole('button', {name: caso < 24 ? 'Siguiente caso' : 'Ver el resultado'}).click();
+  }
+  // La mitad acabó mal, y se ha dicho siempre que sí.
+  await expect(evaluacion.getByText('Aciertas 12 de 24')).toBeVisible();
+  await expect(evaluacion.getByRole('heading', {name: 'Has terminado'})).toBeFocused();
+  expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test('enseña el cruce en el globo', async ({pagina}, info) => {

@@ -16,6 +16,9 @@ export interface Objeto {
   nombre: string;
   tipo: 'SATELITE' | 'COHETE' | 'RESTO' | 'DESCONOCIDO';
   edadDatosDias: number;
+  radioM: number;
+  /** De dónde sale el radio. */
+  tamano: 'CATALOGO' | 'ESTIMADO' | 'RADAR' | 'SUPUESTO';
 }
 
 /** Plano del cruce: dónde pasa el otro objeto y las varianzas del error, en km y km². El eje `y` es casi la altura. */
@@ -102,8 +105,31 @@ export interface Intento {
   motivo: string | null;
 }
 
-async function leer<T>(fichero: string): Promise<T> {
-  const respuesta = await fetch(`datos/${fichero}.json`, {cache: 'no-cache'});
+/** Lo que se usa del resultado de `evaluacion/`. */
+export interface Evaluacion {
+  datos: {eventos: number; evaluables: number; graves: number};
+  modelos: {modelo: string; precision_media: number; precision_media_ic: [number, number]; mejora_ic?: [number, number]}[];
+  decision: {coste: number; opciones: {nombre: string; gasto: number}[]; ahorro_ic: [number, number]}[];
+}
+
+export interface Aviso {
+  dias: number;
+  /** Logaritmo decimal de la probabilidad. */
+  riesgo: number;
+  distanciaM: number;
+}
+
+/** Un acercamiento real de los que publicó la ESA. */
+export interface Caso {
+  caso: number;
+  avisos: Aviso[];
+  probabilidadAlto: number;
+  velocidadKms: number;
+  final: number;
+}
+
+async function leer<T>(fichero: string, carpeta = 'datos'): Promise<T> {
+  const respuesta = await fetch(`${carpeta}/${fichero}.json`, {cache: 'no-cache'});
   if (!respuesta.ok) {
     throw new Error(`${fichero}: respuesta ${respuesta.status}`);
   }
@@ -111,6 +137,8 @@ async function leer<T>(fichero: string): Promise<T> {
 }
 
 export const leerBandeja = () => leer<Bandeja>('bandeja');
+export const leerEvaluacion = () => leer<Evaluacion>('resultado', 'evaluacion');
+export const leerCasos = () => leer<Caso[]>('repeticion', 'evaluacion');
 export const leerDescartadas = () => leer<Alerta[]>('descartadas');
 /** Si no se puede leer, la web funciona igual: la fecha de los datos va en la bandeja. */
 export const leerIntento = () => leer<Intento>('intento').catch(() => null);

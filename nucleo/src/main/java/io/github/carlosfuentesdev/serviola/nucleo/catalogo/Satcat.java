@@ -85,6 +85,11 @@ public final class Satcat {
     return fichas.size();
   }
 
+  /** Números de los objetos cuyo nombre empieza así. */
+  public Set<Integer> numerosDe(String serie) {
+    return fichas.values().stream().filter(f -> f.nombre().startsWith(serie)).map(Ficha::norad).collect(Collectors.toUnmodifiableSet());
+  }
+
   /** Satélites activos de un propietario, según el código de país del catálogo. */
   public Set<Integer> activosDe(String propietario) {
     return fichas.values().stream()
