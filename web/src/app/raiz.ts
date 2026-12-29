@@ -13,14 +13,16 @@ const DE_UNA_VEZ = 15;
   selector: 'app-raiz',
   imports: [Acierta, FilaPareja, Horizonte, Metodo],
   template: `
-    <p class="pruebas"><strong>Versión en pruebas.</strong> No sirve para operar satélites: usa datos públicos, con errores de hasta muchos kilómetros.</p>
-    <header class="cabecera">
-      <a class="marca" href="#hoy">Serviola</a>
-      <nav aria-label="Secciones">
-        <a href="#hoy">Hoy</a>
-        <a href="#acierta">¿Acierta?</a>
-        <a href="#como">Cómo funciona</a>
-      </nav>
+    <header>
+      <p class="pruebas"><strong>Versión en pruebas.</strong> No sirve para operar satélites: usa datos públicos, con errores de hasta muchos kilómetros.</p>
+      <div class="cabecera">
+        <a class="marca" href="#hoy">Serviola</a>
+        <nav aria-label="Secciones">
+          <a href="#hoy">Hoy</a>
+          <a href="#acierta">¿Acierta?</a>
+          <a href="#como">Cómo funciona</a>
+        </nav>
+      </div>
     </header>
     <main id="hoy">
       @if (fallo()) {
@@ -59,6 +61,7 @@ const DE_UNA_VEZ = 15;
           <section class="grupo maniobra" aria-labelledby="g-maniobra">
             <h2 id="g-maniobra">Preparar una maniobra <span class="cuenta">{{ maniobra().length }}</span></h2>
             <p>La probabilidad pasa de 1 entre 10.000. Es lo que convendría <strong>si este satélite pudiera maniobrar</strong>: muchos pequeños no llevan motor.</p>
+            <p class="columnas" aria-hidden="true"><span>Satélite y con qué se cruza</span><span>Cuándo</span><span>Probabilidad de choque</span><span>Distancia</span></p>
             <ul class="filas">
               @for (p of maniobra(); track p.clave) {
                 <li><app-fila [pareja]="p" [ahora]="ahora()" /></li>
@@ -71,6 +74,7 @@ const DE_UNA_VEZ = 15;
           <section class="grupo vigilar" aria-labelledby="g-vigilar">
             <h2 id="g-vigilar">Vigilar <span class="cuenta">{{ vigilar().length }}</span></h2>
             <p>No llegan a ese nivel, pero podrían. Los mismos dos objetos se cruzan a veces en varias vueltas seguidas, y aquí cuentan una vez.</p>
+            <p class="columnas" aria-hidden="true"><span>Satélite y con qué se cruza</span><span>Cuándo</span><span>Probabilidad de choque</span><span>Distancia</span></p>
             <ul class="filas">
               @for (p of vigilar().slice(0, verVigilar()); track p.clave) {
                 <li><app-fila [pareja]="p" [ahora]="ahora()" /></li>

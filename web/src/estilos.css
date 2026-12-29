@@ -312,12 +312,23 @@ select,
   padding-block: 0.8rem;
 }
 
-summary {
+summary,
+.columnas {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 8.5rem 13rem 6.5rem;
   gap: 0.1rem 1.25rem;
   align-items: baseline;
   padding: 0.8rem 0.25rem;
+}
+
+.grupo > .columnas {
+  max-width: none;
+  margin: 0;
+  padding-bottom: 0.3rem;
+  font-size: 0.9375rem;
+}
+
+summary {
   cursor: pointer;
   list-style: none;
 }
@@ -507,6 +518,7 @@ thead th {
   color: var(--suave);
   font-size: 0.9375rem;
   font-weight: 500;
+  white-space: normal;
 }
 
 .pie {
@@ -520,6 +532,21 @@ thead th {
 }
 
 @media (max-width: 46rem) {
+  .grupo > .columnas {
+    display: none;
+  }
+
+  /* Sin cabecera de columnas, cada dato lleva su nombre. */
+  .rotulo {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--suave);
+    font-size: 0.875rem;
+  }
+
   summary {
     grid-template-columns: minmax(0, 1fr) auto;
   }
