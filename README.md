@@ -32,6 +32,7 @@ npm ci && npm test && npm run build
 ## Datos
 
 Elementos orbitales, catálogo y SOCRATES: [CelesTrak](https://celestrak.org). El repo no incluye sus ficheros, solo resultados propios.
+Tamaño de los objetos: data from GCAT (J. McDowell, [planet4589.org/space/gcat](https://planet4589.org/space/gcat)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
 Cálculo orbital: [Orekit](https://www.orekit.org).
 
 El código tiene licencia [MIT](LICENSE).

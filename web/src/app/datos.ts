@@ -16,6 +16,9 @@ export interface Objeto {
   nombre: string;
   tipo: 'SATELITE' | 'COHETE' | 'RESTO' | 'DESCONOCIDO';
   edadDatosDias: number;
+  radioM: number;
+  /** De dónde sale el radio. */
+  tamano: 'CATALOGO' | 'ESTIMADO' | 'RADAR' | 'SUPUESTO';
 }
 
 /** Plano del cruce: dónde pasa el otro objeto y las varianzas del error, en km y km². El eje `y` es casi la altura. */

@@ -21,11 +21,13 @@ import {cifra} from './texto';
       <ul>
         <li>No sirve para operar satélites, ni es un consejo a ningún operador. Quien opera uno tiene datos mejores.</li>
         <li>El error de los datos se estima con pocas muestras todavía: las probabilidades son provisionales.</li>
+        <li>El tamaño de muchos objetos no se conoce. Cada alerta dice si el suyo sale del catálogo, es una estimación o se ha supuesto.</li>
         <li>Los satélites de Starlink maniobran solos y los datos públicos los sitúan mal. Muchas alertas con ellos se resuelven sin que nadie haga nada.</li>
         <li>Faltan los satélites geoestacionarios, que se cruzan demasiado despacio para este cálculo, y en torno al 2 % de los avisos de la lista de referencia.</li>
       </ul>
       <p>
-        Datos de órbitas y catálogo: <a href="https://celestrak.org">CelesTrak</a>. Aquí solo se publican resultados propios. Método
+        Datos de órbitas y catálogo: <a href="https://celestrak.org">CelesTrak</a>. Tamaño de los objetos:
+        <a href="https://planet4589.org/space/gcat">GCAT, de J. McDowell</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>). Aquí solo se publican resultados propios. Método
         <code>{{ bandeja().metodo }}</code>, calculado con <a href="https://www.orekit.org">Orekit</a>.
       </p>
     </section>

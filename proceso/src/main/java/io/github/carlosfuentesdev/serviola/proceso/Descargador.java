@@ -17,14 +17,16 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Optional;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import org.springframework.stereotype.Component;
 
 /**
- * Descarga un fichero de CelesTrak, una vez y sin insistir.
+ * Descarga un fichero, una vez y sin insistir.
  *
- * <p>Su política pide parar ante cualquier respuesta que no sea 200, así que no hay reintentos ni se siguen redirecciones.
+ * <p>La política de CelesTrak pide parar ante cualquier respuesta que no sea 200, así que no hay reintentos ni se siguen redirecciones.
  */
 @Component
 class Descargador {
@@ -39,14 +41,15 @@ class Descargador {
    *
    * @param bytesRed lo que ha viajado, comprimido si el servidor lo comprime
    * @param sha256 huella del contenido sin comprimir
+   * @param etiqueta la que da el servidor a esta versión del fichero, para no volver a pedirla; nula si no la da
    */
-  record Recibo(String fuente, Instant momento, long bytesRed, long bytes, String sha256) {}
+  record Recibo(String fuente, Instant momento, long bytesRed, long bytes, String sha256, String etiqueta) {}
 
   static class RespuestaInesperada extends IOException {
     private static final long serialVersionUID = 1L;
 
-    RespuestaInesperada(Fuente fuente, int codigo) {
-      super("Respuesta " + codigo + " al pedir " + fuente.nombre + ". No se insiste.");
+    RespuestaInesperada(String nombre, int codigo) {
+      super("Respuesta " + codigo + " al pedir " + nombre + ". No se insiste.");
     }
   }
 
@@ -56,24 +59,40 @@ class Descargador {
 
   Descargador(Ajustes ajustes) throws IOException {
     servidor = ajustes.celestrak();
-    boolean cifrado = "https".equals(servidor.getScheme());
-    if (!cifrado && !InetAddress.getByName(servidor.getHost()).isLoopbackAddress()) {
-      throw new IllegalArgumentException("Solo se descarga por HTTPS: " + servidor);
+    for (URI origen : List.of(servidor, ajustes.gcat())) {
+      if (!"https".equals(origen.getScheme()) && !InetAddress.getByName(origen.getHost()).isLoopbackAddress()) {
+        throw new IllegalArgumentException("Solo se descarga por HTTPS: " + origen);
+      }
     }
   }
 
   /** Deja el fichero comprimido en {@code destino}, entero o no lo deja. */
   Recibo descargar(Fuente fuente, Path destino) throws IOException, InterruptedException {
+    return siHaCambiado(fuente.nombre, servidor.resolve(fuente.ruta), null, destino).orElseThrow();
+  }
+
+  /**
+   * Lo mismo, pero solo si el fichero es otro.
+   *
+   * @param etiqueta la de la versión que ya se tiene; nula si no hay ninguna
+   * @return vacío si no ha cambiado
+   */
+  Optional<Recibo> siHaCambiado(String nombre, URI origen, String etiqueta, Path destino) throws IOException, InterruptedException {
     var peticion =
-        HttpRequest.newBuilder(servidor.resolve(fuente.ruta))
+        HttpRequest.newBuilder(origen)
             .header("User-Agent", "conjunction-research/0.1")
             .header("Accept-Encoding", "gzip")
-            .timeout(ESPERA)
-            .build();
-    var respuesta = cliente.send(peticion, BodyHandlers.ofInputStream());
+            .timeout(ESPERA);
+    if (etiqueta != null) {
+      peticion.header("If-None-Match", etiqueta);
+    }
+    var respuesta = cliente.send(peticion.build(), BodyHandlers.ofInputStream());
     try (var red = new Contador(respuesta.body())) {
+      if (etiqueta != null && respuesta.statusCode() == 304) {
+        return Optional.empty();
+      }
       if (respuesta.statusCode() != 200) {
-        throw new RespuestaInesperada(fuente, respuesta.statusCode());
+        throw new RespuestaInesperada(nombre, respuesta.statusCode());
       }
       boolean comprimido = "gzip".equals(respuesta.headers().firstValue("Content-Encoding").orElse(""));
       var parcial = destino.resolveSibling(destino.getFileName() + ".parcial");
@@ -84,7 +103,10 @@ class Descargador {
         bytes = texto.transferTo(fichero);
       }
       Files.move(parcial, destino, StandardCopyOption.ATOMIC_MOVE);
-      return new Recibo(fuente.nombre, Instant.now(), red.leidos, bytes, HexFormat.of().formatHex(huella.digest()));
+      return Optional.of(
+          new Recibo(
+              nombre, Instant.now(), red.leidos, bytes, HexFormat.of().formatHex(huella.digest()),
+              respuesta.headers().firstValue("ETag").orElse(null)));
     }
   }
 

@@ -16,13 +16,13 @@ export function alerta(ahora: number, r: Resumen): Alerta {
   const principal = r.principal ?? 1;
   return {
     id: `${principal}-${r.otro}-${r.horas}`,
-    principal: {norad: 90_000 + principal, nombre: `PRUEBA-${principal}`, tipo: 'SATELITE', edadDatosDias: 1.4},
-    otro: {norad: 95_000 + r.otro, nombre: `RESTO-${r.otro} DE UN COHETE INVENTADO`, tipo: 'RESTO', edadDatosDias: 2.1},
+    principal: {norad: 90_000 + principal, nombre: `PRUEBA-${principal}`, tipo: 'SATELITE', edadDatosDias: 1.4, radioM: 0.45, tamano: 'CATALOGO'},
+    otro: {norad: 95_000 + r.otro, nombre: `RESTO-${r.otro} DE UN COHETE INVENTADO`, tipo: 'RESTO', edadDatosDias: 2.1, radioM: 0.15, tamano: 'SUPUESTO'},
     tca: new Date(ahora + r.horas * HORA).toISOString(),
     distanciaKm: 0.66,
     alturaKm: 0.33,
     velocidadKms: 13.8,
-    radioM: 10,
+    radioM: 0.6,
     probabilidad: r.probabilidad,
     peorCaso: r.probabilidad === null ? null : Math.min(1, r.probabilidad * 40),
     propuesta: r.propuesta,
@@ -83,7 +83,7 @@ export function bandeja(ahora: number, horasDeEdad: number): Bandeja {
   });
   return {
     pasada: new Date(ahora - horasDeEdad * HORA).toISOString(),
-    metodo: 'umbrales-1',
+    metodo: 'umbrales-2',
     codigo: 'local',
     cribado: {objetos: 29_545, vigilados: 59, parejas: 249_732, acercamientos: 1_729, segundos: 45.85},
     examen: {desde: new Date(ahora - 9 * HORA).toISOString(), objetos: 24_613, objetosIguales: 5_812, tramos: [tramo(24, 40), tramo(72, 130), tramo(168, 280)]},

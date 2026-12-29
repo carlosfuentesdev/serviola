@@ -1,6 +1,7 @@
 package io.github.carlosfuentesdev.serviola.proceso;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -43,6 +44,7 @@ class PasadaTest {
     celestrak.contenido.put(Fuente.COHETES, cielo.cohetes);
     celestrak.contenido.put(Fuente.SATCAT, cielo.satcat);
     celestrak.contenido.put(Fuente.SOCRATES, cielo.socrates(carpeta));
+    celestrak.gcat = CieloDePrueba.GCAT;
   }
 
   @AfterEach
@@ -61,6 +63,7 @@ class PasadaTest {
     assertThat(lanzar("")).isZero();
 
     assertThat(celestrak.peticiones).hasSize(5);
+    assertThat(celestrak.peticionesGcat).containsExactly("");
     assertThat(veces("descargar")).isEqualTo(1);
     assertThat(veces("cribar")).isEqualTo(2);
     assertThat(veces("cargar")).isEqualTo(3);
@@ -74,7 +77,12 @@ class PasadaTest {
     int alertas = bandeja.get("alertas").size() + descartadas.size();
     assertThat(alertas).isPositive();
     assertThat(bandeja.at("/cribado/objetos").asInt()).isEqualTo(5);
-    assertThat(bandeja.at("/fuentes").size()).isEqualTo(5);
+    assertThat(bandeja.at("/fuentes").size()).isEqualTo(6);
+    assertThat(bandeja.at("/metodo").asString()).isEqualTo("umbrales-2");
+    for (JsonNode a : List.of(bandeja.get("alertas"), descartadas).stream().flatMap(JsonNode::valueStream).toList()) {
+      assertThat(a.at("/principal/tamano").asString()).isEqualTo("CATALOGO");
+      assertThat(a.at("/principal/radioM").asDouble() + a.at("/otro/radioM").asDouble()).isCloseTo(a.get("radioM").asDouble(), within(1e-3));
+    }
     assertThat(bandeja.at("/registro/pasadas").asInt()).isZero();
     assertThat(leer("datos/web/globo.json").size()).isLessThanOrEqualTo(bandeja.get("alertas").size());
     assertThat(bandeja.at("/maniobras").size()).isEqualTo(Math.min(3, bandeja.at("/propuestas/MANIOBRA").asInt(0)));
@@ -160,6 +168,7 @@ class PasadaTest {
                 "--spring.datasource.username=" + base.getUsername(),
                 "--spring.datasource.password=" + base.getPassword(),
                 "--serviola.celestrak=" + celestrak.direccion(),
+                "--serviola.gcat=" + celestrak.direccion() + "/gcat.tsv",
                 "--serviola.datos=" + carpeta.resolve("datos"),
                 "--serviola.bitacora=" + carpeta.resolve("bitacora"),
                 "--serviola.minimo-objetos=5"));

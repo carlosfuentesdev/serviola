@@ -27,7 +27,9 @@ const seccion = (page: Page, nombre: RegExp) => page.getByRole('region', {name: 
 
 test('separa por urgencia y explica cada alerta', async ({pagina}, info) => {
   await abrir(pagina);
-  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Hoy hay 27 alertas que mirar');
+  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('De 1.729 acercamientos, 1 pide preparar una maniobra');
+  await expect(pagina.getByText('Conviene vigilar 25 parejas.')).toBeVisible();
+  await expect(seccion(pagina, /^Preparar una maniobra/).getByText('Depende de un tamaño supuesto')).toBeVisible();
   await expect(seccion(pagina, /^Preparar una maniobra/).locator('details')).toHaveCount(1);
   await expect(seccion(pagina, /^Vigilar/).locator('details')).toHaveCount(15);
   await expect(seccion(pagina, /^Aún no se puede saber/).locator('details')).toHaveCount(0);
@@ -78,10 +80,10 @@ test('recuerda en este navegador lo ya mirado', async ({pagina}) => {
   const primera = seccion(pagina, /^Preparar una maniobra/);
   await primera.locator('summary').click();
   await primera.getByRole('button', {name: 'Ya la he mirado'}).click();
-  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Quedan 26 alertas por mirar, de 27');
+  await expect(pagina.getByText('Te quedan 25 por mirar, de 26.')).toBeVisible();
   // Otra visita con los mismos datos.
   await pagina.reload();
-  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Quedan 26 alertas por mirar, de 27');
+  await expect(pagina.getByText('Te quedan 25 por mirar, de 26.')).toBeVisible();
 });
 
 test('se puede decidir con casos reales y ver cómo acabaron', async ({pagina}) => {

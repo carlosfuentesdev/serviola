@@ -378,6 +378,11 @@ details[open] .quien::before {
   font-weight: 400;
 }
 
+.marca-tamano {
+  display: block;
+  font-size: 0.875rem;
+}
+
 .marca-vista {
   margin-left: 0.4rem;
   color: var(--suave);

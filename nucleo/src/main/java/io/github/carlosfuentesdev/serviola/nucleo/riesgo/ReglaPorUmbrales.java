@@ -14,7 +14,7 @@ import java.util.List;
 public final class ReglaPorUmbrales {
 
   /** Cambia con cualquier retoque del cálculo: cada predicción guardada dice con qué versión se hizo. */
-  public static final String VERSION = "umbrales-1";
+  public static final String VERSION = "umbrales-2";
 
   /** Nivel que usan muchas misiones en órbita baja para maniobrar, según Uriot y otros (ESA), arXiv 2008.03069. */
   public static final double ALTA = 1e-4;
