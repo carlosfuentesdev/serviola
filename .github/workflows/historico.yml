@@ -1,0 +1,56 @@
+name: Histórico
+# Se ejecuta a mano, casi nunca: lee una versión fija de un repositorio público con fotos antiguas del catálogo y mide cuánto se equivocan.
+# Las fotos no se guardan ni se publican. Solo sale el resultado de las cuentas.
+on:
+  push:
+    branches: ["trabajo/historico*"]
+    paths: [historico/**, evaluacion/serviola_evaluacion/hoy.py, .github/workflows/historico.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults: {run: {shell: bash}}
+env:
+  ORIGEN: https://github.com/jtmiclat/celestrak-historical
+  VERSION: bced15a2fcedd27c7aec5e75f6ef94e4330a6d07
+  FOTOS: 170
+jobs:
+  medir:
+    name: Medir
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    continue-on-error: ${{ github.event_name == 'push' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: {distribution: temurin, java-version: "25", cache: maven}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.14", cache: pip, cache-dependency-path: evaluacion/requirements.txt}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: {path: datos, key: datos-ninguna, restore-keys: datos-}
+      - run: mvn -q -B -pl historico -am package dependency:copy-dependencies -DincludeScope=runtime
+      - run: 'pip install -q --only-binary=:all: -r evaluacion/requirements.txt'
+      - name: Sacar una foto al día
+        run: |
+          git init -q --bare "$RUNNER_TEMP/origen"
+          cd "$RUNNER_TEMP/origen"
+          git fetch -q "$ORIGEN" "$VERSION"
+          mkdir "$RUNNER_TEMP/fotos"
+          git log --format='%ct %H %cs' "$VERSION" -- raw-data/tle-data.txt | awk '!visto[$3]++' | head -n "$FOTOS" > lista.txt
+          while read -r momento sha _; do
+            git show "$sha:raw-data/tle-data.txt" > "$RUNNER_TEMP/fotos/$momento.txt"
+          done < lista.txt
+          wc -l < lista.txt
+          du -sh "$RUNNER_TEMP/fotos"
+      - name: Reconstruir los cruces
+        run: |
+          satcat=$(ls datos/crudo/*/satcat.csv.gz | tail -n 1)
+          java -Xmx10g -cp 'historico/target/classes:nucleo/target/classes:historico/target/dependency/*' \
+            io.github.carlosfuentesdev.serviola.historico.Historico "$RUNNER_TEMP/fotos" "$satcat" "$RUNNER_TEMP/salida"
+      - name: Comparar las formas de predecir
+        working-directory: evaluacion
+        run: |
+          python -m serviola_evaluacion.hoy --datos "$RUNNER_TEMP/salida" --salida ../docs/hoy --codigo "$GITHUB_SHA"
+          cat ../docs/hoy/informe.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: hoy, path: docs/hoy, retention-days: 14, if-no-files-found: error}
