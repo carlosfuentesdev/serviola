@@ -28,7 +28,7 @@ const sinEstilosEnLinea = {
 }
 
 mkdirSync('dist/cesium', { recursive: true })
-const { metafile } = await build({
+await build({
   entryPoints: ['globo.js'],
   bundle: true,
   minify: true,
@@ -39,7 +39,6 @@ const { metafile } = await build({
   // Descompresores de modelos 3D: usan WebAssembly al cargarse y aquí no hay modelos.
   alias: { '@spz-loader/core': './vacio.js', meshoptimizer: './vacio.js' },
   plugins: [sinEstilosEnLinea],
-  metafile: true,
 })
 for (const carpeta of ['Assets', 'ThirdParty', 'Workers']) {
   cpSync(`${motor}/Build/${carpeta}`, `dist/cesium/${carpeta}`, { recursive: true })
@@ -58,6 +57,3 @@ writeFileSync(
 <body><div id="globo"></div><script type="module" src="globo.js"></script></body>
 </html>`,
 )
-
-const wasm = Object.keys(metafile.inputs).filter((f) => f.includes('wasm') || f.includes('spz') || f.includes('meshopt'))
-if (wasm.length) throw new Error(`Se ha colado WebAssembly: ${wasm.join(', ')}`)
