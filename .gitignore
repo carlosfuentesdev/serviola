@@ -1,0 +1,12 @@
+target/
+node_modules/
+dist/
+.angular/
+/datos/
+/exploracion/
+.venv/
+__pycache__/
+.idea/
+.vscode/
+.env
+*.log
