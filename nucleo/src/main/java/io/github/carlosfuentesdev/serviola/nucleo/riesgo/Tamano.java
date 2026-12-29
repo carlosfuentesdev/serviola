@@ -1,37 +1,21 @@
 package io.github.carlosfuentesdev.serviola.nucleo.riesgo;
 
-import io.github.carlosfuentesdev.serviola.nucleo.catalogo.Satcat;
-
 /**
- * Radio de la esfera que encierra un objeto. Casi siempre es un supuesto: el catálogo no publica tamaños y la sección de radar falta en la
- * mayoría de los satélites.
+ * Tamaño de un objeto y de dónde sale.
+ *
+ * @param radioM radio de la esfera que lo encierra, en metros
  */
-public final class Tamano {
+public record Tamano(double radioM, Origen origen) {
 
-  private static final double MINIMO_M = 0.1;
-
-  private Tamano() {}
-
-  /**
-   * Radio en metros, tirando a grande.
-   *
-   * @param ficha nula si el objeto no está en el catálogo
-   */
-  public static double radioM(Satcat.Ficha ficha) {
-    double supuesto = ficha == null ? 5 : porTipo(ficha.tipo());
-    if (ficha == null || ficha.seccionRadar() == null) {
-      return supuesto;
-    }
-    // Radio de un círculo con esa sección. Un satélite puede reflejar menos de lo que ocupa: no se baja de la mitad de lo supuesto.
-    double radar = Math.sqrt(ficha.seccionRadar() / Math.PI);
-    double suelo = ficha.tipo() == Satcat.Tipo.RESTO ? MINIMO_M : supuesto / 2;
-    return Math.max(radar, suelo);
-  }
-
-  private static double porTipo(Satcat.Tipo tipo) {
-    return switch (tipo) {
-      case SATELITE, COHETE, DESCONOCIDO -> 5;
-      case RESTO -> 1;
-    };
+  /** De más a menos fiable. */
+  public enum Origen {
+    /** Lo publica GCAT. */
+    CATALOGO,
+    /** Lo publica GCAT como estimación, o es el de los últimos de su misma serie. */
+    ESTIMADO,
+    /** Sale de su sección de radar. */
+    RADAR,
+    /** No hay dato: es el habitual de su tipo. */
+    SUPUESTO
   }
 }
