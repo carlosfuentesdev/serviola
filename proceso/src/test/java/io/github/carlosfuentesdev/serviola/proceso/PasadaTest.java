@@ -76,6 +76,8 @@ class PasadaTest {
     assertThat(bandeja.at("/cribado/objetos").asInt()).isEqualTo(5);
     assertThat(bandeja.at("/fuentes").size()).isEqualTo(5);
     assertThat(bandeja.at("/registro/pasadas").asInt()).isZero();
+    assertThat(leer("datos/web/globo.json").size()).isLessThanOrEqualTo(bandeja.get("alertas").size());
+    assertThat(bandeja.at("/maniobras").size()).isEqualTo(Math.min(3, bandeja.at("/propuestas/MANIOBRA").asInt(0)));
     for (JsonNode tramo : bandeja.at("/examen/tramos")) {
       assertThat(tramo.get("deSocrates").asInt()).isPositive();
       assertThat(tramo.get("deSocratesComparables").asInt()).isEqualTo(tramo.get("deSocrates").asInt());

@@ -55,3 +55,18 @@ def sigmas(covarianza):
     """Los dos errores típicos y su correlación."""
     s = np.sqrt(np.stack([covarianza[:, 0, 0], covarianza[:, 1, 1]], 1))
     return s, np.clip(covarianza[:, 0, 1] / s[:, 0] / s[:, 1], -0.9999, 0.9999)
+
+
+def log_probabilidad_exacta(m, sigma, rho, radio, pasos=41):
+    """La misma probabilidad sumada sobre todo el disco, sin suponer que los objetos son pequeños frente al error."""
+    lado = np.linspace(-1, 1, pasos)
+    x, y = np.meshgrid(lado, lado)
+    dentro = x**2 + y**2 <= 1
+    x, y = x[dentro], y[dentro]
+    libre = np.maximum(1 - rho**2, 1e-9)[:, None]
+    a = (x * radio[:, None] - m[:, [0]]) / sigma[:, [0]]
+    b = (y * radio[:, None] - m[:, [1]]) / sigma[:, [1]]
+    exponente = -(a**2 - 2 * rho[:, None] * a * b + b**2) / 2 / libre
+    mayor = exponente.max(1)
+    media = np.exp(exponente - mayor[:, None]).mean(1)
+    return np.log10(media * radio**2 / (2 * sigma[:, 0] * sigma[:, 1] * np.sqrt(libre[:, 0]))) + mayor / DIEZ

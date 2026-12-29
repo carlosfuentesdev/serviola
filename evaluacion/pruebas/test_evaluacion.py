@@ -56,11 +56,21 @@ class Geometria(unittest.TestCase):
         integral = densidad.sum() * (2 * radio / 400) ** 2
         self.assertAlmostEqual(geometria.log_probabilidad(m, s, rho, radio), np.log10(integral), delta=0.01)
 
+    def test_la_exacta_vale_tambien_con_objetos_grandes(self):
+        # Sin error que los separe, dos objetos centrados chocan con probabilidad 1 - exp(-r²/2σ²).
+        m, s, rho = np.zeros((2, 2)), np.full((2, 2), 10.0), np.zeros(2)
+        radio = np.array([1.0, 20.0])
+        exacta = geometria.log_probabilidad_exacta(m, s, rho, radio)
+        np.testing.assert_allclose(exacta, np.log10(1 - np.exp(-(radio**2) / 200)), atol=0.01)
+        self.assertGreater(geometria.log_probabilidad(m, s, rho, radio)[1] - exacta[1], 0.3)
+
     def test_el_recalculo_cuenta_las_diferencias(self):
         d = avisos()
-        self.assertEqual(recalcular(d)[0]["a_005"], 1)
-        doble = recalcular(d.assign(risk=d.risk + 0.2))[0]
-        self.assertEqual((doble["a_005"], doble["a_03"]), (0, 1))
+        exacta = recalcular(d)["formulas"][0]
+        self.assertGreater(exacta["a_005"], 0.99)
+        doble = recalcular(d.assign(risk=d.risk + 0.2))["formulas"][0]
+        self.assertLess(doble["a_005"], 0.01)
+        self.assertGreater(doble["a_03"], 0.99)
 
 
 class Datos(unittest.TestCase):
@@ -101,7 +111,7 @@ class Modelos(unittest.TestCase):
         otra.mueve[otra.eventos == self.ahora.index[0]] = 1e6
         np.testing.assert_array_equal(cerca, otra.sortear(self.ahora.iloc[:1]))
 
-    def test_lightgbm_solo_usa_numeros(self):
+    def test_los_arboles_solo_usan_numeros(self):
         x = modelos.Arboles.variables(self.ahora)
         self.assertEqual(len(x), len(self.ahora))
         self.assertTrue((x.dtypes == float).all())

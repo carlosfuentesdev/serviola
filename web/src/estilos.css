@@ -228,10 +228,13 @@ circle.vigilar {
   fill: var(--vigilar);
 }
 
+.horizonte circle {
+  opacity: 0.85;
+}
+
 circle.sinDatos {
   fill: none;
   stroke: var(--sin-datos);
-  opacity: 0.7;
 }
 
 /* Filtro y botones */
@@ -397,6 +400,19 @@ details[open] .quien::before {
 
 .porque li {
   margin-bottom: 0.4rem;
+}
+
+.porque h3 {
+  margin-top: 1.25rem;
+}
+
+.porque h3:first-child {
+  margin-top: 0;
+}
+
+.nota {
+  color: var(--suave);
+  font-size: 0.9375rem;
 }
 
 .cruce svg {

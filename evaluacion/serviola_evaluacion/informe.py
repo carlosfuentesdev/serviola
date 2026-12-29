@@ -119,11 +119,15 @@ def escribir(r):
             ],
         ),
         "## ¿Coincide nuestra probabilidad con la de la ESA?",
-        "Recalculada con la fórmula corta, desde la posición, la velocidad y el error que trae cada aviso, y tomando la mitad del tamaño como radio:",
+        "Recalculada desde la posición, la velocidad y el error que trae cada aviso, con la mitad del tamaño como radio:",
         _tabla(
-            ["Avisos", "Cuántos", "A menos de un 12 %", "A menos del doble"],
-            [[g["grupo"], _n(g["avisos"], 0), _pc(g["a_005"]), _pc(g["a_03"])] for g in r["recalculo"]],
+            ["Fórmula", "Avisos", "Cuántos", "A menos de un 12 %", "A menos del doble"],
+            [[g["formula"], g["grupo"], _n(g["avisos"], 0), _pc(g["a_005"]), _pc(g["a_03"])] for g in r["recalculo"]["formulas"]],
         ),
+        "El mínimo fijado antes de medir era el 90 % de los graves a menos de un 12 %. La primera vez se midió con la fórmula corta y no llegaba. La causa es que "
+        "supone objetos pequeños frente al error, y algunos no lo son. La bandeja usa la exacta. Los modelos de este informe usan la corta, corregida con "
+        f"la diferencia de cada aviso. De los graves que siguen lejos, el {_pc(r['recalculo']['lejos_por_tamano'], 0)} se desvía lo mismo en todos los avisos del mismo "
+        "evento: apunta a que la ESA usó un tamaño distinto del que publicó.",
         "## ¿Compensa esperar?",
         f"Con la línea base, sobre los {_n(r['esperar'][0]['eventos'], 0)} eventos que tenían aviso en los cuatro momentos, y conservando nueve de cada diez graves:",
         _tabla(

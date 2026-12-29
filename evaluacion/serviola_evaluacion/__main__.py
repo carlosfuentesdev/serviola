@@ -120,18 +120,29 @@ def decidir(grave, notas, grupos):
 
 def recalcular(avisos):
     """Nuestra probabilidad frente a la que dio la ESA, en todos los avisos que traen los datos para calcularla. En factores de diez."""
-    necesarias = [*datos.GEOMETRIA, "risk"]
-    utiles = avisos[avisos.risk > -29].dropna(subset=necesarias)
+    utiles = avisos[avisos.risk > -29].dropna(subset=[*datos.GEOMETRIA, "risk"])
     m, c = geometria.plano(utiles)
     s, rho = geometria.sigmas(c)
     bien = np.isfinite(s).all(1) & (s > 0).all(1)
-    suya = utiles.risk.to_numpy()[bien]
-    nuestra = geometria.log_probabilidad(m, s, rho, ((utiles.t_span + utiles.c_span) / 2).to_numpy())[bien]
-    diferencia = np.abs(nuestra - suya)
-    return [
-        {"grupo": nombre, "avisos": int(g.sum()), "a_005": float((diferencia[g] < 0.05).mean()), "a_03": float((diferencia[g] < 0.3).mean())}
-        for nombre, g in (("Todos los calculables", np.ones(len(suya), bool)), ("Riesgo mayor que 1 entre un millón", suya >= ALTO))
-    ]
+    utiles, m, s, rho = utiles[bien], m[bien], s[bien], rho[bien]
+    suya, radio = utiles.risk.to_numpy(), ((utiles.t_span + utiles.c_span) / 2).to_numpy()
+    grave = suya >= ALTO
+    trozos = [slice(i, i + 2000) for i in range(0, len(suya), 2000)]
+    exacta = np.concatenate([geometria.log_probabilidad_exacta(m[k], s[k], rho[k], radio[k]) for k in trozos]) - suya
+    corta = geometria.log_probabilidad(m, s, rho, radio) - suya
+
+    # Si todos los avisos de un evento se desvían lo mismo, lo que cambia es el tamaño supuesto y no el cálculo.
+    lejos = grave & (np.abs(exacta) >= 0.05)
+    por_evento = pd.Series(exacta[lejos]).groupby(utiles.event_id.to_numpy()[lejos])
+    constante = ((por_evento.transform("std") < 0.03) & (por_evento.transform("size") > 2)).mean() if lejos.any() else 0.0
+    return {
+        "formulas": [
+            {"formula": n, "grupo": g, "avisos": int(k.sum()), "a_005": float((np.abs(d[k]) < 0.05).mean()), "a_03": float((np.abs(d[k]) < 0.3).mean())}
+            for n, d in (("Exacta", exacta), ("Corta", corta))
+            for g, k in (("Todos", np.ones(len(suya), bool)), ("Graves", grave))
+        ],
+        "lejos_por_tamano": float(constante),
+    }
 
 
 def esperar(avisos, final):
@@ -215,7 +226,7 @@ def principal():
     resultado = {
         "fecha": datetime.now(UTC).strftime("%Y-%m-%d"),
         "codigo": o.codigo,
-        "entorno": {"python": platform.python_version(), **{p: version(p) for p in ("numpy", "pandas", "scikit-learn", "lightgbm")}},
+        "entorno": {"python": platform.python_version(), **{p: version(p) for p in ("numpy", "pandas", "scikit-learn")}},
         "datos": {
             "avisos": len(avisos),
             "eventos": int(avisos.event_id.nunique()),

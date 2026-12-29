@@ -1,4 +1,4 @@
-import type {Alerta, Motivo} from './datos';
+import type {Alerta, Maniobra, Motivo} from './datos';
 
 const HORA = 3_600_000;
 const DIA = 24 * HORA;
@@ -68,14 +68,17 @@ export function grupoDe(alerta: Alerta): Grupo {
   return m.includes('DATOS_IMPRECISOS') && !m.includes('PROBABILIDAD_MEDIA') && !m.includes('PEOR_CASO_ALTO') ? 'sinDatos' : 'vigilar';
 }
 
-/** Los mismos dos objetos se cruzan a menudo en varias vueltas seguidas: se cuentan juntos y manda el cruce más probable. */
+/** Los mismos dos objetos se cruzan a menudo en varias vueltas seguidas: se cuentan juntos y manda el cruce más urgente. */
 export interface Pareja {
   clave: string;
   peor: Alerta;
   resto: Alerta[];
 }
 
-const peso = (a: Alerta) => a.probabilidad ?? -1;
+const URGENCIA: Record<Grupo, number> = {maniobra: 3, vigilar: 2, sinDatos: 1, descartar: 0};
+
+/** Primero la urgencia y después la probabilidad. Los cruces lentos, que no la tienen, van al final de su grupo. */
+const peso = (a: Alerta) => URGENCIA[grupoDe(a)] * 2 + (a.probabilidad ?? -0.5);
 
 export function parejas(alertas: readonly Alerta[]): Pareja[] {
   const juntas = new Map<string, Alerta[]>();
@@ -118,7 +121,26 @@ export const tipo = (a: Alerta) => TIPOS[a.otro.tipo];
 
 const PROPUESTAS = {MANIOBRA: 'preparar una maniobra', VIGILAR: 'vigilar', DESCARTAR: 'descartar'};
 
-export function cambio(a: Alerta): string {
+export function cambio(a: Alerta, hayAnterior: boolean): string {
+  if (!hayAnterior) return 'Es la primera pasada: todavía no hay con qué comparar.';
   if (!a.desde || !a.antes) return 'Es nueva: no salía en la pasada anterior.';
   return `Se sigue desde el ${fecha(a.desde)}. La vez anterior se preveían ${distancia(a.antes.distanciaKm)} y se proponía ${PROPUESTAS[a.antes.propuesta]}.`;
+}
+
+export function describirPlan(m: Maniobra): string[] {
+  const p = m.plan;
+  if (!p) {
+    return ['Ninguno de los impulsos probados la evita sin crear otra alerta, o ya no da tiempo. Se prueban de hasta 50 cm/s y se dejan tres horas para prepararlos.'];
+  }
+  const {momento: cuando, metrosPorSegundo} = p.impulso;
+  const verbo = metrosPorSegundo > 0 ? 'Acelerar' : 'Frenar';
+  const sentido = p.cambioAlturaKm > 0 ? 'subiría' : 'bajaría';
+  const despues = p.distanciaKm === null ? 'Ya no pasarían a menos de 5 km' : `Pasarían a ${distancia(p.distanciaKm)}, con una probabilidad de ${unoEntre(p.probabilidad)}`;
+  const otras = p.descartadas
+    ? ` Se ha${p.descartadas === 1 ? '' : 'n'} descartado ${plural(p.descartadas, 'opción más pequeña que la creaba', 'opciones más pequeñas que la creaban')}.`
+    : '';
+  return [
+    `${verbo} ${conDecimal(Math.abs(metrosPorSegundo) * 100)} cm/s el ${fecha(cuando)}, ${conDecimal(p.vueltasAntes)} vueltas a la Tierra antes del cruce. La órbita ${sentido} ${distancia(p.cambioAlturaKm)} de media.`,
+    `${despues}. Con la órbita nueva se han vuelto a revisar ${cifra(p.parejas)} parejas y no aparece otra alerta de maniobra.${otras}`,
+  ];
 }

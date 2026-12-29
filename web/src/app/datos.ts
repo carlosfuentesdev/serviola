@@ -47,6 +47,21 @@ export interface Alerta {
   antes: {distanciaKm: number; propuesta: Propuesta} | null;
 }
 
+/** Una maniobra simulada para una alerta. Sin plan, ninguna de las probadas sirve. */
+export interface Maniobra {
+  alerta: string;
+  plan: {
+    impulso: {momento: string; metrosPorSegundo: number};
+    vueltasAntes: number;
+    probabilidad: number;
+    /** Nula si ya no pasan a menos de 5 km. */
+    distanciaKm: number | null;
+    cambioAlturaKm: number;
+    parejas: number;
+    descartadas: number;
+  } | null;
+}
+
 export interface Tramo {
   horas: number;
   deSocrates: number;
@@ -76,6 +91,7 @@ export interface Bandeja {
   cribado: {objetos: number; vigilados: number; parejas: number; acercamientos: number; segundos: number};
   examen: {desde: string; objetos: number; objetosIguales: number; tramos: Tramo[]} | null;
   propuestas: Partial<Record<Propuesta, number>>;
+  maniobras?: Maniobra[];
   registro: {pasadas: number; primera: string | null; predicciones: number};
   aciertos: Acierto[];
   alertas: Alerta[];
