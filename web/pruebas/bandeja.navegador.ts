@@ -1,0 +1,92 @@
+import {AxeBuilder} from '@axe-core/playwright';
+import {expect, type Page, test as base} from '@playwright/test';
+import {bandeja, descartadas} from './muestra.ts';
+
+/** Cada prueba falla también si algo rompe la política de seguridad, escribe un error o sale de este servidor. */
+const test = base.extend<{pagina: Page}>({
+  pagina: async ({page}, usar) => {
+    const problemas: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && problemas.push(m.text()));
+    page.on('pageerror', (e) => problemas.push(e.message));
+    page.on('request', (r) => new URL(r.url()).hostname !== '127.0.0.1' && problemas.push(`Sale a ${r.url()}`));
+    await usar(page);
+    expect(problemas).toEqual([]);
+  },
+});
+
+async function abrir(page: Page, horasDeEdad = 5, motivo: string | null = null): Promise<void> {
+  const ahora = Date.now();
+  await page.route('**/datos/bandeja.json', (r) => r.fulfill({json: bandeja(ahora, horasDeEdad)}));
+  await page.route('**/datos/descartadas.json', (r) => r.fulfill({json: descartadas(ahora)}));
+  await page.route('**/datos/intento.json', (r) => r.fulfill({json: {momento: new Date(ahora - 3_600_000).toISOString(), motivo}}));
+  await page.goto('./');
+  await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+}
+
+const seccion = (page: Page, nombre: RegExp) => page.getByRole('region', {name: nombre});
+
+test('separa por urgencia y explica cada alerta', async ({pagina}, info) => {
+  await abrir(pagina);
+  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Hoy hay 27 alertas que mirar');
+  await expect(seccion(pagina, /^Preparar una maniobra/).locator('details')).toHaveCount(1);
+  await expect(seccion(pagina, /^Vigilar/).locator('details')).toHaveCount(15);
+  await expect(seccion(pagina, /^Aún no se puede saber/).locator('details')).toHaveCount(0);
+
+  await seccion(pagina, /^Preparar una maniobra/).locator('summary').click();
+  await expect(pagina.getByText('1 entre 4.300, pasa de 1 entre 10.000')).toBeVisible();
+  await expect(pagina.getByRole('img', {name: /^Dibujo del cruce: 330 m/})).toBeVisible();
+  expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await pagina.screenshot({path: `capturas/${info.project.name}.png`, fullPage: true});
+});
+
+test.describe('accesibilidad', () => {
+  // axe se mete en la página para analizarla, y la política de seguridad lo impediría.
+  test.use({bypassCSP: true});
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`sin fallos en modo ${colorScheme === 'light' ? 'claro' : 'oscuro'}`, async ({page}, info) => {
+      await page.emulateMedia({colorScheme});
+      await abrir(page);
+      await seccion(page, /^Vigilar/).locator('summary').first().click();
+      await expect(page.getByRole('heading', {name: 'Por qué vigilarla'})).toBeVisible();
+      const {violations} = await new AxeBuilder({page}).analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.html} ${n.failureSummary}`).join(' | ')}`)).toEqual([]);
+      if (colorScheme === 'dark') await page.screenshot({path: `capturas/${info.project.name}-oscuro.png`, fullPage: true});
+    });
+  }
+});
+
+test('lo demás se carga cuando se pide', async ({pagina}) => {
+  await abrir(pagina);
+  await seccion(pagina, /^Aún no se puede saber/).getByRole('button', {name: 'Verlas'}).click();
+  await expect(seccion(pagina, /^Aún no se puede saber/).locator('details')).toHaveCount(30);
+  await seccion(pagina, /^Descartadas/).getByRole('button', {name: 'Verlas'}).click();
+  await expect(seccion(pagina, /^Descartadas/).locator('details')).toHaveCount(15);
+
+  await pagina.getByLabel('Satélite', {exact: true}).selectOption('PRUEBA-2');
+  await expect(seccion(pagina, /^Vigilar/).locator('details')).toHaveCount(6);
+  await expect(seccion(pagina, /^Preparar una maniobra/)).toContainText('Ninguna ahora mismo');
+});
+
+test('recuerda en este navegador lo ya mirado', async ({pagina}) => {
+  await abrir(pagina);
+  const primera = seccion(pagina, /^Preparar una maniobra/);
+  await primera.locator('summary').click();
+  await primera.getByRole('button', {name: 'Ya la he mirado'}).click();
+  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Quedan 26 alertas por mirar, de 27');
+  // Otra visita con los mismos datos.
+  await pagina.reload();
+  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Quedan 26 alertas por mirar, de 27');
+});
+
+test('avisa de los datos antiguos y retira los caducados', async ({pagina}) => {
+  await abrir(pagina, 40, 'Respuesta 503');
+  await expect(pagina.getByText('Son antiguos:')).toBeVisible();
+  await expect(pagina.getByText('se quedó sin datos nuevos')).toBeVisible();
+  await expect(seccion(pagina, /^Vigilar/)).toBeVisible();
+
+  await abrir(pagina, 100);
+  await expect(pagina.getByRole('heading', {level: 1})).toHaveText('Sin alertas recientes');
+  await expect(seccion(pagina, /^Vigilar/)).toHaveCount(0);
+  await expect(pagina.getByRole('heading', {name: '¿Acierta?'})).toBeVisible();
+});

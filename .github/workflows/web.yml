@@ -1,0 +1,54 @@
+name: Web
+# Junta la web con los datos de la última pasada y la publica en GitHub Pages.
+on:
+  push:
+    branches: [main]
+    paths: [web/**, .github/workflows/web.yml]
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+defaults: {run: {shell: bash}}
+jobs:
+  construir:
+    name: Construir
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: npm ci --no-audit --no-fund && npm run build
+        working-directory: web
+      - name: Recuperar lo que publicó la última pasada
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: datos
+          key: datos-ninguna
+          restore-keys: datos-
+      - name: Añadir solo los resultados propios, nunca lo descargado
+        run: |
+          test -s datos/web/bandeja.json
+          mkdir web/dist/browser/datos
+          cp datos/web/*.json web/dist/browser/datos/
+          ls -l web/dist/browser/datos | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: {path: web/dist/browser}
+  publicar:
+    name: Publicar
+    needs: construir
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
