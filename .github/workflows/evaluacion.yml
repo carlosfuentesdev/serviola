@@ -1,0 +1,37 @@
+name: Evaluación
+# Repite desde cero la evaluación con los avisos de la ESA. Lo que sale se revisa y se sube al repo en una PR.
+on:
+  push:
+    branches: ["trabajo/evaluacion*"]
+    paths: [evaluacion/**, .github/workflows/evaluacion.yml]
+  workflow_dispatch:
+    inputs:
+      oficial:
+        description: Mirar también la prueba oficial. Solo con la configuración ya cerrada
+        type: boolean
+        default: false
+permissions:
+  contents: read
+defaults: {run: {shell: bash, working-directory: evaluacion}}
+jobs:
+  evaluar:
+    name: Evaluar
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # En una rama de trabajo el fallo se ve aquí, sin dejar la ejecución en rojo.
+    continue-on-error: ${{ github.event_name == 'push' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.14", cache: pip, cache-dependency-path: evaluacion/requirements.txt}
+      - run: 'pip install -q --only-binary=:all: -r requirements.txt'
+      - run: python -m unittest discover -s pruebas
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: {path: datos/esa/esa.zip, key: esa-4463683}
+      - env: {OFICIAL: "${{ inputs.oficial && '--oficial' || '' }}"}
+        run: |
+          python -m serviola_evaluacion --datos ../datos/esa --salida ../docs/evaluacion --codigo "$GITHUB_SHA" $OFICIAL
+          cat ../docs/evaluacion/informe.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: evaluacion, path: docs/evaluacion, retention-days: 14, if-no-files-found: error}
