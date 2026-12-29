@@ -132,7 +132,21 @@ compensan: scikit-learn no sortea filas (LightGBM usaba el 80 % en cada árbol) 
 | LightGBM 4.7.0, código `a3c7145` | 0,242 | 0,063 (de -0,010 a 0,144) | 0,905 | 10,1 % |
 | scikit-learn 1.10.0, código `2cacaca` | 0,218 | 0,039 (de -0,027 a 0,116) | 0,981 | 8,8 % |
 
-Ninguna de las dos demuestra una mejora. La configuración queda cerrada en el commit `2cacaca`.
+Ninguna de las dos demuestra una mejora. La configuración quedó cerrada en el commit `2cacaca`, y con ella se miró la prueba oficial, una sola vez, el
+30/12/2026.
+
+### Qué ha salido
+
+El detalle está en el [informe](evaluacion/informe.md).
+
+| Prueba | Resultado | Consecuencia |
+|---|---|---|
+| Predicción | **Fracaso.** Ningún modelo demuestra mejorar la línea base, ni en validación ni en la prueba oficial | La web se queda con la línea base |
+| Intervalos del 90 % | **Fracaso.** Dentro cae el 98,5 % | No se usan |
+| Probabilidad | Con la fórmula corta, el 89,6 % de los graves: no llegaba. La causa es que falla con objetos grandes. Con la exacta, el 92,0 % | La bandeja usa la exacta |
+| Decisión | Pesar los costes ahorra trabajo si dejar pasar una grave cuesta como 300 revisiones o más. Por debajo no se demuestra | Se cuenta, y la bandeja sigue con umbrales fijos |
+
+Se repite en GitHub desde el flujo «Evaluación», o en `evaluacion/` con `python -m serviola_evaluacion`.
 
 ## Cuando algo falla
 

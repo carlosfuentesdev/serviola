@@ -77,7 +77,7 @@ import {cifra, porcentaje} from './texto';
   `,
 })
 export class Evaluacion {
-  protected readonly NOMBRES: Record<string, string> = {'Línea base': 'Fijarse en el último aviso', LightGBM: 'Modelo aprendido (LightGBM)'};
+  protected readonly NOMBRES: Record<string, string> = {'Línea base': 'Fijarse en el último aviso'};
   protected readonly cifra = cifra;
   protected readonly porcentaje = porcentaje;
   protected readonly redondo = Math.round;
