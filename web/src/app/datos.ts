@@ -1,0 +1,100 @@
+/** Lo que publica cada pasada. Lo escribe `Pasos.publicar`, en el módulo `proceso`. */
+
+export type Propuesta = 'MANIOBRA' | 'VIGILAR' | 'DESCARTAR';
+
+export type Motivo =
+  | 'PROBABILIDAD_ALTA'
+  | 'PROBABILIDAD_MEDIA'
+  | 'PROBABILIDAD_BAJA'
+  | 'PEOR_CASO_ALTO'
+  | 'DATOS_IMPRECISOS'
+  | 'SEPARADOS_EN_ALTURA'
+  | 'CRUCE_LENTO';
+
+export interface Objeto {
+  norad: number;
+  nombre: string;
+  tipo: 'SATELITE' | 'COHETE' | 'RESTO' | 'DESCONOCIDO';
+  edadDatosDias: number;
+}
+
+/** Plano del cruce: dónde pasa el otro objeto y las varianzas del error, en km y km². El eje `y` es casi la altura. */
+export interface Plano {
+  x: number;
+  y: number;
+  cxx: number;
+  cxy: number;
+  cyy: number;
+}
+
+export interface Alerta {
+  id: string;
+  principal: Objeto;
+  otro: Objeto;
+  tca: string;
+  distanciaKm: number;
+  alturaKm: number;
+  velocidadKms: number;
+  radioM: number;
+  /** Nulas si el cruce es demasiado lento para el cálculo habitual. */
+  probabilidad: number | null;
+  peorCaso: number | null;
+  propuesta: Propuesta;
+  motivos: Motivo[];
+  plano: Plano;
+  /** Primera pasada en que salió, si no es nueva. */
+  desde: string | null;
+  antes: {distanciaKm: number; propuesta: Propuesta} | null;
+}
+
+export interface Tramo {
+  horas: number;
+  deSocrates: number;
+  deSocratesComparables: number;
+  encontrados: number;
+  propios: number;
+  propiosComparables: number;
+  deMas: number;
+  distanciaMedianaM: number | null;
+  distanciaMaximaM: number | null;
+}
+
+export interface Acierto {
+  horas: number;
+  cerradas: number;
+  anunciadas: number;
+  errorMedianoKm: number | null;
+  cercanas: number;
+  cercanasAvisadas: number;
+  cercanasDescartadas: number;
+}
+
+export interface Bandeja {
+  pasada: string;
+  metodo: string;
+  codigo: string;
+  cribado: {objetos: number; vigilados: number; parejas: number; acercamientos: number; segundos: number};
+  examen: {desde: string; objetos: number; objetosIguales: number; tramos: Tramo[]} | null;
+  propuestas: Partial<Record<Propuesta, number>>;
+  registro: {pasadas: number; primera: string | null; predicciones: number};
+  aciertos: Acierto[];
+  alertas: Alerta[];
+}
+
+export interface Intento {
+  momento: string;
+  motivo: string | null;
+}
+
+async function leer<T>(fichero: string): Promise<T> {
+  const respuesta = await fetch(`datos/${fichero}.json`, {cache: 'no-cache'});
+  if (!respuesta.ok) {
+    throw new Error(`${fichero}: respuesta ${respuesta.status}`);
+  }
+  return respuesta.json() as Promise<T>;
+}
+
+export const leerBandeja = () => leer<Bandeja>('bandeja');
+export const leerDescartadas = () => leer<Alerta[]>('descartadas');
+/** Si no se puede leer, la web funciona igual: la fecha de los datos va en la bandeja. */
+export const leerIntento = () => leer<Intento>('intento').catch(() => null);

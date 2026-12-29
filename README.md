@@ -10,6 +10,8 @@ En construcción. Dos veces al día criba los satélites españoles contra todo 
 [apunta lo que propone](https://github.com/carlosfuentesdev/serviola/tree/bitacora) antes de que ocurra. [Decisiones](docs/decisiones.md) cuenta por
 qué es así y qué resultados contarían como fracaso.
 
+**[Abrir la bandeja](https://carlosfuentesdev.github.io/serviola/)** (en pruebas)
+
 **No sirve para operar satélites.** Usa datos públicos, con errores de cientos de metros a muchos kilómetros. Es un caso propio, no el
 encargo de ningún operador.
 
@@ -19,6 +21,12 @@ Hace falta Java 25 y Maven.
 
 ```bash
 mvn verify
+```
+
+La web, en `web/`, usa Node 24 y Angular:
+
+```bash
+npm ci && npm test && npm run build
 ```
 
 ## Datos

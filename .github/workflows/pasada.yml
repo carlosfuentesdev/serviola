@@ -144,6 +144,15 @@ jobs:
           if [ -z "$(git diff --cached --name-only -- pasadas)" ]; then asunto="Intento sin datos"; fi
           git commit -qm "$asunto $(git diff --cached --name-only -- pasadas fallos | sed -E 's|.*/||; s|\.json$||')"
           git push -q origin HEAD:bitacora
+  # Se publica después de apuntar: lo que enseña la web ya está en el registro.
+  web:
+    name: Web
+    needs: [pasada, anotar]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/web.yml
   aviso:
     name: Avisar de dos pasadas seguidas mal
     needs: pasada
