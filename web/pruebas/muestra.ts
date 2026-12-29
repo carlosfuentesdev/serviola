@@ -25,6 +25,7 @@ export function alerta(ahora: number, r: Resumen): Alerta {
     radioM: 0.6,
     probabilidad: r.probabilidad,
     peorCaso: r.probabilidad === null ? null : Math.min(1, r.probabilidad * 40),
+    cerca: r.probabilidad === null ? null : 0.213,
     propuesta: r.propuesta,
     motivos: r.motivos,
     plano: {x: 0.57, y: 0.33, cxx: 1.2, cxy: 0.004, cyy: 0.012},

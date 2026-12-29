@@ -42,6 +42,8 @@ export interface Alerta {
   /** Nulas si el cruce es demasiado lento para el cálculo habitual. */
   probabilidad: number | null;
   peorCaso: number | null;
+  /** De que acaben a menos de un kilómetro. */
+  cerca: number | null;
   propuesta: Propuesta;
   motivos: Motivo[];
   plano: Plano;

@@ -1,7 +1,7 @@
 import {Component, computed, inject, input, signal} from '@angular/core';
 import {Cruce} from './cruce';
 import type {Maniobra} from './datos';
-import {cambio, conDecimal, describirPlan, describirTamano, distancia, duracion, explicar, fecha, grupoDe, type Pareja, tamanoSupuesto, tipo, unoEntre} from './texto';
+import {cambio, conDecimal, describirPlan, describirTamano, distancia, duracion, enCien, explicar, fecha, grupoDe, type Pareja, tamanoSupuesto, tipo, unoEntre} from './texto';
 import {Vistas} from './vistas';
 
 /** Una alerta: en una línea lo que hace falta para decidir si se mira, y dentro el porqué. */
@@ -85,6 +85,11 @@ import {Vistas} from './vistas';
               <dd class="que">La mayor que saldría si el error de los datos fuera otro.</dd>
             </div>
             <div>
+              <dt>Acabar a menos de 1 km</dt>
+              <dd>{{ porcentajeDeCerca() }}</dd>
+              <dd class="que">Que pasen así de cerca no es chocar, pero esta cifra se ha podido <a href="#acierta">comprobar con fechas pasadas</a>.</dd>
+            </div>
+            <div>
               <dt>Velocidad al cruzarse</dt>
               <dd>{{ conDecimal(a().velocidadKms) }} km/s</dd>
               <dd class="que">La de uno respecto al otro. Una bala de fusil va a cerca de 1 km/s.</dd>
@@ -131,6 +136,8 @@ export class FilaPareja {
   protected readonly describirPlan = describirPlan;
   protected readonly describirTamano = describirTamano;
   protected readonly tipo = tipo;
+
+  protected readonly porcentajeDeCerca = computed(() => enCien(this.a().cerca));
 
   protected readonly vistas = inject(Vistas);
   protected readonly abierta = signal(false);

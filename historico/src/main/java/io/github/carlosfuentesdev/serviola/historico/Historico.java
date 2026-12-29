@@ -6,6 +6,7 @@ import io.github.carlosfuentesdev.serviola.nucleo.catalogo.Medidas;
 import io.github.carlosfuentesdev.serviola.nucleo.catalogo.Satcat;
 import io.github.carlosfuentesdev.serviola.nucleo.cribado.Acercamiento;
 import io.github.carlosfuentesdev.serviola.nucleo.cribado.Cribador;
+import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Probabilidad;
 import io.github.carlosfuentesdev.serviola.nucleo.riesgo.ReglaPorUmbrales;
 import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Tamanos;
 import java.io.IOException;
@@ -34,6 +35,9 @@ public final class Historico {
 
   /** Para seguir a una pareja aunque acabe lejos. */
   private static final Cribador.Ajustes LEJOS = new Cribador.Ajustes(60, 200, 50, 400);
+
+  /** Lo que se examina: si acaban a menos de esto. */
+  private static final double CERCA_KM = 1;
 
   private Historico() {}
 
@@ -64,7 +68,7 @@ public final class Historico {
     var filas = new ArrayList<String>();
     filas.add(
         "foto,entrenamiento,antelacion,dias,principal,otro,starlink,distancia,altura,lado,cxx,cxy,cyy,velocidad,edad,edad_otro,"
-            + "probabilidad,peor_caso,final,final_altura,dias_final,datos_nuevos");
+            + "radio,probabilidad,peor_caso,fisico,final,final_altura,dias_final,datos_nuevos");
     var vigilados = satcat.activosDe("SPN");
     for (int i = 0; i < fotos.size(); i++) {
       var foto = fotos.get(i);
@@ -98,10 +102,10 @@ public final class Historico {
           filas.add(
               String.format(
                   Locale.ROOT,
-                  "%s,%b,%d,%.3f,%d,%d,%b,%.4f,%.4f,%.4f,%.6f,%.6f,%.6f,%.3f,%.3f,%.3f,%.4e,%.4e,%.4f,%.4f,%.3f,%b",
+                  "%s,%b,%d,%.3f,%d,%d,%b,%.4f,%.4f,%.4f,%.6f,%.6f,%.6f,%.3f,%.3f,%.3f,%.3f,%.4e,%.4e,%.4e,%.4f,%.4f,%.3f,%b",
                   foto.momento(), i < corte, antelacion, dias(foto.momento(), cruce.tca()), cruce.principal(), cruce.otro(), ErrorMedido.esStarlink(b),
                   cruce.distanciaKm(), p.y(), p.x(), p.cxx(), p.cxy(), p.cyy(), cruce.velocidadKms(), edadA, edadB,
-                  v.probabilidad(), v.peorCaso(),
+                  v.radioM(), v.probabilidad(), v.peorCaso(), Probabilidad.deAcabarAMenosDe(p.ejesPrincipales(), CERCA_KM),
                   fin == null ? LEJOS.umbralKm() : fin.distanciaKm(), fin == null ? Double.NaN : fin.radialKm(),
                   dias(ultima.momento(), cruce.tca()), a2.epoca().isAfter(a.epoca()) && b2.epoca().isAfter(b.epoca())));
         }

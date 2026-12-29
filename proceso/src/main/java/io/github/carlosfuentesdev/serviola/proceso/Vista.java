@@ -1,6 +1,8 @@
 package io.github.carlosfuentesdev.serviola.proceso;
 
 import io.github.carlosfuentesdev.serviola.nucleo.catalogo.Satcat;
+import io.github.carlosfuentesdev.serviola.nucleo.riesgo.PlanoDelCruce;
+import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Probabilidad;
 import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Tamano;
 import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Tamanos;
 import java.sql.ResultSet;
@@ -11,6 +13,9 @@ import java.util.List;
 
 /** Forma en que las alertas llegan a la web. */
 final class Vista {
+
+  /** Lo que se examina con fechas pasadas en el módulo «historico»: si acaban a menos de esto. */
+  private static final double CERCA_KM = 1;
 
   private Vista() {}
 
@@ -30,6 +35,7 @@ final class Vista {
   /**
    * Una alerta.
    *
+   * @param cerca probabilidad de que acaben a menos de un kilómetro; nula si el cruce es demasiado lento
    * @param desde primera pasada en que salió; nula si es nueva
    */
   record Alerta(
@@ -43,6 +49,7 @@ final class Vista {
       double radioM,
       Double probabilidad,
       Double peorCaso,
+      Double cerca,
       String propuesta,
       List<String> motivos,
       Plano plano,
@@ -51,6 +58,8 @@ final class Vista {
 
   static Alerta alerta(ResultSet r, Satcat satcat, Tamanos tamanos) throws SQLException {
     Timestamp desde = r.getTimestamp("desde");
+    var plano = new Plano(numero(r, "x_km"), numero(r, "y_km"), numero(r, "cxx_km2"), numero(r, "cxy_km2"), numero(r, "cyy_km2"));
+    Double probabilidad = numero(r, "probabilidad");
     return new Alerta(
         r.getString("alerta"),
         objeto(satcat, tamanos, r.getInt("principal"), numero(r, "edad_principal_dias")),
@@ -60,13 +69,19 @@ final class Vista {
         numero(r, "radial_km"),
         numero(r, "velocidad_kms"),
         numero(r, "radio_m"),
-        numero(r, "probabilidad"),
+        probabilidad,
         numero(r, "peor_caso"),
+        probabilidad == null ? null : cerca(plano),
         r.getString("propuesta"),
         List.of(r.getString("motivos").split(" ")),
-        new Plano(numero(r, "x_km"), numero(r, "y_km"), numero(r, "cxx_km2"), numero(r, "cxy_km2"), numero(r, "cyy_km2")),
+        plano,
         desde == null ? null : desde.toInstant(),
         desde == null ? null : new Antes(numero(r, "antes_km"), r.getString("antes_propuesta")));
+  }
+
+  private static double cerca(Plano p) {
+    var ejes = new PlanoDelCruce(p.x(), p.y(), p.cxx(), p.cxy(), p.cyy(), Double.NaN).ejesPrincipales();
+    return Probabilidad.deAcabarAMenosDe(ejes, CERCA_KM);
   }
 
   private static Objeto objeto(Satcat satcat, Tamanos tamanos, int norad, double edad) {

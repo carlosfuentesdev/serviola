@@ -82,6 +82,8 @@ class PasadaTest {
     for (JsonNode a : List.of(bandeja.get("alertas"), descartadas).stream().flatMap(JsonNode::valueStream).toList()) {
       assertThat(a.at("/principal/tamano").asString()).isEqualTo("CATALOGO");
       assertThat(a.at("/principal/radioM").asDouble() + a.at("/otro/radioM").asDouble()).isCloseTo(a.get("radioM").asDouble(), within(1e-3));
+      assertThat(a.get("cerca").isNull()).isEqualTo(a.get("probabilidad").isNull());
+      assertThat(a.get("cerca").asDouble(0)).isBetween(0.0, 1.0);
     }
     assertThat(bandeja.at("/registro/pasadas").asInt()).isZero();
     assertThat(leer("datos/web/globo.json").size()).isLessThanOrEqualTo(bandeja.get("alertas").size());

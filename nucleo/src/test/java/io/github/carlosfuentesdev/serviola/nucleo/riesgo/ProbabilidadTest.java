@@ -48,6 +48,19 @@ class ProbabilidadTest {
     assertThat(Probabilidad.con(new Laas2015(), ejes, radio)).isCloseTo(p, within(p * 0.005));
   }
 
+  @ParameterizedTest
+  @CsvSource({
+    "0.05, 0.02, 0.1, 0.05",
+    "3.0, 0.4, 20, 0.3",
+    "0.9, 0.3, 0.07, 0.07",
+    "2.5, 1.2, 1.5, 0.5",
+    "40, 0.1, 60, 0.4",
+  })
+  void acabarCercaCoincideConLaIntegral(double x, double y, double sx, double sy) {
+    var ejes = new PlanoDelCruce.Ejes(x, y, sx, sy);
+    assertThat(Probabilidad.deAcabarAMenosDe(ejes, 1)).isCloseTo(porCuadricula(ejes, 1000), within(1e-3));
+  }
+
   @Test
   void elPeorCasoNoBajaDeNingunaEscalaPosible() {
     var ejes = new PlanoDelCruce.Ejes(1.2, 0.1, 3, 0.09);

@@ -10,7 +10,6 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 
@@ -23,32 +22,16 @@ CERCA_KM = 1.0
 SEPARACION_DIAS = 5
 """Hueco entre lo último que se aprende y lo primero que se mide, para que ningún cruce caiga a los dos lados."""
 
-SORTEOS = 4000
 NOMBRES = {
     "distancia": "La distancia prevista no cambia",
     "probabilidad": "Probabilidad de choque",
+    "sin_tamano": "Probabilidad de choque, sin contar el tamaño",
     "peor_caso": "Peor caso",
-    "fisico": "Modelo físico",
+    "fisico": "Modelo físico: probabilidad de acabar a menos de 1 km",
     "aprendido": "Árboles potenciados (scikit-learn)",
 }
 BASE = "distancia"
 VARIABLES = ["antelacion", "starlink", "distancia", "altura", "lado", "cxx", "cxy", "cyy", "velocidad", "edad", "edad_otro", "fisico"]
-
-
-def fisico(d):
-    """Probabilidad de acabar a menos de un kilómetro si el error de los datos es el medido, sorteando posiciones."""
-    azar = np.random.default_rng(0)
-    z = azar.normal(size=(SORTEOS, 2))
-    sx = np.sqrt(d.cxx.to_numpy())
-    b = d.cxy.to_numpy() / sx
-    sy = np.sqrt(np.maximum(d.cyy.to_numpy() - b**2, 1e-12))
-    p = np.empty(len(d))
-    for i in range(0, len(d), 1000):
-        k = slice(i, i + 1000)
-        x = d.lado.to_numpy()[k, None] + sx[k, None] * z[:, 0]
-        y = d.altura.to_numpy()[k, None] + b[k, None] * z[:, 0] + sy[k, None] * z[:, 1]
-        p[k] = (x**2 + y**2 < CERCA_KM**2).mean(1)
-    return p
 
 
 def leer(carpeta):
@@ -56,7 +39,8 @@ def leer(carpeta):
     todas = len(d)
     # Si la última foto traía los mismos datos, no hay nada que predecir.
     d = d[d.datos_nuevos & (d.dias_final < 1.5)].reset_index(drop=True)
-    d["fisico"] = fisico(d)
+    # Con objetos pequeños frente al error, la probabilidad va con el cuadrado del radio.
+    d["sin_tamano"] = d.probabilidad / d.radio**2
     d["cerca"] = d.final < CERCA_KM
     corte = d.foto[d.entrenamiento].max()
     d["prueba"] = d.foto > corte + pd.Timedelta(days=SEPARACION_DIAS)
@@ -136,6 +120,8 @@ def informe(r):
         ),
         "## Qué forma de ordenar acierta más",
         "Se trata de poner delante los cruces que acaban a menos de un kilómetro. «Margen» es el de la mejora sobre suponer que la distancia no cambia.",
+        "El tamaño de los objetos no influye en lo cerca que pasan, pero sí en la probabilidad de choque. Por eso se mide también sin contarlo: es una fila "
+        "añadida el 30/12/2026, después de ver los resultados con tamaños reales.",
     ]
     for dias, a in r["antelaciones"].items():
         partes += [

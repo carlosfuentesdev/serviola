@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {dibujar, redondo} from '../src/app/geometria.ts';
-import {describirPlan, describirTamano, distancia, duracion, explicar, frescura, grupoDe, parejas, titular, unoEntre} from '../src/app/texto.ts';
+import {describirPlan, describirTamano, distancia, duracion, enCien, explicar, frescura, grupoDe, parejas, titular, unoEntre} from '../src/app/texto.ts';
 import {posicion} from '../globo/interpolar.ts';
 import {alerta, recorrido} from './muestra.ts';
 
@@ -15,6 +15,12 @@ test('una probabilidad se lee como «1 entre N»', () => {
   assert.equal(unoEntre(2e-24), 'menos de 1 entre 1.000 millones');
   assert.equal(unoEntre(0), 'menos de 1 entre 1.000 millones');
   assert.equal(unoEntre(null), 'sin calcular');
+});
+
+test('la probabilidad de pasar cerca se lee en tanto por ciento', () => {
+  assert.equal(enCien(0.213).replace(/\s/, ' '), '21,3 %');
+  assert.equal(enCien(4e-5), 'menos del 0,1 %');
+  assert.equal(enCien(null), 'sin calcular');
 });
 
 test('la distancia pasa de metros a kilómetros sin saltos raros', () => {
