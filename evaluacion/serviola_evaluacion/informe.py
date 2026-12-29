@@ -51,6 +51,12 @@ def _veredicto(modelos):
     return "**Ninguno demuestra una mejora:** el margen incluye el cero. La línea base se queda."
 
 
+def _intervalos(cobertura):
+    if all(0.87 <= c["dentro"] <= 0.93 for c in cobertura):
+        return "Entran en lo admitido de antemano, entre el 87 % y el 93 %."
+    return "**No valen:** antes de medir se fijó que debían acertar entre el 87 % y el 93 %. No se enseñan en ningún otro sitio."
+
+
 def escribir(r):
     d = r["datos"]
     partes = [
@@ -89,6 +95,7 @@ def escribir(r):
             ["Eventos", "Cuántos", "Dentro del intervalo", "Anchura típica (en factores de diez)"],
             [[c["grupo"], _n(c["eventos"], 0), _pc(c["dentro"]), _n(c["anchura"], 1)] for c in r["cobertura"]],
         ),
+        _intervalos(r["cobertura"]),
         "## ¿Cuánto trabajo se ahorra?",
         "Qué parte de las alertas hay que revisar para no perder más que una de cada diez graves, o una de cada veinte:",
         _tabla(

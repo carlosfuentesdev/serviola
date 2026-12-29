@@ -147,7 +147,7 @@ def esperar(avisos, final):
     ]
 
 
-def repeticion(avisos, ahora, final, notas, intervalo, cuantos=12):
+def repeticion(avisos, ahora, final, notas, cuantos=12):
     """Casos para repetir en la web: los que acabaron mal y los que más lo parecían sin serlo, elegidos con una regla fija."""
     p = pd.Series(notas[modelos.Fisico.nombre], ahora.index)
     grave = final.risk >= ALTO
@@ -156,7 +156,6 @@ def repeticion(avisos, ahora, final, notas, intervalo, cuantos=12):
     dudosos = ahora.index[~grave & (ahora.risk >= -7)]
     bien = azar.choice(dudosos, cuantos, replace=False)
     elegidos = azar.permutation(np.r_[mal, bien])
-    limites = pd.DataFrame(intervalo, ahora.index)
     casos = []
     for numero, evento in enumerate(elegidos, 1):
         serie = avisos[avisos.event_id == evento].sort_values("time_to_tca", ascending=False)
@@ -168,7 +167,6 @@ def repeticion(avisos, ahora, final, notas, intervalo, cuantos=12):
                     for a in serie.itertuples()
                 ],
                 "probabilidadAlto": round(float(min(p[evento], 1)), 3),
-                "intervalo": [round(float(v), 2) for v in limites.loc[evento]],
                 "velocidadKms": round(ahora.relative_speed[evento] / 1000, 1),
                 "final": round(float(max(final.risk[evento], modelos.SUELO)), 2),
             }
@@ -238,7 +236,7 @@ def principal():
     o.salida.mkdir(parents=True, exist_ok=True)
     (o.salida / "resultado.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (o.salida / "repeticion.json").write_text(
-        json.dumps(repeticion(avisos, ahora, final, notas, intervalo), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
+        json.dumps(repeticion(avisos, ahora, final, notas), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
     )
     texto = escribir(resultado)
     (o.salida / "informe.md").write_text(texto, encoding="utf-8")
