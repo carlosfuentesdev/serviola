@@ -80,7 +80,7 @@ def escribir(r):
             f"{nombre}:\n\n"
             + _tabla(
                 ["Probabilidad prevista", "Eventos", "Media prevista", "Ocurrió"],
-                [[f"{_pc(t['desde'])} a {_pc(t['hasta'], 0)}", _n(t["eventos"], 0), _pc(t["previsto"], 2), _pc(t["real"], 2)] for t in tramos],
+                [[f"{_n(100 * t['desde'], 1)} a {_pc(t['hasta'])}", _n(t["eventos"], 0), _pc(t["previsto"], 2), _pc(t["real"], 2)] for t in tramos],
             )
             for nombre, tramos in r["calibracion"].items()
         ),
@@ -110,6 +110,12 @@ def escribir(r):
                 ]
                 for f in r["decision"]
             ],
+        ),
+        "## ¿Coincide nuestra probabilidad con la de la ESA?",
+        "Recalculada con la fórmula corta, desde la posición, la velocidad y el error que trae cada aviso, y tomando la mitad del tamaño como radio:",
+        _tabla(
+            ["Avisos", "Cuántos", "A menos de un 12 %", "A menos del doble"],
+            [[g["grupo"], _n(g["avisos"], 0), _pc(g["a_005"]), _pc(g["a_03"])] for g in r["recalculo"]],
         ),
         "## ¿Compensa esperar?",
         f"Con la línea base, sobre los {_n(r['esperar'][0]['eventos'], 0)} eventos que tenían aviso en los cuatro momentos, y conservando nueve de cada diez graves:",

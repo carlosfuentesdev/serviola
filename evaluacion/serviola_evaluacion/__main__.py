@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 
-from . import datos, metricas, modelos
+from . import datos, geometria, metricas, modelos
 from .datos import ALTO, CORTE_DIAS
 from .informe import escribir
 
@@ -118,6 +118,22 @@ def decidir(grave, notas, grupos):
     return filas
 
 
+def recalcular(avisos):
+    """Nuestra probabilidad frente a la que dio la ESA, en todos los avisos que traen los datos para calcularla. En factores de diez."""
+    necesarias = [*datos.GEOMETRIA, "risk"]
+    utiles = avisos[avisos.risk > -29].dropna(subset=necesarias)
+    m, c = geometria.plano(utiles)
+    s, rho = geometria.sigmas(c)
+    bien = np.isfinite(s).all(1) & (s > 0).all(1)
+    suya = utiles.risk.to_numpy()[bien]
+    nuestra = geometria.log_probabilidad(m, s, rho, ((utiles.t_span + utiles.c_span) / 2).to_numpy())[bien]
+    diferencia = np.abs(nuestra - suya)
+    return [
+        {"grupo": nombre, "avisos": int(g.sum()), "a_005": float((diferencia[g] < 0.05).mean()), "a_03": float((diferencia[g] < 0.3).mean())}
+        for nombre, g in (("Todos los calculables", np.ones(len(suya), bool)), ("Riesgo mayor que 1 entre un millón", suya >= ALTO))
+    ]
+
+
 def esperar(avisos, final):
     """Cuánto trabajo cuesta decidir antes, conservando nueve de cada diez alertas graves."""
     por_dia = {d: datos.en_corte(avisos, d) for d in ANTELACIONES}
@@ -214,6 +230,7 @@ def principal():
         "cobertura": cobertura(ahora, real, intervalo),
         "decision": decidir(grave, notas, grupos),
         "esperar": esperar(avisos, final),
+        "recalculo": recalcular(avisos),
     }
     if o.oficial:
         resultado["oficial"] = oficial(ahora, final, datos.leer(csv, "test_data"), datos.leer(csv, "test_data_private"))

@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from serviola_evaluacion import datos, geometria, metricas, modelos
+from serviola_evaluacion.__main__ import recalcular
 
 AZAR = np.random.default_rng(1)
 
@@ -54,6 +55,19 @@ class Geometria(unittest.TestCase):
         densidad = np.exp(-0.5 * np.einsum("ni,ij,nj->n", d, np.linalg.inv(c), d)) / (2 * np.pi * np.sqrt(np.linalg.det(c)))
         integral = densidad.sum() * (2 * radio / 400) ** 2
         self.assertAlmostEqual(geometria.log_probabilidad(m, s, rho, radio), np.log10(integral), delta=0.01)
+
+    def test_el_recalculo_cuenta_las_diferencias(self):
+        d = avisos()
+        d["risk"] = -4.0 + 0 * d.risk
+        todos, altos = recalcular(d.assign(risk=np.maximum(geometria.log_probabilidad(*_plano(d), np.full(len(d), 5.0)), -28)).iloc[:200])
+        self.assertGreater(todos["a_005"], 0.9)
+        self.assertLessEqual(altos["avisos"], todos["avisos"])
+        self.assertLess(recalcular(d)[0]["a_005"], 0.5)
+
+
+def _plano(d):
+    m, c = geometria.plano(d)
+    return m, *geometria.sigmas(c)
 
 
 class Datos(unittest.TestCase):
