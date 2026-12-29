@@ -36,7 +36,7 @@ jobs:
           cd "$RUNNER_TEMP/origen"
           git fetch -q "$ORIGEN" "$VERSION"
           mkdir "$RUNNER_TEMP/fotos"
-          git log --format='%ct %H %cs' "$VERSION" -- raw-data/tle-data.txt | awk '!visto[$3]++' | head -n "$FOTOS" > lista.txt
+          git log --format='%ct %H %cs' "$VERSION" -- raw-data/tle-data.txt | awk -v n="$FOTOS" '!visto[$3]++ && c++ < n' > lista.txt
           while read -r momento sha _; do
             git show "$sha:raw-data/tle-data.txt" > "$RUNNER_TEMP/fotos/$momento.txt"
           done < lista.txt
