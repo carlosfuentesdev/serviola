@@ -74,7 +74,7 @@ class Pasos {
         almacen.guardar(pasada, fuente, descargador);
       } catch (IOException e) {
         if (fuente.obligatoria) {
-          throw e;
+          throw new FuenteSinRespuesta(fuente, e);
         }
         LOG.warn("Se sigue sin {}: {}", fuente.nombre, e.getMessage());
       }

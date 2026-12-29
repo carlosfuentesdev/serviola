@@ -23,6 +23,7 @@ jobs:
     timeout-minutes: 25
     outputs:
       nueva: ${{ steps.resultado.outputs.nueva }}
+      malas: ${{ steps.pasada.outputs.malas }}
     services:
       postgres:
         image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
@@ -73,8 +74,22 @@ jobs:
         name: Pasada
         env:
           CORTAR_EN: ${{ inputs.cortar_en }}
-        run: java -jar proceso/target/serviola.jar "--serviola.cortar-en=$CORTAR_EN"
-      - if: always() && steps.pasada.outcome != 'success' && steps.pasada.outcome != 'skipped'
+        # Si lo que falla son los datos de fuera (código 3), queda registrado y la web sigue con los anteriores: no es un error del proyecto.
+        run: |
+          codigo=0
+          java -jar proceso/target/serviola.jar "--serviola.cortar-en=$CORTAR_EN" || codigo=$?
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+          if [ -n "$CORTAR_EN" ] && [ "$codigo" = 9 ]; then exit 0; fi
+          malas=0
+          if [ "$codigo" != 0 ]; then malas=$(( $(cat datos/malas 2>/dev/null || echo 0) + 1 )); fi
+          echo "$malas" > datos/malas
+          echo "malas=$malas" >> "$GITHUB_OUTPUT"
+          if [ "$codigo" = 3 ]; then
+            echo "::warning::Sin datos nuevos: $(jq -r .motivo datos/web/intento.json | tr '\r\n' '  ')"
+            exit 0
+          fi
+          exit "$codigo"
+      - if: always() && steps.pasada.outcome != 'skipped' && steps.pasada.outputs.codigo != '0'
         name: Guardar el estado de una pasada cortada
         # La historia no va aquí: siempre se vuelve a cargar desde la rama «bitacora».
         env: {POSTGRES: "${{ job.services.postgres.id }}"}
@@ -88,7 +103,7 @@ jobs:
           path: datos
           key: datos-${{ github.run_id }}-${{ github.run_attempt }}
       - id: resultado
-        if: steps.pasada.outcome == 'success'
+        if: contains(fromJSON('["0", "3"]'), steps.pasada.outputs.codigo)
         name: Separar lo nuevo
         run: |
           if [ -n "$(git -C bitacora ls-files --modified --deleted)" ]; then
@@ -125,31 +140,29 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "Pasada $(git diff --cached --name-only -- pasadas | sed -E 's|.*/||; s|\.json$||')"
+          asunto="Pasada"
+          if [ -z "$(git diff --cached --name-only -- pasadas)" ]; then asunto="Intento sin datos"; fi
+          git commit -qm "$asunto $(git diff --cached --name-only -- pasadas fallos | sed -E 's|.*/||; s|\.json$||')"
           git push -q origin HEAD:bitacora
   aviso:
     name: Avisar de dos pasadas seguidas mal
-    needs: [pasada, anotar]
-    if: always() && !inputs.cortar_en
+    needs: pasada
+    if: always() && needs.pasada.outputs.malas
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      actions: read
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      MAL: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+      MALAS: ${{ needs.pasada.outputs.malas }}
       TITULO: La pasada falla
       EJECUCION: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - run: |
           abierta=$(gh issue list --state open --search "in:title \"$TITULO\"" --json number --jq '.[0].number // empty')
-          if [ "$MAL" = false ]; then
-            if [ -n "$abierta" ]; then gh issue close "$abierta" --comment "Vuelve a funcionar: $EJECUCION"; fi
-            exit 0
-          fi
-          anterior=$(gh run list --workflow pasada.yml --status completed --limit 1 --json conclusion --jq '.[0].conclusion // empty')
-          if [ "$anterior" = failure ] && [ -z "$abierta" ]; then
+          if [ "$MALAS" = 0 ] && [ -n "$abierta" ]; then
+            gh issue close "$abierta" --comment "Vuelve a funcionar: $EJECUCION"
+          elif [ "$MALAS" -ge 2 ] && [ -z "$abierta" ]; then
             gh issue create --title "$TITULO" --body "Dos seguidas sin terminar. La web enseña la fecha de sus datos y sigue con los últimos. Última ejecución: $EJECUCION"
           fi

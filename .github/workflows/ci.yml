@@ -2,18 +2,17 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: ["**", "!bitacora", "!dependabot/**"]
 permissions:
   contents: read
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
 defaults: {run: {shell: bash}}
 jobs:
   java:
     name: Java
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # En una rama de trabajo el fallo se ve en su trabajo, sin dejar la ejecución en rojo. En las PR y en «main» sí la deja.
+    continue-on-error: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -24,6 +23,7 @@ jobs:
     name: Secretos en todo el historial
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    continue-on-error: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
     env:
       GITLEAKS_VERSION: 8.30.1
     steps:

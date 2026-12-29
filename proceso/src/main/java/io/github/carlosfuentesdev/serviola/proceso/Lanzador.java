@@ -1,6 +1,7 @@
 package io.github.carlosfuentesdev.serviola.proceso;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -17,6 +18,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.ExitCodeGenerator;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Decide si toca empezar una pasada o seguir la anterior. */
 @Component
@@ -27,18 +29,41 @@ class Lanzador implements ApplicationRunner, ExitCodeGenerator {
   /** CelesTrak renueva sus datos cada dos horas y bloquea a quien los pide antes. */
   private static final Duration ENTRE_DESCARGAS = Duration.ofHours(2);
 
+  /** Código de salida cuando lo que falla son los datos de fuera, no el programa. */
+  static final int SIN_DATOS = 3;
+
+  private static final int MOTIVO_MAXIMO = 300;
+
+  /**
+   * El último intento, para que la web pueda decir que sus datos son antiguos y por qué.
+   *
+   * @param motivo por qué no hay datos nuevos; nulo si los hay
+   */
+  record Intento(Instant momento, String motivo) {}
+
   private final JobOperator operador;
   private final JobRepository repositorio;
   private final Job pasada;
   private final Almacen almacen;
+  private final Bitacora bitacora;
+  private final JsonMapper json;
   private final Ajustes ajustes;
   private int codigo;
 
-  Lanzador(JobOperator operador, JobRepository repositorio, Job pasada, Almacen almacen, Ajustes ajustes) {
+  Lanzador(
+      JobOperator operador,
+      JobRepository repositorio,
+      Job pasada,
+      Almacen almacen,
+      Bitacora bitacora,
+      JsonMapper json,
+      Ajustes ajustes) {
     this.operador = operador;
     this.repositorio = repositorio;
     this.pasada = pasada;
     this.almacen = almacen;
+    this.bitacora = bitacora;
+    this.json = json;
     this.ajustes = ajustes;
   }
 
@@ -56,14 +81,30 @@ class Lanzador implements ApplicationRunner, ExitCodeGenerator {
     } else {
       ejecucion = operador.start(pasada, new JobParametersBuilder().addString(Pasada.NOMBRE, Almacen.sello(ahora)).toJobParameters());
     }
-    if (ejecucion.getStatus() != BatchStatus.COMPLETED) {
-      codigo = 1;
-      if (ejecucion.getAllFailureExceptions().stream().anyMatch(DatosInvalidos.class::isInstance)) {
+    if (ejecucion.getStatus() == BatchStatus.COMPLETED) {
+      contar(new Intento(ahora, null));
+      return;
+    }
+    codigo = 1;
+    for (Throwable fallo : ejecucion.getAllFailureExceptions()) {
+      if (fallo instanceof DatosInvalidos) {
         // Repetirla daría lo mismo. La próxima vez se empieza de cero.
         operador.abandon(ejecucion);
         almacen.apartar(instante(ejecucion));
       }
+      if (fallo instanceof DatosInvalidos || fallo instanceof FuenteSinRespuesta) {
+        codigo = SIN_DATOS;
+        var motivo = fallo.getMessage();
+        var intento = new Intento(ahora, motivo.substring(0, Math.min(motivo.length(), MOTIVO_MAXIMO)));
+        bitacora.anotarFallo(ahora, json.writeValueAsString(intento));
+        contar(intento);
+        return;
+      }
     }
+  }
+
+  private void contar(Intento intento) throws IOException {
+    json.writeValue(Files.createDirectories(ajustes.datos().resolve("web")).resolve("intento.json"), intento);
   }
 
   @Override

@@ -5,9 +5,10 @@
 Quien opera un satélite recibe muchos más avisos de posible choque de los que puede revisar, y casi ninguno exige moverse.
 Serviola los ordena por urgencia, propone descartar, vigilar o preparar una maniobra, y explica el motivo.
 
-En construcción. De momento está el cribado: busca qué objetos pasarán cerca de los satélites españoles y comprueba el
-resultado contra [SOCRATES](https://celestrak.org/SOCRATES/), la lista pública de referencia. El [plan](docs/plan.md) cuenta el
-resto y qué resultados contarían como fracaso.
+En construcción. Dos veces al día criba los satélites españoles contra todo el catálogo, compara el resultado con
+[SOCRATES](https://celestrak.org/SOCRATES/), la lista pública de referencia, y
+[apunta lo que propone](https://github.com/carlosfuentesdev/serviola/tree/bitacora) antes de que ocurra. [Decisiones](docs/decisiones.md) cuenta por
+qué es así y qué resultados contarían como fracaso.
 
 **No sirve para operar satélites.** Usa datos públicos, con errores de cientos de metros a muchos kilómetros. Es un caso propio, no el
 encargo de ningún operador.
