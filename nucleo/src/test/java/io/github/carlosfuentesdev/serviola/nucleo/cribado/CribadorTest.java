@@ -36,9 +36,10 @@ class CribadorTest {
     return catalogo;
   }
 
+  /** Las épocas varían de un objeto a otro, salvo en la pareja que vuela junta. */
   private static Elementos objeto(int id, double n, double e, double i, double nodo, double perigeo, double anomalia) {
     return new Elementos(
-        id, "PRUEBA " + id, "2026-001A", INICIO.minusSeconds(3600L * id / 10), n, e, i, nodo, perigeo, anomalia, 1e-4, 0, 0, 999, 1);
+        id, "PRUEBA " + id, "2026-001A", INICIO.minusSeconds(id > 50 ? 3600 : 360L * id), n, e, i, nodo, perigeo, anomalia, 1e-4, 0, 0, 999, 1);
   }
 
   private record Cruce(int a, int b, double segundos, double km) {}
