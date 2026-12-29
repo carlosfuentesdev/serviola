@@ -8,7 +8,7 @@ import io.github.carlosfuentesdev.serviola.nucleo.cribado.Cribador;
 import io.github.carlosfuentesdev.serviola.nucleo.maniobra.Planificador;
 import io.github.carlosfuentesdev.serviola.nucleo.recorrido.Recorrido;
 import io.github.carlosfuentesdev.serviola.nucleo.riesgo.ReglaPorUmbrales;
-import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Tamano;
+import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Tamanos;
 import io.github.carlosfuentesdev.serviola.nucleo.riesgo.Valoracion;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -64,6 +65,7 @@ class Pasos {
   private final Ajustes ajustes;
   private final Almacen almacen;
   private final Descargador descargador;
+  private final Gcat gcat;
   private final Bitacora bitacora;
   private final Historia historia;
   private final JsonMapper json;
@@ -73,6 +75,7 @@ class Pasos {
       Ajustes ajustes,
       Almacen almacen,
       Descargador descargador,
+      Gcat gcat,
       Bitacora bitacora,
       Historia historia,
       JsonMapper json,
@@ -80,6 +83,7 @@ class Pasos {
     this.ajustes = ajustes;
     this.almacen = almacen;
     this.descargador = descargador;
+    this.gcat = gcat;
     this.bitacora = bitacora;
     this.historia = historia;
     this.json = json;
@@ -107,6 +111,7 @@ class Pasos {
         LOG.warn("Se sigue sin {}: {}", fuente.nombre, e.getMessage());
       }
     }
+    gcat.actualizar(pasada);
   }
 
   void comprobar(Instant pasada) throws IOException {
@@ -126,12 +131,13 @@ class Pasos {
     var lectura = almacen.elementos(pasada);
     var satcat = almacen.satcat(pasada);
     var catalogo = lectura.elementos();
+    var tamanos = new Tamanos(satcat, gcat.medidas());
     var vigilados = satcat.activosDe("SPN");
     var r = new Cribador(Cribador.Ajustes.HABITUALES).cribar(vigilados, catalogo, pasada, VENTANA);
     var identificadores = Enlazador.enlazar(r.acercamientos(), historia.conocidas(pasada));
     var alertas =
         r.acercamientos().stream()
-            .map(c -> Alerta.de(identificadores.get(c), c, catalogo.get(c.principal()), catalogo.get(c.otro()), satcat))
+            .map(c -> Alerta.de(identificadores.get(c), c, catalogo.get(c.principal()), catalogo.get(c.otro()), tamanos))
             .toList();
     historia.guardarHoy(pasada, alertas);
     var cifras =
@@ -142,7 +148,7 @@ class Pasos {
     LOG.info("{}", cifras);
 
     var planificador =
-        new Planificador(catalogo, norad -> Tamano.radioM(satcat.ficha(norad)), pasada, pasada.plus(VENTANA));
+        new Planificador(catalogo, norad -> tamanos.de(norad).radioM(), pasada, pasada.plus(VENTANA));
     var maniobras =
         alertas.stream()
             .filter(a -> a.valoracion().propuesta() == Valoracion.Propuesta.MANIOBRA)
@@ -177,13 +183,14 @@ class Pasos {
   }
 
   void publicar(Instant pasada) throws IOException, SQLException {
-    var alertas = historia.vista(almacen.satcat(pasada));
+    var satcat = almacen.satcat(pasada);
+    var alertas = historia.vista(satcat, new Tamanos(satcat, gcat.medidas()));
     var propuestas = alertas.stream().collect(Collectors.groupingBy(Vista.Alerta::propuesta, Collectors.counting()));
     var resumen = new LinkedHashMap<String, Object>();
     resumen.put("pasada", pasada);
     resumen.put("metodo", ReglaPorUmbrales.VERSION);
     resumen.put("codigo", codigo);
-    resumen.put("fuentes", almacen.recibos(pasada));
+    resumen.put("fuentes", Stream.concat(almacen.recibos(pasada).stream(), Stream.ofNullable(gcat.recibo())).toList());
     resumen.put("cribado", json.readTree(historia.parte("cribado")));
     resumen.put("examen", json.readTree(historia.parte("examen")));
     resumen.put("propuestas", propuestas);

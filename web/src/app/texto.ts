@@ -1,4 +1,4 @@
-import type {Alerta, Maniobra, Motivo} from './datos';
+import type {Alerta, Maniobra, Motivo, Objeto} from './datos';
 
 const HORA = 3_600_000;
 const DIA = 24 * HORA;
@@ -17,6 +17,8 @@ const momento = new Intl.DateTimeFormat('es-ES', {
 
 export const cifra = (n: number) => entero.format(n);
 export const conDecimal = (n: number) => decimal.format(n);
+const enPorcentaje = new Intl.NumberFormat('es-ES', {style: 'percent', maximumFractionDigits: 1});
+export const porcentaje = (parte: number) => enPorcentaje.format(parte);
 export const plural = (n: number, uno: string, varios: string) => `${cifra(n)} ${n === 1 ? uno : varios}`;
 
 /** Una probabilidad como «1 entre 4.300», que se entiende mejor que «2,3e-4». */
@@ -65,6 +67,7 @@ export function grupoDe(alerta: Alerta): Grupo {
   if (alerta.propuesta === 'MANIOBRA') return 'maniobra';
   if (alerta.propuesta === 'DESCARTAR') return 'descartar';
   const m = alerta.motivos;
+  if (m.includes('CRUCE_LENTO')) return 'sinDatos';
   return m.includes('DATOS_IMPRECISOS') && !m.includes('PROBABILIDAD_MEDIA') && !m.includes('PEOR_CASO_ALTO') ? 'sinDatos' : 'vigilar';
 }
 
@@ -112,9 +115,29 @@ export function explicar(motivo: Motivo, a: Alerta): string {
     case 'SEPARADOS_EN_ALTURA':
       return `Pasan a distinta altura: los separan ${distancia(a.plano.y)}, más de tres veces el error que suponemos.`;
     case 'CRUCE_LENTO':
-      return 'Se cruzan muy despacio, y el cálculo habitual de la probabilidad no sirve para eso.';
+      return 'Se cruzan muy despacio, y el cálculo habitual de la probabilidad no sirve para eso. Se sabe que pasarán cerca, pero no cuánto riesgo hay.';
   }
 }
+
+/** Con números, para que se vea de un vistazo cuánto se ha quitado de en medio. */
+export function titular(acercamientos: number, maniobras: number): string {
+  const total = `De ${plural(acercamientos, 'acercamiento', 'acercamientos')}`;
+  if (!acercamientos) return 'Ningún acercamiento a la vista';
+  if (!maniobras) return `${total}, ninguno pide preparar una maniobra`;
+  return `${total}, ${maniobras === 1 ? '1 pide' : `${cifra(maniobras)} piden`} preparar una maniobra`;
+}
+
+const ORIGENES = {
+  CATALOGO: 'según el catálogo',
+  ESTIMADO: 'estimado',
+  RADAR: 'calculado por su reflejo en el radar',
+  SUPUESTO: 'supuesto, porque no hay dato',
+};
+const origen = (o: Objeto) => `${dosCifras.format(o.radioM)} m, ${ORIGENES[o.tamano]}`;
+export const describirTamano = (a: Alerta) => `Radio del satélite: ${origen(a.principal)}. Del otro objeto: ${origen(a.otro)}.`;
+
+/** Sin saber el tamaño, la probabilidad puede variar mucho: va con el cuadrado del radio. */
+export const tamanoSupuesto = (a: Alerta) => a.principal.tamano === 'SUPUESTO' || a.otro.tamano === 'SUPUESTO';
 
 const TIPOS = {SATELITE: 'satélite', COHETE: 'resto de cohete', RESTO: 'basura espacial', DESCONOCIDO: 'objeto sin identificar'};
 export const tipo = (a: Alerta) => TIPOS[a.otro.tipo];

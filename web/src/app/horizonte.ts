@@ -1,6 +1,5 @@
 import {afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, signal, viewChild} from '@angular/core';
-import type {Alerta} from './datos';
-import {grupoDe, plural} from './texto';
+import {grupoDe, type Pareja, plural} from './texto';
 
 const ALTO = 190;
 const ARRIBA = 14;
@@ -18,7 +17,7 @@ const altura = (probabilidad: number) => {
 
 const dia = new Intl.DateTimeFormat('es-ES', {weekday: 'short', day: 'numeric', timeZone: 'UTC'});
 
-/** Los próximos siete días de un vistazo: cada punto es un cruce, y su altura, lo probable que es el choque. */
+/** Los próximos siete días de un vistazo: cada punto es una pareja, y su altura, lo probable que es el choque. */
 @Component({
   selector: 'app-horizonte',
   template: `
@@ -36,14 +35,14 @@ const dia = new Intl.DateTimeFormat('es-ES', {weekday: 'short', day: 'numeric', 
         <text class="rotulo-nivel" x="4" [attr.y]="nivel - 6">1 entre 10.000</text>
       </svg>
       <figcaption>
-        Cada punto es un cruce de los próximos días. Cuanto más arriba, más probable el choque. Por encima de la línea, lo que pide preparar una maniobra; los
+        Cada punto es una pareja de la lista, el día de su cruce más urgente. Cuanto más arriba, más probable el choque. Por encima de la línea, lo que pide preparar una maniobra; los
         puntos huecos aún no se pueden valorar bien.
       </figcaption>
     </figure>
   `,
 })
 export class Horizonte {
-  readonly alertas = input.required<Alerta[]>();
+  readonly parejas = input.required<Pareja[]>();
   readonly desde = input.required<number>();
   readonly hasta = input.required<number>();
 
@@ -69,16 +68,17 @@ export class Horizonte {
 
   /** Los más urgentes se pintan los últimos, para que nada los tape. */
   protected readonly puntos = computed(() =>
-    this.alertas()
+    this.parejas()
+      .map((p) => p.peor)
       .filter((a) => a.probabilidad !== null)
       .map((a) => ({id: a.id, grupo: grupoDe(a), x: this.x()(Date.parse(a.tca)), y: altura(a.probabilidad!)}))
       .sort((a, b) => b.y - a.y),
   );
 
   protected readonly descripcion = computed(() => {
-    const cuantas = Map.groupBy(this.alertas(), grupoDe);
-    const n = (g: 'maniobra' | 'vigilar' | 'sinDatos') => plural(cuantas.get(g)?.length ?? 0, 'cruce', 'cruces');
-    return `Cruces de los próximos siete días según su probabilidad: ${n('maniobra')} por encima de 1 entre 10.000, ${n('vigilar')} por debajo que conviene vigilar y ${n('sinDatos')} sin datos suficientes. La lista de después los detalla.`;
+    const cuantas = Map.groupBy(this.parejas(), (p) => grupoDe(p.peor));
+    const n = (g: 'maniobra' | 'vigilar' | 'sinDatos') => plural(cuantas.get(g)?.length ?? 0, 'pareja', 'parejas');
+    return `Parejas que se cruzan en los próximos siete días, según su probabilidad: ${n('maniobra')} por encima de 1 entre 10.000, ${n('vigilar')} por debajo que conviene vigilar y ${n('sinDatos')} que aún no se pueden valorar. La lista de después los detalla.`;
   });
 
   constructor() {

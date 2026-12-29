@@ -51,5 +51,8 @@ cpSync(
   join(paquete('@fontsource-variable/atkinson-hyperlegible-next'), 'files', 'atkinson-hyperlegible-next-latin-wght-normal.woff2'),
   join(DESTINO, 'globo', 'letra.woff2'),
 );
+for (const fichero of ['resultado.json', 'repeticion.json']) {
+  cpSync(join(AQUI, '..', '..', 'docs', 'evaluacion', fichero), join(DESTINO, 'evaluacion', fichero));
+}
 cpSync(join(AQUI, 'globo.css'), join(DESTINO, 'globo', 'globo.css'));
 cpSync(join(AQUI, 'globo.html'), join(DESTINO, 'globo.html'));

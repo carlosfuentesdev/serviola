@@ -21,6 +21,10 @@ final class CelestrakDeMentira implements AutoCloseable {
   final List<String> peticiones = Collections.synchronizedList(new ArrayList<>());
   final Map<Fuente, String> contenido = Collections.synchronizedMap(new EnumMap<>(Fuente.class));
   final Map<Fuente, Integer> respuesta = Collections.synchronizedMap(new EnumMap<>(Fuente.class));
+  /** Etiqueta que traía cada petición a GCAT; vacía si no traía. */
+  final List<String> peticionesGcat = Collections.synchronizedList(new ArrayList<>());
+  volatile String gcat = "";
+  volatile int respuestaGcat = 200;
   private final HttpServer servidor;
 
   CelestrakDeMentira() throws IOException {
@@ -36,6 +40,10 @@ final class CelestrakDeMentira implements AutoCloseable {
   private void atender(HttpExchange e) throws IOException {
     try (e) {
       String ruta = e.getRequestURI().toString();
+      if (ruta.equals("/gcat.tsv")) {
+        atenderGcat(e);
+        return;
+      }
       peticiones.add(e.getRequestHeaders().getFirst("User-Agent") + " " + ruta);
       for (Fuente f : Fuente.values()) {
         if (f.ruta.equals(ruta)) {
@@ -50,6 +58,20 @@ final class CelestrakDeMentira implements AutoCloseable {
       }
       e.sendResponseHeaders(404, -1);
     }
+  }
+
+  private void atenderGcat(HttpExchange e) throws IOException {
+    var etiqueta = e.getRequestHeaders().getFirst("If-None-Match");
+    peticionesGcat.add(etiqueta == null ? "" : etiqueta);
+    var actual = '"' + Integer.toHexString(gcat.hashCode()) + '"';
+    if (respuestaGcat != 200 || actual.equals(etiqueta)) {
+      e.sendResponseHeaders(respuestaGcat != 200 ? respuestaGcat : 304, -1);
+      return;
+    }
+    var cuerpo = gcat.getBytes(StandardCharsets.UTF_8);
+    e.getResponseHeaders().add("ETag", actual);
+    e.sendResponseHeaders(200, cuerpo.length);
+    e.getResponseBody().write(cuerpo);
   }
 
   private static byte[] comprimir(String texto) throws IOException {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {dibujar, redondo} from '../src/app/geometria.ts';
-import {describirPlan, distancia, duracion, explicar, frescura, grupoDe, parejas, unoEntre} from '../src/app/texto.ts';
+import {describirPlan, describirTamano, distancia, duracion, explicar, frescura, grupoDe, parejas, titular, unoEntre} from '../src/app/texto.ts';
 import {posicion} from '../globo/interpolar.ts';
 import {alerta, recorrido} from './muestra.ts';
 
@@ -24,6 +24,17 @@ test('la distancia pasa de metros a kilómetros sin saltos raros', () => {
   assert.equal(distancia(4.63976), '4,6 km');
 });
 
+test('el titular sirve con ninguna, una o varias', () => {
+  assert.equal(titular(1_729, 2), 'De 1.729 acercamientos, 2 piden preparar una maniobra');
+  assert.equal(titular(1_729, 1), 'De 1.729 acercamientos, 1 pide preparar una maniobra');
+  assert.equal(titular(1_729, 0), 'De 1.729 acercamientos, ninguno pide preparar una maniobra');
+});
+
+test('cada tamaño dice de dónde sale', () => {
+  const a = alerta(AHORA, {horas: 1, otro: 1, propuesta: 'VIGILAR', motivos: ['PROBABILIDAD_MEDIA'], probabilidad: 1e-5});
+  assert.equal(describirTamano(a), 'Radio del satélite: 0,45 m, según el catálogo. Del otro objeto: 0,15 m, supuesto, porque no hay dato.');
+});
+
 test('la cuenta atrás usa dos unidades', () => {
   assert.equal(duracion(45 * 60_000), '45 min');
   assert.equal(duracion(3 * 3_600_000), '3 h');
@@ -43,7 +54,7 @@ test('lo que aún no se puede saber no se mezcla con lo que hay que vigilar', ()
   assert.equal(grupo(['PROBABILIDAD_BAJA', 'DATOS_IMPRECISOS'], 1e-8), 'sinDatos');
   assert.equal(grupo(['PROBABILIDAD_BAJA', 'PEOR_CASO_ALTO', 'DATOS_IMPRECISOS'], 9e-7), 'vigilar');
   assert.equal(grupo(['PROBABILIDAD_MEDIA', 'DATOS_IMPRECISOS'], 1e-5), 'vigilar');
-  assert.equal(grupo(['CRUCE_LENTO'], null), 'vigilar');
+  assert.equal(grupo(['CRUCE_LENTO'], null), 'sinDatos');
 });
 
 test('los cruces de la misma pareja se juntan y manda el más urgente', () => {

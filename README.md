@@ -15,6 +15,11 @@ qué es así y qué resultados contarían como fracaso.
 **No sirve para operar satélites.** Usa datos públicos, con errores de cientos de metros a muchos kilómetros. Es un caso propio, no el
 encargo de ningún operador.
 
+## ¿Sirve?
+
+Con los avisos reales que publicó la ESA, [nuestros modelos no demuestran predecir mejor](docs/evaluacion/informe.md) que fijarse en el último aviso. Por eso la
+bandeja no los usa.
+
 ## Compilar
 
 Hace falta Java 25 y Maven.
@@ -32,6 +37,7 @@ npm ci && npm test && npm run build
 ## Datos
 
 Elementos orbitales, catálogo y SOCRATES: [CelesTrak](https://celestrak.org). El repo no incluye sus ficheros, solo resultados propios.
+Tamaño de los objetos: data from GCAT (J. McDowell, [planet4589.org/space/gcat](https://planet4589.org/space/gcat)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
 Cálculo orbital: [Orekit](https://www.orekit.org).
 
 El código tiene licencia [MIT](LICENSE).

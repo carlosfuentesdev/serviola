@@ -378,6 +378,11 @@ details[open] .quien::before {
   font-weight: 400;
 }
 
+.marca-tamano {
+  display: block;
+  font-size: 0.875rem;
+}
+
 .marca-vista {
   margin-left: 0.4rem;
   color: var(--suave);
@@ -470,6 +475,35 @@ details[open] .quien::before {
   font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.4;
+}
+
+/* Repetición */
+.repeticion {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  max-width: 62rem;
+}
+
+.repeticion svg {
+  margin-bottom: 0.5rem;
+}
+
+.riesgo {
+  fill: none;
+  stroke: var(--vigilar);
+  stroke-width: 1.5;
+}
+
+h4 {
+  margin: 0 0 0.5rem;
+  font-size: 1.0625rem;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 /* Secciones de texto */
@@ -576,6 +610,10 @@ thead th {
     order: 3;
     grid-column: 1 / -1;
     color: var(--suave);
+  }
+
+  .repeticion {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ficha {

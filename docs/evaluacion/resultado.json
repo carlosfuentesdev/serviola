@@ -1,0 +1,504 @@
+{
+ "fecha": "2026-12-29",
+ "codigo": "00c418f67f08dd53471c795e8a475dadcf35cb2d",
+ "entorno": {
+  "python": "3.14.11",
+  "numpy": "2.6.0",
+  "pandas": "3.1.2",
+  "scikit-learn": "1.10.0"
+ },
+ "datos": {
+  "avisos": 162634,
+  "eventos": 13154,
+  "evaluables": 8293,
+  "graves": 66,
+  "grupos": 5286
+ },
+ "modelos": [
+  {
+   "modelo": "Línea base",
+   "precision_media": 0.17916710708117528,
+   "precision_media_ic": [
+    0.12461987978082642,
+    0.2652127581508978
+   ],
+   "reto": {
+    "puntuacion": 0.8037528478120636,
+    "error": 0.330213145517194,
+    "f2": 0.4108391608391609,
+    "graves": 66,
+    "graves_detectados": 47,
+    "senalados": 308
+   },
+   "trabajo": [
+    {
+     "conservar": 0.9,
+     "graves": 66,
+     "conservadas": 60,
+     "revisar": 0.09429639454962016
+    },
+    {
+     "conservar": 0.95,
+     "graves": 66,
+     "conservadas": 66,
+     "revisar": 1.0
+    }
+   ]
+  },
+  {
+   "modelo": "Modelo físico",
+   "precision_media": 0.2067538056355138,
+   "precision_media_ic": [
+    0.14574567953051445,
+    0.3072711342444265
+   ],
+   "reto": {
+    "puntuacion": 0.7764901732971854,
+    "error": 0.326065209490029,
+    "f2": 0.41992187499999994,
+    "graves": 66,
+    "graves_detectados": 43,
+    "senalados": 248
+   },
+   "trabajo": [
+    {
+     "conservar": 0.9,
+     "graves": 66,
+     "conservadas": 60,
+     "revisar": 0.12070420836850355
+    },
+    {
+     "conservar": 0.95,
+     "graves": 66,
+     "conservadas": 63,
+     "revisar": 0.18401061135897745
+    }
+   ],
+   "mejora": 0.027586698554338512,
+   "mejora_ic": [
+    -0.01754938025857527,
+    0.0795076857678679
+   ]
+  },
+  {
+   "modelo": "Árboles potenciados (scikit-learn)",
+   "precision_media": 0.21817012065550925,
+   "precision_media_ic": [
+    0.15130349715182045,
+    0.32786884571518476
+   ],
+   "reto": {
+    "puntuacion": 0.9812682790531546,
+    "error": 0.3992312056104912,
+    "f2": 0.4068522483940043,
+    "graves": 66,
+    "graves_detectados": 38,
+    "senalados": 203
+   },
+   "trabajo": [
+    {
+     "conservar": 0.9,
+     "graves": 66,
+     "conservadas": 60,
+     "revisar": 0.0879054624382009
+    },
+    {
+     "conservar": 0.95,
+     "graves": 66,
+     "conservadas": 63,
+     "revisar": 0.13083323284697937
+    }
+   ],
+   "mejora": 0.03900301357433397,
+   "mejora_ic": [
+    -0.0267497262010749,
+    0.11564716614167386
+   ]
+  }
+ ],
+ "calibracion": {
+  "Modelo físico": [
+   {
+    "desde": 0,
+    "hasta": 0.001,
+    "eventos": 5780,
+    "previsto": 1.319904914279084e-07,
+    "real": 0.00017301038062283736
+   },
+   {
+    "desde": 0.001,
+    "hasta": 0.01,
+    "eventos": 1402,
+    "previsto": 0.003852728993316192,
+    "real": 0.003566333808844508
+   },
+   {
+    "desde": 0.01,
+    "hasta": 0.05,
+    "eventos": 703,
+    "previsto": 0.020472465671442695,
+    "real": 0.012802275960170697
+   },
+   {
+    "desde": 0.05,
+    "hasta": 0.15,
+    "eventos": 125,
+    "previsto": 0.0873334930881036,
+    "real": 0.056
+   },
+   {
+    "desde": 0.15,
+    "hasta": 0.3,
+    "eventos": 190,
+    "previsto": 0.22388043652241452,
+    "real": 0.1
+   },
+   {
+    "desde": 0.3,
+    "hasta": 1,
+    "eventos": 93,
+    "previsto": 0.3899213029999527,
+    "real": 0.26881720430107525
+   }
+  ],
+  "Árboles potenciados (scikit-learn)": [
+   {
+    "desde": 0,
+    "hasta": 0.001,
+    "eventos": 6936,
+    "previsto": 0.00024590297180639246,
+    "real": 0.0002883506343713956
+   },
+   {
+    "desde": 0.001,
+    "hasta": 0.01,
+    "eventos": 943,
+    "previsto": 0.0032656497699799134,
+    "real": 0.013785790031813362
+   },
+   {
+    "desde": 0.01,
+    "hasta": 0.05,
+    "eventos": 253,
+    "previsto": 0.02270008068457628,
+    "real": 0.05533596837944664
+   },
+   {
+    "desde": 0.05,
+    "hasta": 0.15,
+    "eventos": 86,
+    "previsto": 0.090623849998066,
+    "real": 0.18604651162790697
+   },
+   {
+    "desde": 0.15,
+    "hasta": 0.3,
+    "eventos": 35,
+    "previsto": 0.22036865756206644,
+    "real": 0.3142857142857143
+   },
+   {
+    "desde": 0.3,
+    "hasta": 1,
+    "eventos": 40,
+    "previsto": 0.485552045139818,
+    "real": 0.25
+   }
+  ]
+ },
+ "cobertura": [
+  {
+   "grupo": "Todos",
+   "eventos": 8293,
+   "dentro": 0.98492704690703,
+   "anchura": 0.0
+  },
+  {
+   "grupo": "Riesgo de hoy mayor que 1 entre 100 millones",
+   "eventos": 942,
+   "dentro": 0.9543524416135881,
+   "anchura": 5.766655416551876
+  }
+ ],
+ "decision": [
+  {
+   "coste": 10,
+   "opciones": [
+    {
+     "nombre": "fijo",
+     "revisar": 0.037139756421078016,
+     "perdidas": 19,
+     "gasto": 60.05064512239238
+    },
+    {
+     "nombre": "costes",
+     "revisar": 0.03943084529120945,
+     "perdidas": 18,
+     "gasto": 61.13589774508622
+    }
+   ],
+   "ahorro_ic": [
+    -3.016109090848705,
+    1.5212958034035458
+   ]
+  },
+  {
+   "coste": 30,
+   "opciones": [
+    {
+     "nombre": "fijo",
+     "revisar": 0.037139756421078016,
+     "perdidas": 19,
+     "gasto": 105.87242252502111
+    },
+    {
+     "nombre": "costes",
+     "revisar": 0.062100566743036295,
+     "perdidas": 12,
+     "gasto": 105.51067165078983
+    }
+   ],
+   "ahorro_ic": [
+    -16.116386152729486,
+    19.364952661614446
+   ]
+  },
+  {
+   "coste": 100,
+   "opciones": [
+    {
+     "nombre": "fijo",
+     "revisar": 0.037139756421078016,
+     "perdidas": 19,
+     "gasto": 266.2486434342216
+    },
+    {
+     "nombre": "costes",
+     "revisar": 0.13396840709031713,
+     "perdidas": 6,
+     "gasto": 206.31858193657303
+    }
+   ],
+   "ahorro_ic": [
+    -18.96982294435659,
+    150.11072227197462
+   ]
+  },
+  {
+   "coste": 300,
+   "opciones": [
+    {
+     "nombre": "fijo",
+     "revisar": 0.037139756421078016,
+     "perdidas": 19,
+     "gasto": 724.4664174605089
+    },
+    {
+     "nombre": "costes",
+     "revisar": 0.22512962739659953,
+     "perdidas": 2,
+     "gasto": 297.47980224285544
+    }
+   ],
+   "ahorro_ic": [
+    146.2394917035796,
+    723.2820712265358
+   ]
+  },
+  {
+   "coste": 1000,
+   "opciones": [
+    {
+     "nombre": "fijo",
+     "revisar": 0.037139756421078016,
+     "perdidas": 19,
+     "gasto": 2328.228626552514
+    },
+    {
+     "nombre": "costes",
+     "revisar": 0.30302664898106835,
+     "perdidas": 1,
+     "gasto": 423.6102737248282
+    }
+   ],
+   "ahorro_ic": [
+    957.1416993449837,
+    2926.989164491389
+   ]
+  }
+ ],
+ "esperar": [
+  {
+   "dias": 5.0,
+   "conservar": 0.9,
+   "graves": 45,
+   "conservadas": 41,
+   "revisar": 0.2937223155643806,
+   "eventos": 6547
+  },
+  {
+   "dias": 4.0,
+   "conservar": 0.9,
+   "graves": 45,
+   "conservadas": 41,
+   "revisar": 0.182831831373148,
+   "eventos": 6547
+  },
+  {
+   "dias": 3.0,
+   "conservar": 0.9,
+   "graves": 45,
+   "conservadas": 41,
+   "revisar": 0.12005498701695433,
+   "eventos": 6547
+  },
+  {
+   "dias": 2.0,
+   "conservar": 0.9,
+   "graves": 45,
+   "conservadas": 41,
+   "revisar": 0.07484343974339393,
+   "eventos": 6547
+  }
+ ],
+ "recalculo": {
+  "formulas": [
+   {
+    "formula": "Exacta",
+    "grupo": "Todos",
+    "avisos": 94571,
+    "a_005": 0.8484419113681784,
+    "a_03": 0.9627581393873386
+   },
+   {
+    "formula": "Exacta",
+    "grupo": "Graves",
+    "avisos": 10183,
+    "a_005": 0.9195718354119611,
+    "a_03": 0.9563979180987922
+   },
+   {
+    "formula": "Corta",
+    "grupo": "Todos",
+    "avisos": 94571,
+    "a_005": 0.7857588478497637,
+    "a_03": 0.9400661936534456
+   },
+   {
+    "formula": "Corta",
+    "grupo": "Graves",
+    "avisos": 10183,
+    "a_005": 0.8957085338308947,
+    "a_03": 0.9532554257095158
+   }
+  ],
+  "lejos_por_tamano": 0.7985347985347986
+ },
+ "oficial": {
+  "eventos": 2167,
+  "de": 2167,
+  "graves": 150,
+  "modelos": [
+   {
+    "modelo": "Línea base",
+    "precision_media": 0.6619207464830975,
+    "precision_media_ic": [
+     0.5740935694265124,
+     0.7420949778681022
+    ],
+    "reto": {
+     "puntuacion": 0.6939612611815034,
+     "error": 0.5128891069143503,
+     "f2": 0.7390745501285348,
+     "graves": 150,
+     "graves_detectados": 115,
+     "senalados": 178
+    },
+    "trabajo": [
+     {
+      "conservar": 0.9,
+      "graves": 150,
+      "conservadas": 135,
+      "revisar": 0.14536225196123673
+     },
+     {
+      "conservar": 0.95,
+      "graves": 150,
+      "conservadas": 150,
+      "revisar": 1.0
+     }
+    ]
+   },
+   {
+    "modelo": "Modelo físico",
+    "precision_media": 0.6939881422887182,
+    "precision_media_ic": [
+     0.6123069153092252,
+     0.7691707830239639
+    ],
+    "reto": {
+     "puntuacion": 0.980246809888991,
+     "error": 0.6184732246925112,
+     "f2": 0.6309362279511532,
+     "graves": 150,
+     "graves_detectados": 93,
+     "senalados": 137
+    },
+    "trabajo": [
+     {
+      "conservar": 0.9,
+      "graves": 150,
+      "conservadas": 135,
+      "revisar": 0.16566682048915551
+     },
+     {
+      "conservar": 0.95,
+      "graves": 150,
+      "conservadas": 143,
+      "revisar": 0.2962621135209968
+     }
+    ],
+    "mejora": 0.03206739580562068,
+    "mejora_ic": [
+     -0.02017077214408356,
+     0.08431860824925383
+    ]
+   },
+   {
+    "modelo": "Árboles potenciados (scikit-learn)",
+    "precision_media": 0.6488869586946191,
+    "precision_media_ic": [
+     0.570033690291226,
+     0.7372786989547399
+    ],
+    "reto": {
+     "puntuacion": 2.2096569317761845,
+     "error": 0.9881896835655959,
+     "f2": 0.44721407624633436,
+     "graves": 150,
+     "graves_detectados": 61,
+     "senalados": 82
+    },
+    "trabajo": [
+     {
+      "conservar": 0.9,
+      "graves": 150,
+      "conservadas": 135,
+      "revisar": 0.15366866635902168
+     },
+     {
+      "conservar": 0.95,
+      "graves": 150,
+      "conservadas": 143,
+      "revisar": 0.27365020766035997
+     }
+    ],
+    "mejora": -0.013033787788478413,
+    "mejora_ic": [
+     -0.08702679315284918,
+     0.06384544768814453
+    ]
+   }
+  ]
+ }
+}
