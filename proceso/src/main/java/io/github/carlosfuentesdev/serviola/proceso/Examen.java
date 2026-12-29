@@ -27,6 +27,7 @@ import java.util.stream.Stream;
 record Examen(Instant desde, Instant catalogo, int objetos, int objetosIguales, List<Tramo> tramos) {
 
   private static final Duration VENTANA = Duration.ofDays(7);
+  private static final Duration BORDE = Duration.ofMinutes(1);
 
   /** Comparación en las primeras horas de la ventana, con sus denominadores. */
   record Tramo(
@@ -69,8 +70,12 @@ record Examen(Instant desde, Instant catalogo, int objetos, int objetosIguales, 
       }
     }
     var vigilados = almacen.satcat(pasada).activosDe("SPN");
-    Instant desde = socrates.stream().map(Socrates.Fila::tca).min(Instant::compareTo).orElseThrow().truncatedTo(ChronoUnit.HOURS);
-    var propios = new Cribador(Cribador.Ajustes.HABITUALES).cribar(vigilados, catalogo, desde, VENTANA).acercamientos();
+    Instant desde = socrates.stream().map(Socrates.Fila::tca).min(Instant::compareTo).orElseThrow().truncatedTo(ChronoUnit.SECONDS);
+    // Un minuto más por cada lado: un cruce en el borde de la ventana no se puede detectar.
+    var propios =
+        new Cribador(Cribador.Ajustes.HABITUALES)
+            .cribar(vigilados, catalogo, desde.minus(BORDE), VENTANA.plus(BORDE).plus(BORDE))
+            .acercamientos();
     var elegido = catalogo;
     var tramos =
         Stream.of(24, 72, 168)

@@ -160,8 +160,10 @@ class PasadaTest {
     if (!cortarEn.isEmpty()) {
       orden.add("--serviola.cortar-en=" + cortarEn);
     }
-    var proceso = new ProcessBuilder(orden).inheritIO().start();
+    var salida = carpeta.resolve("salida.txt").toFile();
+    var proceso = new ProcessBuilder(orden).redirectErrorStream(true).redirectOutput(salida).start();
     assertThat(proceso.waitFor(3, TimeUnit.MINUTES)).isTrue();
+    System.out.println(Files.readString(salida.toPath()));
     return proceso.exitValue();
   }
 
