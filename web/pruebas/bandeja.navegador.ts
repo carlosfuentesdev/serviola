@@ -14,12 +14,12 @@ const test = base.extend<{pagina: Page}>({
   },
 });
 
-async function abrir(page: Page, horasDeEdad = 5, motivo: string | null = null): Promise<void> {
+async function abrir(page: Page, horasDeEdad = 5, motivo: string | null = null, ruta = './'): Promise<void> {
   const ahora = Date.now();
   await page.route('**/datos/bandeja.json', (r) => r.fulfill({json: bandeja(ahora, horasDeEdad)}));
   await page.route('**/datos/descartadas.json', (r) => r.fulfill({json: descartadas(ahora)}));
   await page.route('**/datos/intento.json', (r) => r.fulfill({json: {momento: new Date(ahora - 3_600_000).toISOString(), motivo}}));
-  await page.goto('./');
+  await page.goto(ruta);
   await expect(page.getByRole('heading', {level: 1})).toBeVisible();
 }
 
@@ -61,6 +61,14 @@ test.describe('accesibilidad', () => {
       if (colorScheme === 'dark') await page.screenshot({path: `capturas/${info.project.name}-oscuro.png`, fullPage: true});
     });
   }
+});
+
+test('un enlace directo baja a su sección, y en el móvil se ven las cifras', async ({pagina}) => {
+  await abrir(pagina, 5, null, './#acierta');
+  await expect(pagina.getByRole('heading', {name: '¿Acierta?'})).toBeInViewport();
+  const examen = seccion(pagina, /^Examen con fechas pasadas/);
+  await examen.scrollIntoViewIfNeeded();
+  expect(await examen.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
 });
 
 test('lo demás se carga cuando se pide', async ({pagina}) => {

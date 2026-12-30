@@ -561,7 +561,9 @@ td {
 }
 
 th:first-child {
+  overflow-wrap: normal;
   text-align: left;
+  white-space: normal;
 }
 
 thead th {

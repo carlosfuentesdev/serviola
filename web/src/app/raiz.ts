@@ -1,4 +1,4 @@
-import {Component, computed, DestroyRef, inject, signal} from '@angular/core';
+import {afterNextRender, Component, computed, DestroyRef, inject, Injector, signal} from '@angular/core';
 import {Acierta} from './acierta';
 import {type Alerta, type Bandeja, type Intento, leerBandeja, leerDescartadas, leerIntento} from './datos';
 import {Evaluacion} from './evaluacion';
@@ -170,6 +170,7 @@ export class Raiz {
   protected readonly verDescartadas = signal(DE_UNA_VEZ);
 
   private readonly vistas = inject(Vistas);
+  private readonly injector = inject(Injector);
 
   protected readonly estado = computed(() => frescura(this.bandeja()!.pasada, this.ahora()));
   protected readonly edad = computed(() => duracion(this.ahora() - Date.parse(this.bandeja()!.pasada)));
@@ -223,6 +224,8 @@ export class Raiz {
       const [bandeja, intento] = await Promise.all([leerBandeja(), leerIntento()]);
       this.intento.set(intento);
       this.bandeja.set(bandeja);
+      // Al abrir un enlace a una sección, el navegador la busca antes de que exista.
+      afterNextRender(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), {injector: this.injector});
     } catch (error) {
       console.warn(error);
       this.fallo.set(true);
