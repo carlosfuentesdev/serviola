@@ -76,7 +76,7 @@ SOCRATES sirve de examen, con una condición: solo se comparan los cruces en los
 | 72 horas | 781 | 27 | 27 | 0 |
 | 7 días | 1.696 | 46 | 46 | 0 |
 
-Son pocos comparables, y se dice: es la primera pasada, del 29 de diciembre de 2026, y las dos fotos del catálogo eran de horas distintas. La web enseña la tabla de cada pasada.
+Son pocos comparables: es la primera pasada, del 29 de diciembre de 2026, y las dos fotos del catálogo eran de horas distintas. La web enseña la tabla de cada pasada.
 
 # La propuesta
 
@@ -155,11 +155,13 @@ La bandeja sigue ordenando por probabilidad de choque, porque para decidir el ta
 
 # La web
 
-La portada es una lista ordenada, no un mapa: la pregunta es qué mirar primero. Cada alerta se abre con su motivo, un dibujo del plano del cruce y sus cifras.
+La portada responde en unos segundos a dos preguntas: cuántos acercamientos hay y cuántos piden algo. Cada acercamiento es un punto, así que los pocos urgentes se ven entre los muchos descartados sin ninguna escala que engañe. Al lado, el cruce más urgente sobre la Tierra.
 
-![La bandeja, con la pasada del 29 de diciembre de 2026](bandeja.png){width=78%}
+![La bandeja, con la pasada del 29 de diciembre de 2026](bandeja.png){width=62%}
 
-El globo es una página aparte, para que la bandeja cargue rápido en el móvil.
+Debajo, un resumen para quien llega sin saber nada, y la lista por urgencia. Los tres grupos se distinguen por la figura y por el peso, no solo por el color. Cada alerta se abre con su motivo, un dibujo del plano del cruce, sus cifras, la maniobra simulada y el camino de los dos objetos.
+
+El globo de la portada se dibuja con unos 3.100 puntos de tierra firme y 3 kB de código, y se carga después del texto. El completo, con CesiumJS y el mapa, pesa cerca de un megabyte y va en una página aparte. Medido con la misma red simulada, un móvil lento enseña el titular en 1,4 segundos, igual que antes de añadir el globo, y la portada entera pesa 216 kB en lugar de 164.
 
 También hay 24 acercamientos reales de la ESA para decidir uno mismo y ver después cómo acabaron.
 

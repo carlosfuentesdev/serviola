@@ -33,7 +33,8 @@ Comparten el cálculo de la probabilidad y la forma de decidir. No comparten par
 | Explicación | Reglas sobre los números del cálculo | Un modelo de lenguaje | Tiene que ser exacta y repetible |
 | Trayectorias que publica SpaceX | Fuera, de momento | Usarlas para los Starlink | Piden otro lector y otro examen, y la bandeja tenía que valer sin ellas. Es la mejora con más recorrido: los Starlink son los que peor sitúan los datos públicos |
 | Web | Estática | Un servidor | No hace falta: los datos cambian dos veces al día |
-| Vista principal | Dibujo plano del cruce | Un globo 3D de entrada | Explica mejor el riesgo y funciona en el móvil |
+| Portada | Todos los cruces a la vez, un punto por cada uno, y el más urgente sobre una Tierra dibujada aquí | CesiumJS de entrada | Se ve en segundos cuántos piden algo. La Tierra de puntos son 3 kB; Cesium, cerca de un megabyte |
+| Detalle de la alerta | Dibujo plano del cruce | Solo el globo | A la escala de la Tierra parece que se tocan aunque pasen a kilómetros |
 
 ### Spring Batch y PostgreSQL, si la web es estática
 

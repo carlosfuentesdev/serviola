@@ -6,8 +6,10 @@ import {tierraFirme} from './tierra';
 type Vector = readonly [number, number, number];
 
 const RADIO_KM = 6371;
-/** Tres cuartos de hora de vuelo, contados en menos de cinco segundos. Después se para solo. */
+/** El camino dibujado: tres cuartos de hora antes y después del cruce. */
 const ANTES = -45 * 60;
+/** El movimiento son los últimos 24 minutos, contados en menos de cinco segundos. Antes, los dos están detrás de la Tierra. Después se para solo. */
+const SALIDA = -24 * 60;
 const DURACION = 4500;
 const COLOR = {tierra: '#5f929b', mar: ['#17333d', '#0a171c'], borde: '#3c6570', propio: '#ff9466', otro: '#f2f6f5'};
 
@@ -59,7 +61,7 @@ export class Esfera {
     const avanzar = (ahora: number) => {
       const parte = Math.min(1, Math.max(0, (ahora - inicio) / DURACION));
       // Frena al llegar al cruce, que es lo que hay que ver.
-      this.segundos = ANTES * (1 - parte) ** 2;
+      this.segundos = SALIDA * (1 - parte) ** 2;
       this.pintar();
       if (parte < 1) this.reloj = requestAnimationFrame(avanzar);
     };
