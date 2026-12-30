@@ -1,3 +1,5 @@
+import type {Recorrido} from '../../globo/interpolar';
+
 /** Lo que publica cada pasada. Lo escribe `Pasos.publicar`, en el módulo `proceso`. */
 
 export type Propuesta = 'MANIOBRA' | 'VIGILAR' | 'DESCARTAR';
@@ -110,7 +112,7 @@ export interface Intento {
 /** Lo que se usa del resultado de `evaluacion/`. */
 export interface Evaluacion {
   datos: {eventos: number; evaluables: number; graves: number};
-  modelos: {modelo: string; precision_media: number; precision_media_ic: [number, number]; mejora_ic?: [number, number]}[];
+  modelos: {modelo: string; precision_media: number; precision_media_ic: [number, number]; mejora?: number; mejora_ic?: [number, number]}[];
   decision: {coste: number; opciones: {nombre: string; gasto: number}[]; ahorro_ic: [number, number]}[];
 }
 
@@ -142,5 +144,12 @@ export const leerBandeja = () => leer<Bandeja>('bandeja');
 export const leerEvaluacion = () => leer<Evaluacion>('resultado', 'evaluacion');
 export const leerCasos = () => leer<Caso[]>('repeticion', 'evaluacion');
 export const leerDescartadas = () => leer<Alerta[]>('descartadas');
+let recorridos: Promise<Record<string, Recorrido> | null> | undefined;
+/** Los caminos de cada cruce, para el globo. Se piden una vez, y solo si hacen falta. */
+export const leerRecorridos = () =>
+  (recorridos ??= leer<Record<string, Recorrido>>('globo').catch(() => {
+    recorridos = undefined;
+    return null;
+  }));
 /** Si no se puede leer, la web funciona igual: la fecha de los datos va en la bandeja. */
 export const leerIntento = () => leer<Intento>('intento').catch(() => null);

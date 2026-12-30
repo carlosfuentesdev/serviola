@@ -19,6 +19,9 @@ export const cifra = (n: number) => entero.format(n);
 export const conDecimal = (n: number) => decimal.format(n);
 const enPorcentaje = new Intl.NumberFormat('es-ES', {style: 'percent', maximumFractionDigits: 1});
 export const porcentaje = (parte: number) => enPorcentaje.format(parte);
+const enPuntos = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1, signDisplay: 'exceptZero'});
+/** Una diferencia entre dos porcentajes, en puntos y con su signo. */
+export const puntos = (diferencia: number) => enPuntos.format(100 * diferencia);
 export const plural = (n: number, uno: string, varios: string) => `${cifra(n)} ${n === 1 ? uno : varios}`;
 
 /** Una probabilidad de las que se entienden en tanto por ciento. */

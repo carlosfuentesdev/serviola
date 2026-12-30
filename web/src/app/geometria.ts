@@ -40,3 +40,10 @@ export function redondo(tope: number): number {
   const veces = tope / base;
   return (veces >= 5 ? 5 : veces >= 2 ? 2 : 1) * base;
 }
+
+/** Cuadrícula que reparte `total` puntos en un ancho dado y queda más o menos con el alto pedido. */
+export function rejilla(total: number, ancho: number, alto: number): {celda: number; columnas: number; alto: number} {
+  const columnas = Math.max(1, Math.ceil(ancho / Math.min(14, Math.max(5, Math.sqrt((ancho * alto) / Math.max(1, total))))));
+  const celda = ancho / columnas;
+  return {celda, columnas, alto: Math.ceil(Math.ceil(total / columnas) * celda) + 2};
+}

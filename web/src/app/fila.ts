@@ -1,13 +1,14 @@
 import {Component, computed, inject, input, signal} from '@angular/core';
 import {Cruce} from './cruce';
 import type {Maniobra} from './datos';
+import {Esfera} from './esfera';
 import {cambio, conDecimal, describirPlan, describirTamano, distancia, duracion, enCien, explicar, fecha, grupoDe, type Pareja, tamanoSupuesto, tipo, unoEntre} from './texto';
 import {Vistas} from './vistas';
 
 /** Una alerta: en una línea lo que hace falta para decidir si se mira, y dentro el porqué. */
 @Component({
   selector: 'app-fila',
-  imports: [Cruce],
+  imports: [Cruce, Esfera],
   template: `
     <details [class.vista]="vista()" (toggle)="abierta.set($any($event.target).open)">
       <summary>
@@ -37,21 +38,11 @@ import {Vistas} from './vistas';
               <p>No se conoce el tamaño de uno de los dos. La probabilidad va con el cuadrado del tamaño conjunto: con la mitad, sería cuatro veces menor.</p>
             }
             <p>{{ cambio(a(), hayAnterior()) }}</p>
-            @if (maniobra(); as m) {
-              <h3>Qué maniobra bastaría</h3>
-              @for (frase of describirPlan(m); track frase) {
-                <p>{{ frase }}</p>
-              }
-              <p class="nota">Es una simulación: supone que el satélite puede maniobrar y que lo hace a la perfección.</p>
-            }
             @if (pareja().resto.length) {
               <p>
                 Se cruzan {{ pareja().resto.length === 1 ? 'otra vez' : 'otras ' + pareja().resto.length + ' veces' }} esta semana, con menos urgencia:
                 {{ otras() }}.
               </p>
-            }
-            @if (grupo() === 'maniobra' || grupo() === 'vigilar') {
-              <p><a [href]="'globo.html#' + a().id">Ver el cruce en el globo</a></p>
             }
             <button type="button" class="boton" [attr.aria-pressed]="vista()" (click)="vistas.cambiar(a())">
               {{ vista() ? 'Volver a dejarla por mirar' : 'Ya la he mirado' }}
@@ -110,6 +101,46 @@ import {Vistas} from './vistas';
               <dd class="que">El otro objeto es: {{ tipo(a()) }}.</dd>
             </div>
           </dl>
+          @if (grupo() === 'maniobra' || grupo() === 'vigilar') {
+            <div class="mas">
+              @if (maniobra(); as m) {
+                <div class="simulada">
+                  <h3>Qué maniobra bastaría</h3>
+                  @if (m.plan; as p) {
+                    <dl>
+                      <div>
+                        <dt>Sin tocar nada</dt>
+                        <dd>{{ unoEntre(a().probabilidad) }}</dd>
+                      </div>
+                      <div>
+                        <dt>Con la maniobra</dt>
+                        <dd>{{ p.distanciaKm === null ? 'ya no se acercan' : unoEntre(p.probabilidad) }}</dd>
+                      </div>
+                    </dl>
+                  }
+                  @for (frase of describirPlan(m); track frase) {
+                    <p>{{ frase }}</p>
+                  }
+                  <p class="nota">Es una simulación: supone que el satélite puede maniobrar y que lo hace a la perfección.</p>
+                </div>
+              }
+              <div class="noche en-globo">
+                @defer (on viewport) {
+                  <app-esfera [cruce]="a().id" />
+                } @placeholder {
+                  <svg class="disco" viewBox="0 0 500 500" aria-hidden="true"><circle cx="250" cy="250" r="216" /></svg>
+                }
+                <div>
+                  <h3>Dónde se cruzan</h3>
+                  <p>
+                    El anillo es <span translate="no">{{ a().principal.nombre }}</span> y el punto, <span translate="no">{{ a().otro.nombre }}</span
+                    >. A esta escala parece que se tocan: pasarán a {{ distancia(a().distanciaKm) }}.
+                  </p>
+                  <p><a [href]="'globo.html#' + a().id">Ver el cruce en el globo</a>, con el mapa, para moverlo y girarlo.</p>
+                </div>
+              </div>
+            </div>
+          }
         </div>
       }
     </details>

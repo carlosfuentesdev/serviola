@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
-import {dibujar, redondo} from '../src/app/geometria.ts';
-import {describirPlan, describirTamano, distancia, duracion, enCien, explicar, frescura, grupoDe, parejas, titular, unoEntre} from '../src/app/texto.ts';
+import {dibujar, redondo, rejilla} from '../src/app/geometria.ts';
+import {describirPlan, describirTamano, distancia, duracion, enCien, explicar, frescura, grupoDe, parejas, puntos, titular, unoEntre} from '../src/app/texto.ts';
+import {tierraFirme} from '../src/app/tierra.ts';
 import {posicion} from '../globo/interpolar.ts';
 import {alerta, recorrido} from './muestra.ts';
 
@@ -131,4 +132,42 @@ test('las cifras del examen con fechas pasadas son las del informe publicado', (
     });
     assert.match(texto, new RegExp(cifras.join('\\s*')));
   }
+  // Y las de la gráfica, que son las mejoras a un día.
+  for (const modelo of ['fisico', 'aprendido', 'probabilidad']) {
+    const m = r.antelaciones['1'].modelos.find((x: {modelo: string}) => x.modelo === modelo);
+    const [valor, desde, hasta] = [m.mejora, ...m.mejora_ic].map((x: number) => Number(x.toFixed(3)));
+    assert.ok(texto.includes(`valor: ${valor}, ic: [${desde}, ${hasta}]`), modelo);
+  }
+});
+
+test('una diferencia lleva siempre su signo', () => {
+  assert.equal(puntos(0.0276), '+2,8');
+  assert.equal(puntos(-0.109), '-10,9');
+  assert.equal(puntos(0), '0');
+});
+
+test('la cuadrícula de la portada coloca todos los puntos, sean pocos o muchos', () => {
+  for (const [total, ancho] of [[0, 300], [1, 300], [1_724, 320], [1_724, 640], [9_000, 640]] as const) {
+    const {celda, columnas, alto} = rejilla(total, ancho, 190);
+    assert.ok(Math.abs(celda * columnas - ancho) < 1e-9);
+    assert.ok(Math.ceil(total / columnas) * celda <= alto);
+    assert.ok(celda <= 14);
+  }
+});
+
+test('el mapa de puntos pone la tierra donde está', () => {
+  const puntosDeTierra = tierraFirme();
+  const hay = (latitud: number, longitud: number) => {
+    const [a, b] = [(latitud * Math.PI) / 180, (longitud * Math.PI) / 180];
+    const [x, y, z] = [Math.cos(a) * Math.cos(b), Math.cos(a) * Math.sin(b), Math.sin(a)];
+    for (let i = 0; i < puntosDeTierra.length; i += 3) {
+      // A menos de dos grados.
+      if (puntosDeTierra[i]! * x + puntosDeTierra[i + 1]! * y + puntosDeTierra[i + 2]! * z > Math.cos((2 * Math.PI) / 180)) return true;
+    }
+    return false;
+  };
+  assert.ok(hay(40, -4), 'Madrid');
+  assert.ok(hay(-25, 135), 'Australia');
+  assert.ok(!hay(0, -140), 'Pacífico');
+  assert.ok(!hay(35, -40), 'Atlántico');
 });

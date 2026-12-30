@@ -1,12 +1,13 @@
 import {Component, computed, signal} from '@angular/core';
 import {leerCasos, leerEvaluacion, type Caso, type Evaluacion as Resultado} from './datos';
+import {type Margen, Margenes} from './margenes';
 import {Repeticion} from './repeticion';
 import {cifra, porcentaje} from './texto';
 
 /** Lo que sale al comprobar los métodos con acercamientos reales de los que se conoce el último aviso. */
 @Component({
   selector: 'app-evaluacion',
-  imports: [Repeticion],
+  imports: [Margenes, Repeticion],
   template: `
     <section id="evaluacion" class="texto" aria-labelledby="t-evaluacion">
       <h2 id="t-evaluacion">¿Se puede predecir cuáles acabarán mal?</h2>
@@ -23,7 +24,11 @@ import {cifra, porcentaje} from './texto';
             diferencia puede ser suerte. Por eso la bandeja no los usa.
           </p>
         }
-        <div class="tabla" tabindex="0" role="region" aria-label="Comparación de modelos">
+        <app-margenes [margenes]="margenes()" referencia="el último aviso" />
+        <p class="nota">Puntos de precisión media ganados o perdidos. La raya es el margen del 95 %: si toca la línea del centro, puede ser suerte.</p>
+        <details class="cifras-tabla">
+          <summary>Las mismas cifras, en una tabla</summary>
+          <div class="tabla" tabindex="0" role="region" aria-label="Comparación de modelos">
           <table>
             <thead>
               <tr>
@@ -42,7 +47,8 @@ import {cifra, porcentaje} from './texto';
               }
             </tbody>
           </table>
-        </div>
+          </div>
+        </details>
         <p class="nota">
           Precisión media: si se revisan las alertas por orden, qué parte de lo revisado era grave de verdad. Al azar saldría un
           {{ porcentaje(r.datos.graves / r.datos.evaluables) }}.
@@ -87,6 +93,9 @@ export class Evaluacion {
   protected readonly fallo = signal(false);
 
   protected readonly mejores = computed(() => (this.resultado()?.modelos ?? []).filter((m) => (m.mejora_ic?.[0] ?? 0) > 0).map((m) => m.modelo));
+  protected readonly margenes = computed((): Margen[] =>
+    (this.resultado()?.modelos ?? []).flatMap((m) => (m.mejora_ic ? [{nombre: m.modelo, valor: m.mejora!, ic: m.mejora_ic}] : [])),
+  );
   protected readonly compensa = computed(() => this.resultado()?.decision.find((d) => d.ahorro_ic[0] > 0));
 
   constructor() {
