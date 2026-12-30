@@ -20,7 +20,7 @@ encargo de ningún operador.
 Con los avisos reales que publicó la ESA, [nuestros modelos no demuestran predecir mejor](docs/evaluacion/informe.md) que fijarse en el último aviso. Por eso la
 bandeja no los usa.
 
-Con los datos públicos, [examinados con cinco meses de catálogos](docs/hoy/informe.md), sí se adivina qué cruces acabarán a menos de 1 km mejor que mirando solo la
+Con los datos públicos, [examinados con catálogos de julio a diciembre de 2026](docs/hoy/informe.md), sí se adivina qué cruces acabarán a menos de 1 km mejor que mirando solo la
 distancia: un día antes, 0,533 de precisión media frente a 0,234. Lo consigue un cálculo con el error medido de los datos. Un modelo aprendido no lo mejora.
 
 ## Compilar

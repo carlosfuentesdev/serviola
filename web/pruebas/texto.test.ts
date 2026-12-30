@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {dibujar, redondo, rejilla} from '../src/app/geometria.ts';
-import {describirPlan, describirTamano, distancia, duracion, enCien, explicar, frescura, grupoDe, parejas, puntos, titular, unoEntre} from '../src/app/texto.ts';
+import {describirPlan, describirTamano, distancia, duracion, enCien, explicar, fecha, fechaLarga, frescura, grupoDe, parejas, puntos, titular, unoEntre} from '../src/app/texto.ts';
 import {tierraFirme} from '../src/app/tierra.ts';
 import {posicion} from '../globo/interpolar.ts';
 import {alerta, recorrido} from './muestra.ts';
@@ -26,10 +26,10 @@ test('la probabilidad de pasar cerca se lee en tanto por ciento', () => {
 });
 
 test('la distancia pasa de metros a kilómetros sin saltos raros', () => {
-  assert.equal(distancia(0.384), '380 m');
-  assert.equal(distancia(-0.33), '330 m');
-  assert.equal(distancia(0.999), '1 km');
-  assert.equal(distancia(4.63976), '4,6 km');
+  assert.equal(distancia(0.384), '380\u00a0m');
+  assert.equal(distancia(-0.33), '330\u00a0m');
+  assert.equal(distancia(0.999), '1\u00a0km');
+  assert.equal(distancia(4.63976), '4,6\u00a0km');
 });
 
 test('el titular sirve con ninguna, una o varias', () => {
@@ -44,11 +44,17 @@ test('cada tamaño dice de dónde sale', () => {
 });
 
 test('la cuenta atrás usa dos unidades', () => {
-  assert.equal(duracion(45 * 60_000), '45 min');
-  assert.equal(duracion(3 * 3_600_000), '3 h');
-  assert.equal(duracion(26 * 3_600_000), '1 día y 2 h');
-  assert.equal(duracion(48 * 3_600_000), '2 días');
-  assert.equal(duracion(-5), '0 min');
+  assert.equal(duracion(45 * 60_000), '45\u00a0min');
+  assert.equal(duracion(3 * 3_600_000), '3\u00a0h');
+  assert.equal(duracion(142 * 60_000), '2\u00a0h\u00a022\u00a0min');
+  assert.equal(duracion(26 * 3_600_000), '1\u00a0día y 2\u00a0h');
+  assert.equal(duracion(48 * 3_600_000), '2\u00a0días');
+  assert.equal(duracion(-5), '0\u00a0min');
+});
+
+test('en una frase, la fecha lleva el día entero', () => {
+  assert.equal(fechaLarga('2026-12-29T23:20:00Z'), 'martes 29 de diciembre a las 23:20\u00a0UTC');
+  assert.match(fecha('2026-12-29T23:20:00Z'), /^mar, 29 dic, 23:20\sUTC$/);
 });
 
 test('los datos envejecen a las 36 horas y caducan a los cuatro días', () => {
@@ -92,7 +98,7 @@ test('la maniobra se cuenta con el verbo que toca', () => {
     descartadas: 0,
   };
   const frases = describirPlan({alerta: 'x', plan}).join(' ');
-  assert.match(frases, /^Frenar 5 cm\/s .* 0,5 vueltas .* bajaría 90 m .* Ya no pasarían a menos de 5 km\. .* 9\.814 parejas/);
+  assert.match(frases, /^Frenar 5 cm\/s .* 0,5 vueltas .* bajaría 90\sm .* Ya no pasarían a menos de 5 km\. .* 9\.814 parejas/);
   assert.match(describirPlan({alerta: 'x', plan: null}).join(' '), /^Ninguno/);
 });
 

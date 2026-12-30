@@ -15,6 +15,9 @@ const momento = new Intl.DateTimeFormat('es-ES', {
   timeZone: 'UTC',
 });
 
+const dia = new Intl.DateTimeFormat('es-ES', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'});
+const hora = new Intl.DateTimeFormat('es-ES', {hour: '2-digit', minute: '2-digit', timeZone: 'UTC'});
+
 export const cifra = (n: number) => entero.format(n);
 export const conDecimal = (n: number) => decimal.format(n);
 const enPorcentaje = new Intl.NumberFormat('es-ES', {style: 'percent', maximumFractionDigits: 1});
@@ -42,21 +45,23 @@ export function unoEntre(probabilidad: number | null): string {
 
 export function distancia(km: number): string {
   const metros = Math.abs(km) * 1000;
-  return metros < 995 ? `${dosCifras.format(metros)} m` : `${conDecimal(Math.abs(km))} km`;
+  return metros < 995 ? `${dosCifras.format(metros)}\u00a0m` : `${conDecimal(Math.abs(km))}\u00a0km`;
 }
 
 /** Días y horas, u horas y minutos: con dos unidades basta. */
 export function duracion(ms: number): string {
   const minutos = Math.max(0, Math.round(ms / 60_000));
-  if (minutos < 60) return `${minutos} min`;
+  if (minutos < 60) return `${minutos}\u00a0min`;
   const horas = Math.floor(minutos / 60);
-  if (horas < 24) return minutos % 60 ? `${horas} h ${minutos % 60} min` : `${horas} h`;
+  if (horas < 24) return minutos % 60 ? `${horas}\u00a0h\u00a0${minutos % 60}\u00a0min` : `${horas}\u00a0h`;
   const dias = Math.floor(horas / 24);
-  const texto = dias === 1 ? '1 día' : `${dias} días`;
-  return horas % 24 ? `${texto} y ${horas % 24} h` : texto;
+  const texto = dias === 1 ? '1\u00a0día' : `${dias}\u00a0días`;
+  return horas % 24 ? `${texto} y ${horas % 24}\u00a0h` : texto;
 }
 
-export const fecha = (iso: string) => `${momento.format(new Date(iso))} UTC`;
+/** Para cifras y tablas. En medio de una frase, «mar, 29 dic» se lee mal: ahí va `fechaLarga`. */
+export const fecha = (iso: string) => `${momento.format(new Date(iso))}\u00a0UTC`;
+export const fechaLarga = (iso: string) => `${dia.format(new Date(iso)).replace(',', '')} a las ${hora.format(new Date(iso))}\u00a0UTC`;
 
 export type Frescura = 'al-dia' | 'vieja' | 'caducada';
 
@@ -156,7 +161,7 @@ const PROPUESTAS = {MANIOBRA: 'preparar una maniobra', VIGILAR: 'vigilar', DESCA
 export function cambio(a: Alerta, hayAnterior: boolean): string {
   if (!hayAnterior) return 'Es la primera pasada: todavía no hay con qué comparar.';
   if (!a.desde || !a.antes) return 'Es nueva: no salía en la pasada anterior.';
-  return `Se sigue desde el ${fecha(a.desde)}. La vez anterior se preveían ${distancia(a.antes.distanciaKm)} y se proponía ${PROPUESTAS[a.antes.propuesta]}.`;
+  return `Se sigue desde el ${fechaLarga(a.desde)}. La vez anterior se preveían ${distancia(a.antes.distanciaKm)} y se proponía ${PROPUESTAS[a.antes.propuesta]}.`;
 }
 
 export function describirPlan(m: Maniobra): string[] {
@@ -172,7 +177,7 @@ export function describirPlan(m: Maniobra): string[] {
     ? ` Se ha${p.descartadas === 1 ? '' : 'n'} descartado ${plural(p.descartadas, 'opción más pequeña que la creaba', 'opciones más pequeñas que la creaban')}.`
     : '';
   return [
-    `${verbo} ${conDecimal(Math.abs(metrosPorSegundo) * 100)} cm/s el ${fecha(cuando)}, ${conDecimal(p.vueltasAntes)} vueltas a la Tierra antes del cruce. La órbita ${sentido} ${distancia(p.cambioAlturaKm)} de media.`,
+    `${verbo} ${conDecimal(Math.abs(metrosPorSegundo) * 100)} cm/s el ${fechaLarga(cuando)}, ${conDecimal(p.vueltasAntes)} vueltas a la Tierra antes del cruce. La órbita ${sentido} ${distancia(p.cambioAlturaKm)} de media.`,
     `${despues}. Con la órbita nueva se han vuelto a revisar ${cifra(p.parejas)} parejas y no aparece otra alerta de maniobra.${otras}`,
   ];
 }

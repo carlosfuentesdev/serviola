@@ -1,8 +1,8 @@
-import {Component, computed, inject, input, signal} from '@angular/core';
+import {Component, computed, inject, input, linkedSignal, signal} from '@angular/core';
 import {Cruce} from './cruce';
 import type {Maniobra} from './datos';
 import {Esfera} from './esfera';
-import {cambio, conDecimal, describirPlan, describirTamano, distancia, duracion, enCien, explicar, fecha, grupoDe, type Pareja, tamanoSupuesto, tipo, unoEntre} from './texto';
+import {cambio, conDecimal, describirPlan, describirTamano, distancia, duracion, enCien, explicar, fecha, fechaLarga, grupoDe, type Pareja, tamanoSupuesto, tipo, unoEntre} from './texto';
 import {Vistas} from './vistas';
 
 /** Una alerta: en una línea lo que hace falta para decidir si se mira, y dentro el porqué. */
@@ -124,21 +124,23 @@ import {Vistas} from './vistas';
                   <p class="nota">Es una simulación: supone que el satélite puede maniobrar y que lo hace a la perfección.</p>
                 </div>
               }
-              <div class="noche en-globo">
-                @defer (on viewport) {
-                  <app-esfera [cruce]="a().id" />
-                } @placeholder {
-                  <svg class="disco" viewBox="0 0 500 500" aria-hidden="true"><circle cx="250" cy="250" r="216" /></svg>
-                }
-                <div>
-                  <h3>Dónde se cruzan</h3>
-                  <p>
-                    El anillo es <span translate="no">{{ a().principal.nombre }}</span> y el punto, <span translate="no">{{ a().otro.nombre }}</span
-                    >. A esta escala parece que se tocan: pasarán a {{ distancia(a().distanciaKm) }}.
-                  </p>
-                  <p><a [href]="'globo.html#' + a().id">Ver el cruce en el globo</a>, con el mapa, para moverlo y girarlo.</p>
+              @if (conCamino()) {
+                <div class="noche en-globo">
+                  @defer (on viewport) {
+                    <app-esfera [cruce]="a().id" (hayCamino)="conCamino.set($event)" />
+                  } @placeholder {
+                    <svg class="disco" viewBox="0 0 500 500" aria-hidden="true"><circle cx="250" cy="250" r="216" /></svg>
+                  }
+                  <div>
+                    <h3>Dónde se cruzan</h3>
+                    <p>
+                      El anillo es <span translate="no">{{ a().principal.nombre }}</span> y el punto, <span translate="no">{{ a().otro.nombre }}</span
+                      >. A esta escala parece que se tocan: pasarán a {{ distancia(a().distanciaKm) }}.
+                    </p>
+                    <p><a [href]="'globo.html#' + a().id">Ver el cruce en el globo</a>, con el mapa, para moverlo y girarlo.</p>
+                  </div>
                 </div>
-              </div>
+              }
             </div>
           }
         </div>
@@ -173,9 +175,11 @@ export class FilaPareja {
   protected readonly vistas = inject(Vistas);
   protected readonly abierta = signal(false);
   protected readonly a = computed(() => this.pareja().peor);
+  /** Si la pasada no trae el camino de este cruce, no se enseña un globo vacío. */
+  protected readonly conCamino = linkedSignal({source: () => this.a().id, computation: () => true});
   protected readonly grupo = computed(() => grupoDe(this.a()));
   protected readonly dudosa = computed(() => this.grupo() === 'maniobra' && tamanoSupuesto(this.a()));
   protected readonly vista = computed(() => this.vistas.tiene(this.a()));
   protected readonly falta = computed(() => duracion(Date.parse(this.a().tca) - this.ahora()));
-  protected readonly otras = computed(() => this.pareja().resto.map((c) => `${fecha(c.tca)} (${distancia(c.distanciaKm)})`).join('; '));
+  protected readonly otras = computed(() => this.pareja().resto.map((c) => `${fechaLarga(c.tca)} (${distancia(c.distanciaKm)})`).join('; '));
 }

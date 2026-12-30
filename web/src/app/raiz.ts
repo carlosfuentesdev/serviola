@@ -1,4 +1,4 @@
-import {afterNextRender, Component, computed, DestroyRef, inject, Injector, signal} from '@angular/core';
+import {afterNextRender, Component, computed, DestroyRef, inject, Injector, linkedSignal, signal} from '@angular/core';
 import {Acierta} from './acierta';
 import {Campo} from './campo';
 import {type Alerta, type Bandeja, type Intento, leerBandeja, leerDescartadas, leerIntento} from './datos';
@@ -9,7 +9,7 @@ import {Horizonte} from './horizonte';
 import {Metodo} from './metodo';
 import {Minuto} from './minuto';
 import {Signo} from './signo';
-import {cifra, distancia, duracion, fecha, frescura, type Grupo, grupoDe, type Pareja, parejas, plural, titular, unoEntre} from './texto';
+import {cifra, distancia, duracion, fechaLarga, frescura, type Grupo, grupoDe, type Pareja, parejas, plural, titular, unoEntre} from './texto';
 import {Vistas} from './vistas';
 
 const DE_UNA_VEZ = 15;
@@ -24,7 +24,7 @@ const DE_UNA_VEZ = 15;
         <a class="marca" href="#hoy"><img src="icono.svg" alt="" width="28" height="28" /> Serviola</a>
         <nav aria-label="Secciones">
           <a href="#minuto">En un minuto</a>
-          <a href="#lista">La lista</a>
+          <a href="#bandeja">La bandeja</a>
           <a href="#acierta">¿Acierta?</a>
           <a href="#como">Método</a>
         </nav>
@@ -53,19 +53,19 @@ const DE_UNA_VEZ = 15;
                 <app-campo [cuantos]="cuantos()" [pasados]="b.alertas.length - sinPasar().length" />
               }
               <p class="frescura" [class.vieja]="estado() !== 'al-dia'">
-                Datos del {{ fecha(b.pasada) }}, de hace {{ edad() }}.
+                Datos del {{ fechaLarga(b.pasada) }}, de hace {{ edad() }}.
                 @if (estado() === 'vieja') {
                   <strong>Son antiguos:</strong> lo normal es renovarlos dos veces al día.
                 }
                 @if (intento()?.motivo) {
-                  El último intento, el {{ fecha(intento()!.momento) }}, se quedó sin datos nuevos.
+                  El último intento, el {{ fechaLarga(intento()!.momento) }}, se quedó sin datos nuevos.
                 }
               </p>
             </div>
             @if (estado() !== 'caducada' && urgente(); as a) {
               <figure class="urgente">
                 @defer (on idle) {
-                  <app-esfera [cruce]="a.id" />
+                  <app-esfera [cruce]="a.id" (hayCamino)="conCamino.set($event)" />
                 } @placeholder {
                   <svg class="disco" viewBox="0 0 500 500" aria-hidden="true"><circle cx="250" cy="250" r="216" /></svg>
                 }
@@ -87,8 +87,13 @@ const DE_UNA_VEZ = 15;
                     </div>
                   </dl>
                   <p>
-                    El anillo es el satélite español y el punto, el otro. A esta escala parece que se tocan.
-                    <a [href]="grupoDe(a) === 'maniobra' ? '#g-maniobra' : '#g-vigilar'">Ver por qué</a> · <a [href]="'globo.html#' + a.id">Globo completo</a>
+                    @if (conCamino()) {
+                      El anillo es el satélite español y el punto, el otro. A esta escala parece que se tocan.
+                    }
+                    <a [href]="grupoDe(a) === 'maniobra' ? '#g-maniobra' : '#g-vigilar'">Ver por qué</a>
+                    @if (conCamino()) {
+                      · <a [href]="'globo.html#' + a.id">Globo completo</a>
+                    }
                   </p>
                 </figcaption>
               </figure>
@@ -99,11 +104,11 @@ const DE_UNA_VEZ = 15;
 
         <app-minuto [bandeja]="b" [urgente]="estado() === 'caducada' ? undefined : urgente()" />
 
-        <div id="lista" class="ancho">
+        <div id="bandeja" class="ancho">
           @if (estado() === 'caducada') {
             <p class="vacio">La bandeja se retira cuando los datos pasan de cuatro días, porque las alertas caducan. Volverá con la próxima pasada.</p>
           } @else {
-            <h2 class="gran">Los próximos siete días</h2>
+            <h2 class="gran">La bandeja de los próximos siete días</h2>
             <p class="intro">Los cruces que no se han descartado, por urgencia y con su motivo. {{ resumen() }}</p>
             <app-horizonte [parejas]="todas()" [desde]="ahora()" [hasta]="hasta()" />
 
@@ -117,17 +122,19 @@ const DE_UNA_VEZ = 15;
               </select>
             </div>
 
-            <section class="grupo maniobra" aria-labelledby="g-maniobra">
+            <section class="grupo maniobra" [class.tranquila]="!maniobra().length" aria-labelledby="g-maniobra">
               <h2 id="g-maniobra"><app-signo grupo="maniobra" /> Preparar una maniobra <span class="cuenta">{{ maniobra().length }}</span></h2>
-              <p>La probabilidad pasa de 1 entre 10.000. Es lo que convendría <strong>si este satélite pudiera maniobrar</strong>: muchos pequeños no llevan motor.</p>
-              <p class="columnas" aria-hidden="true"><span>Satélite y con qué se cruza</span><span>Cuándo</span><span>Probabilidad de choque</span><span>Distancia</span></p>
-              <ul class="filas">
-                @for (p of maniobra(); track p.clave) {
-                  <li><app-fila [pareja]="p" [ahora]="ahora()" [hayAnterior]="hayAnterior()" [maniobra]="planes().get(p.peor.id)" /></li>
-                } @empty {
-                  <li class="vacio">Ninguna ahora mismo.</li>
-                }
-              </ul>
+              @if (maniobra().length) {
+                <p>La probabilidad pasa de 1 entre 10.000. Es lo que convendría <strong>si este satélite pudiera maniobrar</strong>: muchos pequeños no llevan motor.</p>
+                <p class="columnas" aria-hidden="true"><span>Satélite y con qué se cruza</span><span>Cuándo</span><span>Probabilidad de choque</span><span>Distancia</span></p>
+                <ul class="filas">
+                  @for (p of maniobra(); track p.clave) {
+                    <li><app-fila [pareja]="p" [ahora]="ahora()" [hayAnterior]="hayAnterior()" [maniobra]="planes().get(p.peor.id)" /></li>
+                  }
+                </ul>
+              } @else {
+                <p>Ninguna ahora mismo. Aquí salen las que pasan de 1 entre 10.000.</p>
+              }
             </section>
 
             <section class="grupo vigilar" aria-labelledby="g-vigilar">
@@ -213,7 +220,7 @@ const DE_UNA_VEZ = 15;
 export class Raiz {
   protected readonly cifra = cifra;
   protected readonly distancia = distancia;
-  protected readonly fecha = fecha;
+  protected readonly fechaLarga = fechaLarga;
   protected readonly grupoDe = grupoDe;
   protected readonly unoEntre = unoEntre;
 
@@ -264,6 +271,8 @@ export class Raiz {
   });
 
   protected readonly urgente = computed(() => (this.deTodos().get('maniobra') ?? this.deTodos().get('vigilar'))?.[0]?.peor);
+  /** Si la pasada no trae el camino del más urgente, sale la Tierra sola y sin prometer nada. */
+  protected readonly conCamino = linkedSignal({source: () => this.urgente()?.id, computation: () => true});
   protected readonly falta = computed(() => duracion(Date.parse(this.urgente()!.tca) - this.ahora()));
 
   protected readonly titular = computed(() =>

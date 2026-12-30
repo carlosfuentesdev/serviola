@@ -39,7 +39,7 @@ const dia = new Intl.DateTimeFormat('es-ES', {weekday: 'short', day: 'numeric', 
         <text class="rotulo-nivel" [attr.x]="ancho() - 4" text-anchor="end" [attr.y]="nivel - 6">1 entre 10.000</text>
       </svg>
       <figcaption>
-        Cada punto es una pareja de la lista, el día de su cruce más urgente. Cuanto más arriba, más probable el choque. Los rombos, por encima de la línea, piden preparar una maniobra; los
+        Cada punto es una pareja de la bandeja, el día de su cruce más urgente. Cuanto más arriba, más probable el choque. Los rombos, por encima de la línea, piden preparar una maniobra; los
         puntos huecos aún no se pueden valorar bien.
       </figcaption>
     </figure>
@@ -82,7 +82,7 @@ export class Horizonte {
   protected readonly descripcion = computed(() => {
     const cuantas = Map.groupBy(this.parejas(), (p) => grupoDe(p.peor));
     const n = (g: 'maniobra' | 'vigilar' | 'sinDatos') => plural(cuantas.get(g)?.length ?? 0, 'pareja', 'parejas');
-    return `Parejas que se cruzan en los próximos siete días, según su probabilidad: ${n('maniobra')} por encima de 1 entre 10.000, ${n('vigilar')} por debajo que conviene vigilar y ${n('sinDatos')} que aún no se pueden valorar. La lista de después los detalla.`;
+    return `Parejas que se cruzan en los próximos siete días, según su probabilidad: ${n('maniobra')} por encima de 1 entre 10.000, ${n('vigilar')} por debajo que conviene vigilar y ${n('sinDatos')} que aún no se pueden valorar. Después se detallan.`;
   });
 
   constructor() {

@@ -97,6 +97,23 @@ class ManiobraTest {
   }
 
   @Test
+  void laSubidaNoCuentaLoQueLaOrbitaYaHabiaBajado() {
+    // Mucho rozamiento y un impulso a más de un día de la fecha de los datos.
+    var bajando = new Elementos(1, "PRUEBA 1", "2026-001A", INICIO, 15.1, 0.001, 97.5, 10, 20, 30, 3e-3, 0, 0, 999, 1);
+    var catalogo = new HashMap<>(Map.of(1, bajando));
+    catalogo.put(2, enRumboDeChoque(2, bajando, INICIO.plus(Duration.ofHours(40))));
+    var cruce = cruces(catalogo).stream().min(Comparator.comparingDouble(Acercamiento::distanciaKm)).orElseThrow();
+
+    var plan = new Planificador(catalogo, norad -> 5, INICIO.plus(Duration.ofHours(26)), FIN).planear(cruce);
+    assertThat(plan).isNotNull();
+    double sinImpulso = new Impulso(plan.impulso().momento(), 0).aplicar(bajando).semiejeKm();
+    double esperado = 2 * plan.impulso().metrosPorSegundo() / (2 * Math.PI * bajando.movimientoMedio() / 86400) / 1000;
+    // La caída natural hasta entonces pesa: contarla falsearía la cifra.
+    assertThat(bajando.semiejeKm() - sinImpulso).isGreaterThan(Math.abs(esperado) * 0.1);
+    assertThat(plan.cambioAlturaKm()).isCloseTo(esperado, within(Math.abs(esperado) * 0.05));
+  }
+
+  @Test
   void descartaLaManiobraQueCreaOtraAlerta() {
     var catalogo = new HashMap<>(Map.of(1, SATELITE));
     catalogo.put(2, enRumboDeChoque(2, SATELITE, INICIO.plus(Duration.ofHours(30))));

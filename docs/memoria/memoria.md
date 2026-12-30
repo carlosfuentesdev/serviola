@@ -121,13 +121,13 @@ Un aviso de honestidad: en una exploración anterior al proyecto ya se había mi
 
 ## Decidir con costes
 
-Revisar una alerta cuesta trabajo, y dejar pasar una grave cuesta mucho más. Si esa diferencia es de 300 veces o más, decidir según el coste esperado ahorra: de 725 a 298 revisiones por cada mil alertas, frente a usar un nivel fijo. Por debajo de 300 no se demuestra ningún ahorro.
+Revisar una alerta cuesta trabajo, y dejar pasar una grave cuesta mucho más. Si esa diferencia es de 300 veces o más, decidir según el coste esperado ahorra: de 724 a 297 revisiones por cada mil alertas, frente a usar un nivel fijo. Por debajo de 300 no se demuestra ningún ahorro.
 
 Esperar también ahorra. Para conservar nueve de cada diez alertas graves, a cinco días hay que revisar el 29,4 %; a dos días, el 7,5 %.
 
 # ¿Y con los datos públicos?
 
-Las órbitas públicas no dicen cuánto se equivocan. Para medirlo se han usado 170 fotos diarias del catálogo, guardadas por otro proyecto: se compara dónde situaba una foto a cada satélite con dónde lo situó otra posterior.
+Las órbitas públicas no dicen cuánto se equivocan. Para medirlo se han usado 170 fotos diarias del catálogo, del 12 de julio al 27 de diciembre de 2026, guardadas por otro proyecto: se compara dónde situaba una foto a cada satélite con dónde lo situó otra posterior. El error se mide con los cuatro primeros meses, y el examen de más abajo se hace con las seis semanas siguientes.
 
 | Días después | Starlink, en altura | Starlink, a lo largo | Los demás, en altura | Los demás, a lo largo |
 |---:|---:|---:|---:|---:|
@@ -151,7 +151,7 @@ Con ese error se ha reconstruido lo que se habría dicho de cada cruce uno y tre
 - **Los árboles no le ganan**, así que se descartan. Es más fácil explicar una fórmula que un modelo aprendido.
 - **La probabilidad de choque queda por debajo de la distancia.** La causa es el tamaño: un satélite grande tiene más riesgo de choque, pero no por eso pasa más cerca, que es lo que este examen mide.
 
-La bandeja sigue ordenando por probabilidad de choque, porque para decidir el tamaño sí cuenta. Ese orden no se puede comprobar con datos públicos: no hay choques con los que compararlo. Por eso cada ficha enseña también la probabilidad de acabar a menos de 1 km, que es la que sí se ha comprobado.
+**Aquí no se siguió lo pactado.** Se había fijado que, si ese orden no mejoraba a la distancia, la bandeja pasaría a ordenar por el peor caso, y ese sale todavía peor: 0,075 un día antes. La bandeja sigue ordenando por probabilidad de choque, porque para decidir el tamaño sí cuenta. Ese orden no se puede comprobar con datos públicos: no hay choques con los que compararlo. Por eso cada ficha enseña también la probabilidad de acabar a menos de 1 km, que es la que sí se ha comprobado.
 
 # La web
 

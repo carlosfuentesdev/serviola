@@ -1,6 +1,6 @@
 import {Component, computed, input} from '@angular/core';
 import type {Alerta, Bandeja} from './datos';
-import {cifra, distancia, fecha, plural} from './texto';
+import {cifra, distancia, fechaLarga, plural} from './texto';
 
 /** Para quien llega sin saber nada: el problema, lo de hoy, lo medido y cómo está hecho. */
 @Component({
@@ -26,7 +26,7 @@ import {cifra, distancia, fecha, plural} from './texto';
             menos de 5 km de un satélite español, y {{ cifra(descartados()) }} se descartan con su motivo.
             @if (urgente(); as a) {
               Lo más urgente es el cruce de <span translate="no">{{ a.principal.nombre }}</span> con <span translate="no">{{ a.otro.nombre }}</span
-              >, el {{ fecha(a.tca) }}: se prevé que pasen a {{ distancia(a.distanciaKm) }}. <a href="#lista">Ver la lista</a>
+              >, el {{ fechaLarga(a.tca) }}: se prevé que pasen a {{ distancia(a.distanciaKm) }}. <a href="#bandeja">Ver la bandeja</a>
             }
           </dd>
         </div>
@@ -57,7 +57,7 @@ export class Minuto {
   readonly urgente = input<Alerta>();
   protected readonly cifra = cifra;
   protected readonly plural = plural;
-  protected readonly fecha = fecha;
+  protected readonly fechaLarga = fechaLarga;
   protected readonly distancia = distancia;
   protected readonly descartados = computed(() => this.bandeja().propuestas.DESCARTAR ?? 0);
   protected readonly semana = computed(() => this.bandeja().examen?.tramos.find((t) => t.horas === 168));

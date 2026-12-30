@@ -236,12 +236,8 @@ app-esfera,
 .disco {
   display: block;
   width: 100%;
-  max-width: 27rem;
+  max-width: 25rem;
   margin-inline: auto;
-}
-
-app-esfera {
-  position: relative;
 }
 
 app-esfera canvas {
@@ -255,15 +251,27 @@ app-esfera canvas {
   stroke: #3c6570;
 }
 
+/* El botón va debajo del dibujo, en un hueco reservado para que nada salte cuando aparece. */
+app-esfera {
+  position: relative;
+  padding-bottom: 3.25rem;
+}
+
+.urgente > .disco {
+  margin-bottom: 3.25rem;
+}
+
 .repetir {
   position: absolute;
-  right: 0;
   bottom: 0;
+  left: 50%;
+  translate: -50%;
+  white-space: nowrap;
   min-height: 2.75rem;
   padding: 0.4rem 0.8rem;
   border: 1px solid var(--linea);
   border-radius: 0.4rem;
-  background: #08131ad9;
+  background: none;
   color: var(--tinta);
   font: inherit;
   font-size: 0.9375rem;
@@ -362,11 +370,11 @@ app-esfera canvas {
   max-width: 62ch;
 }
 
-#lista {
+#bandeja {
   padding-top: 2.5rem;
 }
 
-#lista::before {
+#bandeja::before {
   content: '';
   display: block;
   margin-bottom: 2.5rem;
@@ -529,6 +537,16 @@ select,
 
 .grupo.maniobra summary {
   font-size: 1.1875rem;
+}
+
+.grupo.maniobra.tranquila {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.grupo.maniobra.tranquila h2 {
+  font-size: 1.625rem;
 }
 
 .grupo.maniobra .ficha {
@@ -777,12 +795,6 @@ details[open] .quien::before {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 1rem 1.5rem;
   align-items: center;
-}
-
-.en-globo .repetir {
-  position: static;
-  display: block;
-  margin: 0.5rem auto 0;
 }
 
 /* Cuánto mejora cada método */

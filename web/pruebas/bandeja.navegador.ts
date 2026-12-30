@@ -7,6 +7,8 @@ const test = base.extend<{pagina: Page}>({
   pagina: async ({page}, usar) => {
     const problemas: string[] = [];
     page.on('console', (m) => m.type() === 'error' && problemas.push(m.text()));
+    // Cesium avisa así de lo que dejará de funcionar en otra versión.
+    page.on('console', (m) => m.text().includes('has been moved') && problemas.push(m.text()));
     page.on('pageerror', (e) => problemas.push(e.message));
     page.on('request', (r) => new URL(r.url()).hostname !== '127.0.0.1' && problemas.push(`Sale a ${r.url()}`));
     await usar(page);
@@ -37,7 +39,7 @@ test('separa por urgencia y explica cada alerta', async ({pagina}, info) => {
 
   await seccion(pagina, /^Preparar una maniobra/).locator('summary').click();
   await expect(pagina.getByText('1 entre 4.300, pasa de 1 entre 10.000')).toBeVisible();
-  await expect(pagina.getByRole('img', {name: /^Dibujo del cruce: 330 m/})).toBeVisible();
+  await expect(pagina.getByRole('img', {name: /^Dibujo del cruce: 330\sm/})).toBeVisible();
   await expect(pagina.getByText('Acelerar 2 cm/s')).toBeVisible();
   await expect(pagina.getByText('Se cruzan otra vez esta semana')).toBeVisible();
   expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -72,6 +74,37 @@ test('el globo se queda quieto si se pide menos movimiento', async ({pagina}) =>
   expect(await dibujo()).toBe(antes);
   await pagina.getByRole('button', {name: 'Ver cómo se acercan'}).click();
   await expect.poll(dibujo).not.toBe(antes);
+});
+
+test('sin el camino del cruce no se promete lo que no se ve', async ({pagina}) => {
+  await pagina.route('**/datos/bandeja.json', (r) => r.fulfill({json: bandeja(Date.now(), 5)}));
+  await pagina.route('**/datos/globo.json', (r) => r.fulfill({json: {}}));
+  await pagina.goto('./');
+  const urgente = pagina.getByRole('figure').filter({hasText: 'El cruce más urgente'});
+  await expect(urgente.getByRole('img', {name: 'La Tierra', exact: true})).toBeAttached();
+  await expect(urgente.getByRole('link', {name: 'Ver por qué'})).toBeVisible();
+  await expect(urgente.getByRole('link', {name: 'Globo completo'})).toHaveCount(0);
+  await expect(urgente).not.toContainText('El anillo es');
+  await expect(urgente.getByRole('button')).toHaveCount(0);
+
+  const alta = seccion(pagina, /^Preparar una maniobra/);
+  await alta.locator('summary').click();
+  await alta.getByRole('button', {name: 'Ya la he mirado'}).scrollIntoViewIfNeeded();
+  await alta.getByRole('heading', {name: 'Qué maniobra bastaría'}).scrollIntoViewIfNeeded();
+  await expect(alta.getByRole('link', {name: 'Ver el cruce en el globo'})).toHaveCount(0);
+});
+
+test('un día sin maniobras se ve tranquilo', async ({pagina}, info) => {
+  const datos = bandeja(Date.now(), 5);
+  await abrir(pagina);
+  await pagina.route('**/datos/bandeja.json', (r) => r.fulfill({json: {...datos, alertas: datos.alertas.filter((a) => a.propuesta !== 'MANIOBRA')}}));
+  await pagina.reload();
+  await expect(pagina.getByRole('heading', {level: 1})).toContainText('ninguno pide preparar una maniobra');
+  const vacia = seccion(pagina, /^Preparar una maniobra/);
+  await expect(vacia).toContainText('Ninguna ahora mismo');
+  expect((await vacia.boundingBox())!.height).toBeLessThan(info.project.name === 'movil' ? 170 : 110);
+  await vacia.scrollIntoViewIfNeeded();
+  await pagina.screenshot({path: `capturas/${info.project.name}-tranquila.png`});
 });
 
 test('la imagen para compartir está en su sitio', async ({pagina}) => {

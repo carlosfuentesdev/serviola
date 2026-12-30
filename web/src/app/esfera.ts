@@ -1,4 +1,4 @@
-import {afterNextRender, Component, DestroyRef, effect, ElementRef, inject, input, signal, viewChild} from '@angular/core';
+import {afterNextRender, Component, DestroyRef, effect, ElementRef, inject, input, output, signal, viewChild} from '@angular/core';
 import {contar, posicion, type Recorrido} from '../../globo/interpolar';
 import {leerRecorridos} from './datos';
 import {tierraFirme} from './tierra';
@@ -28,6 +28,8 @@ const COLOR = {tierra: '#5f929b', mar: ['#17333d', '#0a171c'], borde: '#3c6570',
 })
 export class Esfera {
   readonly cruce = input.required<string>();
+  /** Si la última pasada trae el camino de este cruce. */
+  readonly hayCamino = output<boolean>();
 
   protected readonly recorrido = signal<Recorrido | null>(null);
   protected readonly descripcion = signal('La Tierra');
@@ -73,6 +75,7 @@ export class Esfera {
     if (id !== this.cruce()) return;
     const r = todos && Object.hasOwn(todos, id) ? todos[id]! : null;
     this.recorrido.set(r);
+    this.hayCamino.emit(r !== null);
     this.segundos = 0;
     this.descripcion.set(r ? `La Tierra, con el camino de ${r.nombres[0]} y el de ${r.nombres[1]} hasta donde se cruzan. ${contar(r, 0)}` : 'La Tierra');
     this.encuadrar();

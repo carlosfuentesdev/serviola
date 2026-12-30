@@ -1,9 +1,7 @@
+import {ArcType, Cartesian3, Color} from '@cesium/core';
 import {
-  ArcType,
   buildModuleUrl,
-  Cartesian3,
   CesiumWidget,
-  Color,
   Credit,
   CreditDisplay,
   ImageryLayer,
