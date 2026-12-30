@@ -27,12 +27,12 @@ const FRASES: Record<Grupo, [string, string]> = {
         <ul class="reparto">
           @for (g of reparto(); track g.grupo) {
             <li [class]="g.grupo">
-              <app-signo [grupo]="g.grupo" /> <strong>{{ cifra(g.n) }}</strong> <span>{{ g.frase }}</span>
+              <app-signo [grupo]="g.grupo" />&ngsp;<strong>{{ cifra(g.n) }}</strong>&ngsp;<span>{{ g.frase }}</span>
             </li>
           }
           @if (pasados()) {
             <li class="pasados">
-              <strong>{{ cifra(pasados()) }}</strong> <span>{{ pasados() === 1 ? 'no se descartaba y ya ha pasado' : 'no se descartaban y ya han pasado' }}</span>
+              <strong>{{ cifra(pasados()) }}</strong>&ngsp;<span>{{ pasados() === 1 ? 'no se descartaba y ya ha pasado' : 'no se descartaban y ya han pasado' }}</span>
             </li>
           }
         </ul>
@@ -62,7 +62,7 @@ export class Campo {
   protected readonly capas = computed(() => {
     const {celda, columnas} = this.r();
     const capas: Record<Grupo, string> = {maniobra: '', vigilar: '', sinDatos: '', descartar: ''};
-    const [grande, hueco] = [celda * 0.62, celda * 0.32];
+    const [grande, hueco] = [celda * 0.95, celda * 0.32];
     let i = 0;
     for (const grupo of ORDEN) {
       const n = this.cuantos()[grupo] + (grupo === 'descartar' ? this.pasados() : 0);

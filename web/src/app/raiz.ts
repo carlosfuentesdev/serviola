@@ -26,7 +26,7 @@ const DE_UNA_VEZ = 15;
           <a href="#minuto">En un minuto</a>
           <a href="#lista">La lista</a>
           <a href="#acierta">¿Acierta?</a>
-          <a href="#como">Cómo funciona</a>
+          <a href="#como">Método</a>
         </nav>
       </div>
     </header>
