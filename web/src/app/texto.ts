@@ -133,7 +133,7 @@ export function titular(acercamientos: number, maniobras: number): string {
   const total = `De ${plural(acercamientos, 'acercamiento', 'acercamientos')}`;
   if (!acercamientos) return 'Ningún acercamiento a la vista';
   if (!maniobras) return `${total}, ninguno pide preparar una maniobra`;
-  return `${total}, ${maniobras === 1 ? '1 pide' : `${cifra(maniobras)} piden`} preparar una maniobra`;
+  return `${total}, ${maniobras === 1 ? '1\u00a0pide' : `${cifra(maniobras)}\u00a0piden`} preparar una maniobra`;
 }
 
 const ORIGENES = {

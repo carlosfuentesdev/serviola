@@ -60,7 +60,7 @@ export const EXAMEN: Margen[] = [
         cuánto de lo que se pone delante acaba de verdad a menos de 1 km.
       </p>
       <app-margenes [margenes]="EXAMEN" referencia="la distancia" />
-      <p class="nota">Puntos de precisión media ganados o perdidos un día antes del cruce. La raya es el margen del 95 %.</p>
+      <p class="nota">Puntos de precisión media ganados o perdidos un día antes del cruce. La raya es el margen del 95&nbsp;%.</p>
       <details class="cifras-tabla">
         <summary>Las cifras, a uno y a tres días</summary>
         <div class="tabla" tabindex="0" role="region" aria-label="Examen con fechas pasadas">

@@ -25,7 +25,7 @@ import {cifra, porcentaje} from './texto';
           </p>
         }
         <app-margenes [margenes]="margenes()" referencia="el último aviso" />
-        <p class="nota">Puntos de precisión media ganados o perdidos. La raya es el margen del 95 %: si toca la línea del centro, puede ser suerte.</p>
+        <p class="nota">Puntos de precisión media ganados o perdidos. La raya es el margen del 95&nbsp;%: si toca la línea vertical, puede ser suerte.</p>
         <details class="cifras-tabla">
           <summary>Las mismas cifras, en una tabla</summary>
           <div class="tabla" tabindex="0" role="region" aria-label="Comparación de modelos">

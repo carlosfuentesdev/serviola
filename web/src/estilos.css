@@ -160,6 +160,10 @@ code {
   margin-block: 1.5rem 1.25rem;
 }
 
+.campo svg {
+  overflow: visible;
+}
+
 .campo path {
   stroke-linecap: round;
 }
@@ -773,6 +777,12 @@ details[open] .quien::before {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 1rem 1.5rem;
   align-items: center;
+}
+
+.en-globo .repetir {
+  position: static;
+  display: block;
+  margin: 0.5rem auto 0;
 }
 
 /* Cuánto mejora cada método */

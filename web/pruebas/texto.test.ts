@@ -33,8 +33,8 @@ test('la distancia pasa de metros a kilómetros sin saltos raros', () => {
 });
 
 test('el titular sirve con ninguna, una o varias', () => {
-  assert.equal(titular(1_729, 2), 'De 1.729 acercamientos, 2 piden preparar una maniobra');
-  assert.equal(titular(1_729, 1), 'De 1.729 acercamientos, 1 pide preparar una maniobra');
+  assert.equal(titular(1_729, 2), 'De 1.729 acercamientos, 2\u00a0piden preparar una maniobra');
+  assert.equal(titular(1_729, 1), 'De 1.729 acercamientos, 1\u00a0pide preparar una maniobra');
   assert.equal(titular(1_729, 0), 'De 1.729 acercamientos, ninguno pide preparar una maniobra');
 });
 
