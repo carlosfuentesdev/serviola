@@ -26,7 +26,7 @@ Comparten el cálculo de la probabilidad y la forma de decidir. No comparten par
 | Decisión | Elegido | Descartado | Por qué |
 |---|---|---|---|
 | Origen de las alertas | Cribado propio, con SOCRATES de examen | Copiar SOCRATES | No da la geometría del cruce, necesaria para la incertidumbre y las maniobras |
-| Método de cribado | Filtro por altura, pasos de 60 s y ajuste fino | Detector de Orekit pareja a pareja | Son unas 250.000 parejas |
+| Método de cribado | Filtro por las alturas de la semana, pasos de 60 s y ajuste fino | Detector de Orekit pareja a pareja | Son unas 320.000 parejas |
 | Catálogo | Tres consultas de CelesTrak | Space-Track | Exige cuenta y limita la redistribución |
 | Formato | CSV | Líneas TLE | El TLE no admite números de catálogo de seis cifras, y ya hay satélites españoles que los tienen |
 | Probabilidad | La integral exacta de Orekit y el peor caso | La fórmula corta para objetos pequeños | Falla con objetos grandes. Las pruebas la comparan con otros dos métodos y con una suma directa |
@@ -64,15 +64,23 @@ PostgreSQL nace en cada pasada, carga la historia desde la rama [`bitacora`](htt
 SOCRATES dice qué antigüedad tenían los datos de cada objeto. Solo se comparan los cruces en los que los dos objetos tenían los mismos datos aquí y
 allí; los demás no dicen nada del método. Se miran las dos mitades: lo que se escapa y lo que sobra.
 
-Primera pasada, 29 de diciembre de 2026:
+Pasada del 30 de diciembre de 2026 a las 03:26 UTC, repetida con los mismos datos después del arreglo que se cuenta debajo:
 
 | Horizonte | Cruces en SOCRATES | Comparables | Encontrados | De más |
 |---|---:|---:|---:|---:|
-| 24 horas | 243 | 10 | 10 | 0 |
-| 72 horas | 781 | 27 | 27 | 0 |
-| 7 días | 1.696 | 46 | 46 | 0 |
+| 24 horas | 287 | 285 | 285 | 0 |
+| 72 horas | 830 | 823 | 823 | 2 |
+| 7 días | 1.759 | 1.723 | 1.723 | 2 |
 
-Hay pocos comparables porque las dos fotos del catálogo eran de horas distintas. La web enseña esta tabla en cada pasada.
+**La primera comparación grande destapó un fallo.** El día anterior solo eran comparables 46 cruces, porque las dos fotos del catálogo eran de horas distintas, y
+salieron todos. Con 1.723 faltaban dos: la misma pareja en dos vueltas seguidas, con un Starlink que estaba cayendo unos 6 km al día. El filtro comparaba las
+alturas de partida, y ese satélite empezaba unos 36 km por encima. El resto del cálculo estaba bien: sin el filtro, los dos salen a las distancias que da
+SOCRATES, 3,212 y 2,119 km. Ahora el filtro cuenta también las alturas que cada objeto recorre durante la semana, y una prueba reproduce el caso. Son un 30 % más
+de parejas, y la semana se sigue revisando en torno a un minuto.
+
+Los dos que sobran son cruces a 3,38 y 4,95 km con objetos de órbita alargada. No se sabe por qué SOCRATES no los da.
+
+La web enseña esta tabla en cada pasada.
 
 ## La propuesta, versión `umbrales-3`
 
@@ -165,11 +173,11 @@ Acierta quien pone delante los cruces que acaban a menos de 1 km. El detalle est
 | Probabilidad de choque, como en la bandeja | 0,125 | 0,102 |
 | La misma, sin contar el tamaño | 0,388 | 0,306 |
 | Modelo físico: probabilidad de acabar a menos de 1 km | 0,533 | 0,289 |
-| Árboles potenciados | 0,486 | 0,308 |
+| Árboles potenciados | 0,492 | 0,307 |
 
 - **El error medido sirve.** Las tres últimas filas mejoran a la línea base, con el margen del 95 % fuera del cero en los dos plazos. Además, las probabilidades
   del modelo físico se cumplen: cuando dice en torno al 20 %, ocurre entre el 19 y el 20 % de las veces.
-- **Los árboles no ganan al modelo físico**: -0,046 (de -0,090 a 0,000) un día antes y 0,019 (de -0,040 a 0,068) tres días antes. Se descartan.
+- **Los árboles no ganan al modelo físico**: -0,040 (de -0,085 a 0,008) un día antes y 0,019 (de -0,045 a 0,065) tres días antes. Se descartan.
 - **La probabilidad de choque, tal como la usa la bandeja, queda por debajo de la línea base en este examen**, y un día antes con el margen fuera del cero.
   La causa es el tamaño: un satélite grande tiene más riesgo de choque, pero no por eso pasa más cerca, que es lo que aquí se mide. Al quitarlo, mejora.
 
@@ -179,6 +187,9 @@ peor caso y a avisarlo. No mejora, y aun así la bandeja sigue ordenando por la 
 - El peor caso sale todavía peor: 0,075 un día antes y 0,052 tres días antes.
 - El examen mide qué cruces acaban cerca, y la bandeja tiene que decir cuáles son peligrosos. Para eso el tamaño cuenta, pero no hay choques con los que
   comprobarlo.
+
+Son las cifras de la repetición del 30/12/2026, después de arreglar el filtro del cribado. Entraron 92 previsiones más, de 53.105 a 53.197. El orden no cambia, y
+solo los árboles se mueven un poco: antes daban 0,486 y 0,308.
 
 A cambio, la web dice que ese orden sale peor en el examen, y cada ficha enseña la probabilidad de acabar a menos de 1 km, que es la que sí se ha comprobado.
 

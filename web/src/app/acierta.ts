@@ -5,9 +5,9 @@ import {cifra, distancia, fecha, fechaLarga, plural} from './texto';
 
 /** De `docs/hoy/resultado.json`, a un día. Una prueba comprueba que coinciden. */
 export const EXAMEN: Margen[] = [
-  {nombre: 'La probabilidad de acabar a menos de 1 km', valor: 0.299, ic: [0.214, 0.369]},
-  {nombre: 'Un modelo aprendido con los mismos datos', valor: 0.252, ic: [0.17, 0.319]},
-  {nombre: 'La probabilidad de choque', valor: -0.109, ic: [-0.212, -0.025]},
+  {nombre: 'La probabilidad de acabar a menos de 1 km', valor: 0.299, ic: [0.214, 0.367]},
+  {nombre: 'Un modelo aprendido con los mismos datos', valor: 0.258, ic: [0.181, 0.326]},
+  {nombre: 'La probabilidad de choque', valor: -0.109, ic: [-0.216, -0.027]},
 ];
 
 /** Contra qué se comprueba lo que dice la bandeja, siempre con el total a la vista. */
@@ -17,8 +17,8 @@ export const EXAMEN: Margen[] = [
   template: `
     <section id="acierta" class="texto" aria-labelledby="t-acierta">
       <h2 id="t-acierta">¿Acierta?</h2>
-      <h3>Encuentra los mismos cruces que la lista de referencia</h3>
       @if (bandeja().examen; as e) {
+        <h3>{{ frenteALaLista(e) }}</h3>
         <p>
           <a href="https://celestrak.org/SOCRATES/">SOCRATES</a> publica los acercamientos previstos para la semana. Solo se comparan aquellos en los que los dos
           objetos tenían los mismos datos allí y aquí: hoy, {{ cifra(e.objetosIguales) }} de {{ cifra(e.objetos) }} objetos. El resto no dice nada del método, porque
@@ -51,13 +51,14 @@ export const EXAMEN: Margen[] = [
           </table>
         </div>
       } @else {
+        <h3>Frente a la lista de referencia</h3>
         <p>En la última pasada no se pudo descargar la lista de <a href="https://celestrak.org/SOCRATES/">SOCRATES</a>, así que hoy no hay comparación.</p>
       }
 
       <h3>Con fechas pasadas, adivina mejor que la distancia cuáles acabarán cerca</h3>
       <p>
         Se parte de una foto diaria del catálogo. Las de cuatro meses, de julio a noviembre de 2026, sirven para medir el error. Con las seis semanas siguientes se ha
-        reconstruido qué se habría dicho de 13.368 cruces y cómo quedaron. La precisión media dice
+        reconstruido qué se habría dicho de 13.381 cruces y cómo quedaron. La precisión media dice
         cuánto de lo que se pone delante acaba de verdad a menos de 1 km.
       </p>
       <app-margenes [margenes]="EXAMEN" referencia="la distancia" />
@@ -156,4 +157,12 @@ export class Acierta {
   protected readonly fecha = fecha;
   protected readonly fechaLarga = fechaLarga;
   protected readonly plural = plural;
+
+  /** El título da la cifra de cada pasada: no siempre se encuentran todos. */
+  protected frenteALaLista(examen: NonNullable<Bandeja['examen']>): string {
+    const semana = examen.tramos.find((t) => t.horas === 168);
+    return semana
+      ? `Encuentra ${cifra(semana.encontrados)} de los ${cifra(semana.deSocratesComparables)} cruces comparables de la lista de referencia`
+      : 'Frente a la lista de referencia';
+  }
 }

@@ -140,6 +140,7 @@ test.describe('accesibilidad', () => {
 test('un enlace directo baja a su sección, y en el móvil se ven las cifras', async ({pagina}) => {
   await abrir(pagina, 5, null, './#acierta');
   await expect(pagina.getByRole('heading', {name: '¿Acierta?'})).toBeInViewport();
+  await expect(pagina.getByRole('heading', {name: /^Encuentra \d+ de los \d+ cruces comparables/})).toBeVisible();
   await pagina.getByText('Las cifras, a uno y a tres días').click();
   const examen = seccion(pagina, /^Examen con fechas pasadas/);
   await examen.scrollIntoViewIfNeeded();
