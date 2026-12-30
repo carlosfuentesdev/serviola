@@ -5,9 +5,9 @@ import {cifra, distancia, fecha, fechaLarga, plural} from './texto';
 
 /** De `docs/hoy/resultado.json`, a un día. Una prueba comprueba que coinciden. */
 export const EXAMEN: Margen[] = [
-  {nombre: 'La probabilidad de acabar a menos de 1 km', valor: 0.299, ic: [0.214, 0.369]},
-  {nombre: 'Un modelo aprendido con los mismos datos', valor: 0.252, ic: [0.17, 0.319]},
-  {nombre: 'La probabilidad de choque', valor: -0.109, ic: [-0.212, -0.025]},
+  {nombre: 'La probabilidad de acabar a menos de 1 km', valor: 0.299, ic: [0.214, 0.367]},
+  {nombre: 'Un modelo aprendido con los mismos datos', valor: 0.258, ic: [0.181, 0.326]},
+  {nombre: 'La probabilidad de choque', valor: -0.109, ic: [-0.216, -0.027]},
 ];
 
 /** Contra qué se comprueba lo que dice la bandeja, siempre con el total a la vista. */
@@ -58,7 +58,7 @@ export const EXAMEN: Margen[] = [
       <h3>Con fechas pasadas, adivina mejor que la distancia cuáles acabarán cerca</h3>
       <p>
         Se parte de una foto diaria del catálogo. Las de cuatro meses, de julio a noviembre de 2026, sirven para medir el error. Con las seis semanas siguientes se ha
-        reconstruido qué se habría dicho de 13.368 cruces y cómo quedaron. La precisión media dice
+        reconstruido qué se habría dicho de 13.381 cruces y cómo quedaron. La precisión media dice
         cuánto de lo que se pone delante acaba de verdad a menos de 1 km.
       </p>
       <app-margenes [margenes]="EXAMEN" referencia="la distancia" />

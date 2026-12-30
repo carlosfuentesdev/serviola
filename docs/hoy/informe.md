@@ -1,9 +1,9 @@
 # Los datos públicos, medidos con su historia
 
-Ejecutado el 2026-12-30 con el código `b337916`. Con una foto diaria del catálogo, del 2026-07-12 al 2026-12-27, se ha reconstruido qué se habría dicho de cada cruce uno y tres días antes. «Lo que pasó» es lo que decía la última foto anterior al cruce, no una medida.
+Ejecutado el 2026-12-30 con el código `0fb0aa9`. Con una foto diaria del catálogo, del 2026-07-12 al 2026-12-27, se ha reconstruido qué se habría dicho de cada cruce uno y tres días antes. «Lo que pasó» es lo que decía la última foto anterior al cruce, no una medida.
 
-- 53.105 previsiones; 49.157 sirven, porque los datos de los dos objetos se renovaron después.
-- Se aprende con las 34.612 primeras y se mide con las 13.368 últimas, desde el 2026-11-12.
+- 53.197 previsiones; 49.246 sirven, porque los datos de los dos objetos se renovaron después.
+- Se aprende con las 34.684 primeras y se mide con las 13.381 últimas, desde el 2026-11-12.
 - Solo hay satélites activos: el histórico no trae restos ni cohetes.
 
 ## Cuánto se equivocan los datos
@@ -33,25 +33,25 @@ El tamaño de los objetos no influye en lo cerca que pasan, pero sí en la proba
 
 ### Un día antes
 
-6.176 cruces; 101 acabaron cerca. De los 187 que lo prometían, lo hicieron 53. La distancia cambió 2,0 km de mediana.
+6.178 cruces; 101 acabaron cerca. De los 187 que lo prometían, lo hicieron 53. La distancia cambió 2,0 km de mediana.
 
 | Orden | Precisión media | Mejora | Margen del 95 % | Hay que revisar para conservar el 90 % |
 |---|---:|---:|---:|---:|
 | La distancia prevista no cambia | 0,234 |  |  | 60,0 % |
-| Probabilidad de choque | 0,125 | -0,109 | de -0,212 a -0,025 | 43,4 % |
-| Probabilidad de choque, sin contar el tamaño | 0,388 | 0,154 | de 0,071 a 0,222 | 28,8 % |
-| Peor caso | 0,075 | -0,159 | de -0,248 a -0,089 | 54,6 % |
-| Modelo físico: probabilidad de acabar a menos de 1 km | 0,533 | 0,299 | de 0,214 a 0,369 | 16,1 % |
-| Árboles potenciados (scikit-learn) | 0,486 | 0,252 | de 0,170 a 0,319 | 12,1 % |
+| Probabilidad de choque | 0,125 | -0,109 | de -0,216 a -0,027 | 43,4 % |
+| Probabilidad de choque, sin contar el tamaño | 0,388 | 0,154 | de 0,070 a 0,221 | 28,8 % |
+| Peor caso | 0,075 | -0,159 | de -0,252 a -0,091 | 54,6 % |
+| Modelo físico: probabilidad de acabar a menos de 1 km | 0,533 | 0,299 | de 0,214 a 0,367 | 16,1 % |
+| Árboles potenciados (scikit-learn) | 0,492 | 0,258 | de 0,181 a 0,326 | 12,4 % |
 
-Los árboles, frente al modelo físico: -0,046 (de -0,090 a 0,000).
+Los árboles, frente al modelo físico: -0,040 (de -0,085 a 0,008).
 
 ¿Son de fiar las probabilidades? Modelo físico: probabilidad de acabar a menos de 1 km:
 
 | Prevista | Cruces | Media prevista | Ocurrió |
 |---|---:|---:|---:|
-| 0,0 a 0,1 % | 3.866 | 0,0 % | 0,0 % |
-| 0,1 a 1,0 % | 1.114 | 0,4 % | 0,4 % |
+| 0,0 a 0,1 % | 3.867 | 0,0 % | 0,0 % |
+| 0,1 a 1,0 % | 1.115 | 0,4 % | 0,4 % |
 | 1,0 a 5,0 % | 757 | 2,4 % | 1,8 % |
 | 5,0 a 15,0 % | 258 | 8,3 % | 7,4 % |
 | 15,0 a 30,0 % | 113 | 21,6 % | 20,4 % |
@@ -61,34 +61,34 @@ Los árboles, frente al modelo físico: -0,046 (de -0,090 a 0,000).
 
 | Prevista | Cruces | Media prevista | Ocurrió |
 |---|---:|---:|---:|
-| 0,0 a 0,1 % | 4.310 | 0,0 % | 0,0 % |
-| 0,1 a 1,0 % | 713 | 0,3 % | 0,4 % |
-| 1,0 a 5,0 % | 618 | 2,6 % | 2,9 % |
-| 5,0 a 15,0 % | 365 | 8,6 % | 5,2 % |
-| 15,0 a 30,0 % | 51 | 21,6 % | 11,8 % |
-| 30,0 a 100,0 % | 119 | 55,1 % | 46,2 % |
+| 0,0 a 0,1 % | 4.311 | 0,0 % | 0,0 % |
+| 0,1 a 1,0 % | 722 | 0,3 % | 0,4 % |
+| 1,0 a 5,0 % | 612 | 2,7 % | 2,9 % |
+| 5,0 a 15,0 % | 365 | 8,7 % | 5,2 % |
+| 15,0 a 30,0 % | 48 | 21,7 % | 10,4 % |
+| 30,0 a 100,0 % | 120 | 54,9 % | 46,7 % |
 
 ### 3 días antes
 
-7.192 cruces; 83 acabaron cerca. De los 224 que lo prometían, lo hicieron 34. La distancia cambió 10,8 km de mediana.
+7.203 cruces; 83 acabaron cerca. De los 224 que lo prometían, lo hicieron 34. La distancia cambió 10,9 km de mediana.
 
 | Orden | Precisión media | Mejora | Margen del 95 % | Hay que revisar para conservar el 90 % |
 |---|---:|---:|---:|---:|
 | La distancia prevista no cambia | 0,113 |  |  | 32,1 % |
-| Probabilidad de choque | 0,102 | -0,010 | de -0,075 a 0,052 | 73,3 % |
-| Probabilidad de choque, sin contar el tamaño | 0,306 | 0,193 | de 0,113 a 0,281 | 9,9 % |
-| Peor caso | 0,052 | -0,061 | de -0,114 a -0,022 | 79,7 % |
-| Modelo físico: probabilidad de acabar a menos de 1 km | 0,289 | 0,176 | de 0,097 a 0,265 | 12,7 % |
-| Árboles potenciados (scikit-learn) | 0,308 | 0,195 | de 0,127 a 0,268 | 10,2 % |
+| Probabilidad de choque | 0,102 | -0,010 | de -0,075 a 0,055 | 73,3 % |
+| Probabilidad de choque, sin contar el tamaño | 0,306 | 0,193 | de 0,107 a 0,280 | 9,8 % |
+| Peor caso | 0,052 | -0,061 | de -0,112 a -0,023 | 79,7 % |
+| Modelo físico: probabilidad de acabar a menos de 1 km | 0,289 | 0,176 | de 0,095 a 0,266 | 12,7 % |
+| Árboles potenciados (scikit-learn) | 0,307 | 0,195 | de 0,123 a 0,267 | 10,7 % |
 
-Los árboles, frente al modelo físico: 0,019 (de -0,040 a 0,068).
+Los árboles, frente al modelo físico: 0,019 (de -0,045 a 0,065).
 
 ¿Son de fiar las probabilidades? Modelo físico: probabilidad de acabar a menos de 1 km:
 
 | Prevista | Cruces | Media prevista | Ocurrió |
 |---|---:|---:|---:|
-| 0,0 a 0,1 % | 3.044 | 0,0 % | 0,0 % |
-| 0,1 a 1,0 % | 3.270 | 0,3 % | 0,2 % |
+| 0,0 a 0,1 % | 3.048 | 0,0 % | 0,0 % |
+| 0,1 a 1,0 % | 3.277 | 0,3 % | 0,2 % |
 | 1,0 a 5,0 % | 417 | 2,6 % | 3,1 % |
 | 5,0 a 15,0 % | 373 | 8,4 % | 9,4 % |
 | 15,0 a 30,0 % | 64 | 20,8 % | 18,8 % |
@@ -98,11 +98,11 @@ Los árboles, frente al modelo físico: 0,019 (de -0,040 a 0,068).
 
 | Prevista | Cruces | Media prevista | Ocurrió |
 |---|---:|---:|---:|
-| 0,0 a 0,1 % | 4.874 | 0,0 % | 0,0 % |
-| 0,1 a 1,0 % | 1.063 | 0,3 % | 0,1 % |
-| 1,0 a 5,0 % | 802 | 2,7 % | 2,2 % |
-| 5,0 a 15,0 % | 292 | 8,6 % | 9,6 % |
-| 15,0 a 30,0 % | 91 | 20,8 % | 14,3 % |
-| 30,0 a 100,0 % | 70 | 46,5 % | 32,9 % |
+| 0,0 a 0,1 % | 4.888 | 0,0 % | 0,0 % |
+| 0,1 a 1,0 % | 1.057 | 0,3 % | 0,1 % |
+| 1,0 a 5,0 % | 805 | 2,7 % | 2,2 % |
+| 5,0 a 15,0 % | 298 | 8,7 % | 9,4 % |
+| 15,0 a 30,0 % | 89 | 20,8 % | 14,6 % |
+| 30,0 a 100,0 % | 66 | 47,0 % | 34,8 % |
 
 Fotos del catálogo: [jtmiclat/celestrak-historical](https://github.com/jtmiclat/celestrak-historical), con datos de CelesTrak.

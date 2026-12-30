@@ -14,7 +14,7 @@ Dos veces al día descarga las órbitas públicas de unos 30.000 objetos, busca 
 
 Lo que ha salido, dicho pronto:
 
-- **El cribado propio encuentra lo mismo que la lista pública de referencia** en los cruces que se pueden comparar: 46 de 46 en la primera pasada, sin ninguno de más.
+- **El cribado propio encuentra lo mismo que la lista pública de referencia** en los cruces que se pueden comparar: 1.723 de 1.723. Antes hubo que corregir un fallo que destapó esa misma comparación.
 - **De 1.724 acercamientos, 1 pide preparar una maniobra.** Es la pasada del 29 de diciembre de 2026 a las 23:20 UTC.
 - **Con avisos reales de la ESA, los modelos propios no demuestran predecir mejor** que fijarse en el último aviso. La bandeja no los usa.
 - **Con los datos públicos, sí se adivina mejor qué cruces acabarán cerca** que mirando solo la distancia: un día antes, 0,533 de precisión media frente a 0,234. Lo consigue un cálculo con el error medido de los datos, no un modelo aprendido.
@@ -66,17 +66,25 @@ La otra razón es la historia. Cada predicción se guarda con la versión del m�
 
 # El cribado
 
-Comparar todos los satélites españoles con todo el catálogo son unas 250.000 parejas. Primero se descartan las que nunca coinciden en altura. Con el resto se avanza de minuto en minuto y, donde dos objetos se acercan, se afina hasta encontrar el momento exacto. Siete días se revisan en menos de un minuto.
+Comparar todos los satélites españoles con todo el catálogo son más de un millón y medio de parejas. Primero se descartan las que no coinciden en altura en toda la semana, y quedan unas 320.000. Con el resto se avanza de minuto en minuto y, donde dos objetos se acercan, se afina hasta encontrar el momento exacto. Siete días se revisan en torno a un minuto.
 
 SOCRATES sirve de examen, con una condición: solo se comparan los cruces en los que los dos objetos tenían los mismos datos aquí y allí. Los demás no dicen nada del método.
 
 | Horizonte | Cruces en SOCRATES | Comparables | Encontrados | De más |
 |---|---:|---:|---:|---:|
-| 24 horas | 243 | 10 | 10 | 0 |
-| 72 horas | 781 | 27 | 27 | 0 |
-| 7 días | 1.696 | 46 | 46 | 0 |
+| 24 horas | 287 | 285 | 285 | 0 |
+| 72 horas | 830 | 823 | 823 | 2 |
+| 7 días | 1.759 | 1.723 | 1.723 | 2 |
 
-Son pocos comparables: es la primera pasada, del 29 de diciembre de 2026, y las dos fotos del catálogo eran de horas distintas. La web enseña la tabla de cada pasada.
+Son los datos del 30 de diciembre de 2026 a las 03:26 UTC. Los dos que sobran son con objetos de órbita alargada, y no se sabe por qué SOCRATES no los da. La web enseña la tabla de cada pasada.
+
+## El fallo que destapó el examen
+
+El primer día solo se podían comparar 46 cruces, y salieron los 46. Parecía suficiente. Al día siguiente ya eran 1.723, y **faltaban dos**.
+
+Eran la misma pareja en dos vueltas seguidas: un satélite español y un Starlink que estaba cayendo unos 6 km al día. El Starlink empezaba la semana unos 36 km por encima, así que el filtro de altura descartaba la pareja sin mirarla. Seis días después habría bajado lo bastante para cruzarse.
+
+El resto del cálculo estaba bien. Sin ese filtro, los dos cruces salen a 3,212 y 2,119 km, justo lo que dice SOCRATES. Ahora el filtro cuenta las alturas que cada objeto recorre durante toda la semana, y una prueba reproduce el caso. No perder a los que caen cuesta mirar un 30 % más de parejas.
 
 # La propuesta
 
@@ -137,7 +145,7 @@ Las órbitas públicas no dicen cuánto se equivocan. Para medirlo se han usado 
 
 Es el error que no supera el 68 % de los casos. En altura se acierta mucho más que a lo largo de la órbita, y los Starlink, que maniobran solos, se sitúan mucho peor.
 
-Con ese error se ha reconstruido lo que se habría dicho de cada cruce uno y tres días antes. Acierta quien pone delante los que acaban a menos de 1 km. Se aprende con las primeras fechas y se mide con 13.368 cruces posteriores.
+Con ese error se ha reconstruido lo que se habría dicho de cada cruce uno y tres días antes. Acierta quien pone delante los que acaban a menos de 1 km. Se aprende con las primeras fechas y se mide con 13.381 cruces posteriores.
 
 | Orden | Precisión media, un día antes | Tres días antes |
 |---|---:|---:|
@@ -145,7 +153,7 @@ Con ese error se ha reconstruido lo que se habría dicho de cada cruce uno y tre
 | Probabilidad de choque, como en la bandeja | 0,125 | 0,102 |
 | La misma, sin contar el tamaño | 0,388 | 0,306 |
 | Probabilidad de acabar a menos de 1 km | 0,533 | 0,289 |
-| Árboles potenciados | 0,486 | 0,308 |
+| Árboles potenciados | 0,492 | 0,307 |
 
 - **El cálculo con el error medido gana a la distancia** en los dos plazos, con el margen del 95 % fuera del cero. Y sus porcentajes se cumplen: de los cruces a los que daba en torno al 60 % un día antes, acabó cerca el 59 %.
 - **Los árboles no le ganan**, así que se descartan. Es más fácil explicar una fórmula que un modelo aprendido.

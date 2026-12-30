@@ -173,11 +173,11 @@ Acierta quien pone delante los cruces que acaban a menos de 1 km. El detalle est
 | Probabilidad de choque, como en la bandeja | 0,125 | 0,102 |
 | La misma, sin contar el tamaño | 0,388 | 0,306 |
 | Modelo físico: probabilidad de acabar a menos de 1 km | 0,533 | 0,289 |
-| Árboles potenciados | 0,486 | 0,308 |
+| Árboles potenciados | 0,492 | 0,307 |
 
 - **El error medido sirve.** Las tres últimas filas mejoran a la línea base, con el margen del 95 % fuera del cero en los dos plazos. Además, las probabilidades
   del modelo físico se cumplen: cuando dice en torno al 20 %, ocurre entre el 19 y el 20 % de las veces.
-- **Los árboles no ganan al modelo físico**: -0,046 (de -0,090 a 0,000) un día antes y 0,019 (de -0,040 a 0,068) tres días antes. Se descartan.
+- **Los árboles no ganan al modelo físico**: -0,040 (de -0,085 a 0,008) un día antes y 0,019 (de -0,045 a 0,065) tres días antes. Se descartan.
 - **La probabilidad de choque, tal como la usa la bandeja, queda por debajo de la línea base en este examen**, y un día antes con el margen fuera del cero.
   La causa es el tamaño: un satélite grande tiene más riesgo de choque, pero no por eso pasa más cerca, que es lo que aquí se mide. Al quitarlo, mejora.
 
@@ -187,6 +187,9 @@ peor caso y a avisarlo. No mejora, y aun así la bandeja sigue ordenando por la 
 - El peor caso sale todavía peor: 0,075 un día antes y 0,052 tres días antes.
 - El examen mide qué cruces acaban cerca, y la bandeja tiene que decir cuáles son peligrosos. Para eso el tamaño cuenta, pero no hay choques con los que
   comprobarlo.
+
+Son las cifras de la repetición del 30/12/2026, después de arreglar el filtro del cribado. Entraron 92 previsiones más, de 53.105 a 53.197. El orden no cambia, y
+solo los árboles se mueven un poco: antes daban 0,486 y 0,308.
 
 A cambio, la web dice que ese orden sale peor en el examen, y cada ficha enseña la probabilidad de acabar a menos de 1 km, que es la que sí se ha comprobado.
 
