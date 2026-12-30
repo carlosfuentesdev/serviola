@@ -83,7 +83,10 @@ import {cifra, porcentaje} from './texto';
   `,
 })
 export class Evaluacion {
-  protected readonly NOMBRES: Record<string, string> = {'Línea base': 'Fijarse en el último aviso'};
+  protected readonly NOMBRES: Record<string, string> = {
+    'Línea base': 'Fijarse en el último aviso',
+    'Árboles potenciados (scikit-learn)': 'Árboles potenciados',
+  };
   protected readonly cifra = cifra;
   protected readonly porcentaje = porcentaje;
   protected readonly redondo = Math.round;
