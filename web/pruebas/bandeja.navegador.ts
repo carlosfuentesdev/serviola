@@ -140,11 +140,45 @@ test.describe('accesibilidad', () => {
 test('un enlace directo baja a su sección, y en el móvil se ven las cifras', async ({pagina}) => {
   await abrir(pagina, 5, null, './#acierta');
   await expect(pagina.getByRole('heading', {name: '¿Acierta?'})).toBeInViewport();
-  await expect(pagina.getByRole('heading', {name: /^Encuentra \d+ de los \d+ cruces comparables/})).toBeVisible();
+  await expect(pagina.getByRole('heading', {name: /^Encuentra 1\.723 de los 1\.723 cruces comparables/})).toBeVisible();
   await pagina.getByText('Las cifras, a uno y a tres días').click();
   const examen = seccion(pagina, /^Examen con fechas pasadas/);
   await examen.scrollIntoViewIfNeeded();
   expect(await examen.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('en un móvil ninguna cabecera se parte a mitad de palabra', async ({pagina}, info) => {
+  await abrir(pagina);
+  await seccion(pagina, /^Preparar una maniobra/).locator('summary').click();
+  await pagina.getByText('Las cifras, a uno y a tres días').click();
+  await pagina.getByText('Las mismas cifras, en una tabla').click();
+  for (const ancho of info.project.name === 'movil' ? [360, 375] : [1280]) {
+    await pagina.setViewportSize({width: ancho, height: 740});
+    const {vistas, partidas} = await pagina.evaluate(() => {
+      const rango = document.createRange();
+      const vistas = [...document.querySelectorAll('th, td, dt')].filter((e) => e.getClientRects().length);
+      const partidas: string[] = [];
+      for (const celda of vistas) {
+        const textos = document.createTreeWalker(celda, NodeFilter.SHOW_TEXT);
+        for (let texto = textos.nextNode(); texto; texto = textos.nextNode()) {
+          for (const palabra of (texto.nodeValue ?? '').matchAll(/\S+/g)) {
+            rango.setStart(texto, palabra.index);
+            rango.setEnd(texto, palabra.index + palabra[0].length);
+            if (new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1) partidas.push(palabra[0]);
+          }
+        }
+      }
+      return {vistas: vistas.length, partidas};
+    });
+    expect(partidas, `a ${ancho} px`).toEqual([]);
+    expect(vistas).toBeGreaterThan(50);
+    await expect(pagina.getByRole('table')).toHaveCount(4);
+    for (const nombre of [/^Comparación con SOCRATES/, /^Examen con fechas pasadas/]) {
+      expect(await seccion(pagina, nombre).evaluate((e) => e.scrollWidth - e.clientWidth), `${nombre} a ${ancho} px`).toBeLessThanOrEqual(0);
+    }
+    expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await seccion(pagina, /^¿Acierta/).screenshot({path: `capturas/${info.project.name}-tablas-${ancho}.png`});
+  }
 });
 
 test('lo demás se carga cuando se pide', async ({pagina}) => {

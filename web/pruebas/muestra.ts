@@ -71,9 +71,9 @@ export function bandeja(ahora: number, horasDeEdad: number): Bandeja {
     // Ya ha pasado: no debe salir.
     alerta(ahora, {horas: -1, otro: 999, propuesta: 'MANIOBRA', motivos: ['PROBABILIDAD_ALTA'], probabilidad: 1e-3}),
   ];
-  const tramo = (horas: number, n: number) => ({
+  const tramo = (horas: number, n: number, deSocrates = n * 6) => ({
     horas,
-    deSocrates: n * 6,
+    deSocrates,
     deSocratesComparables: n,
     encontrados: n,
     propios: n * 6 + 3,
@@ -87,7 +87,7 @@ export function bandeja(ahora: number, horasDeEdad: number): Bandeja {
     metodo: 'umbrales-3',
     codigo: 'local',
     cribado: {objetos: 29_545, vigilados: 59, parejas: 249_732, acercamientos: 1_729, segundos: 45.85},
-    examen: {desde: new Date(ahora - 9 * HORA).toISOString(), objetos: 24_613, objetosIguales: 5_812, tramos: [tramo(24, 40), tramo(72, 130), tramo(168, 280)]},
+    examen: {desde: new Date(ahora - 9 * HORA).toISOString(), objetos: 24_613, objetosIguales: 5_812, tramos: [tramo(24, 40), tramo(72, 130), tramo(168, 1_723, 1_759)]},
     propuestas: {MANIOBRA: 2, VIGILAR: 64, DESCARTAR: 1_663},
     maniobras: [
       {

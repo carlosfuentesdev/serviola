@@ -985,13 +985,14 @@ th,
 td {
   padding: 0.55rem 1.25rem 0.55rem 0;
   border-bottom: 1px solid var(--linea);
+  /* El resto de la web parte las palabras largas. Aquí encogería las columnas hasta una letra. */
+  overflow-wrap: normal;
   text-align: right;
   vertical-align: bottom;
   white-space: nowrap;
 }
 
 th:first-child {
-  overflow-wrap: normal;
   text-align: left;
   white-space: normal;
 }
@@ -1066,6 +1067,20 @@ thead th {
 
   .margenes li {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Con cinco columnas, así no hace falta deslizar la tabla en un móvil. */
+  th,
+  td {
+    padding-right: 0.7rem;
+  }
+
+  :is(th, td):last-child {
+    padding-right: 0;
+  }
+
+  thead th {
+    font-size: 0.875rem;
   }
 
   .margenes .ejes {

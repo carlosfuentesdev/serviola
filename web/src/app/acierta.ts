@@ -1,7 +1,7 @@
 import {Component, input} from '@angular/core';
 import type {Bandeja} from './datos';
 import {type Margen, Margenes} from './margenes';
-import {cifra, distancia, fecha, fechaLarga, plural} from './texto';
+import {cifra, distancia, duracion, fechaLarga, plural} from './texto';
 
 /** De `docs/hoy/resultado.json`, a un día. Una prueba comprueba que coinciden. */
 export const EXAMEN: Margen[] = [
@@ -28,28 +28,32 @@ export const EXAMEN: Margen[] = [
           <table>
             <thead>
               <tr>
-                <th scope="col">Desde el {{ fecha(e.desde) }}</th>
-                <th scope="col">Da SOCRATES</th>
+                <th scope="col">Plazo</th>
+                <th scope="col">En la lista</th>
                 <th scope="col">Comparables</th>
                 <th scope="col">Encontrados</th>
                 <th scope="col">De más</th>
-                <th scope="col">Diferencia típica</th>
               </tr>
             </thead>
             <tbody>
               @for (t of e.tramos; track t.horas) {
                 <tr>
-                  <th scope="row">{{ t.horas === 24 ? '1 día' : t.horas / 24 + ' días' }}</th>
+                  <th scope="row">{{ duracion(t.horas * 3600000) }}</th>
                   <td>{{ cifra(t.deSocrates) }}</td>
                   <td>{{ cifra(t.deSocratesComparables) }}</td>
                   <td>{{ cifra(t.encontrados) }}</td>
                   <td>{{ cifra(t.deMas) }}</td>
-                  <td>{{ t.distanciaMedianaM === null ? 'sin datos' : distancia(t.distanciaMedianaM / 1000) }}</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
+        <p class="nota">
+          El plazo cuenta desde el {{ fechaLarga(e.desde) }}.
+          @if (diferencia(e); as d) {
+            Donde coinciden, la diferencia típica de distancia es de {{ d }}.
+          }
+        </p>
       } @else {
         <h3>Frente a la lista de referencia</h3>
         <p>En la última pasada no se pudo descargar la lista de <a href="https://celestrak.org/SOCRATES/">SOCRATES</a>, así que hoy no hay comparación.</p>
@@ -125,7 +129,7 @@ export const EXAMEN: Margen[] = [
             <tbody>
               @for (a of bandeja().aciertos; track a.horas) {
                 <tr>
-                  <th scope="row">{{ a.horas === 24 ? '1 día' : a.horas / 24 + ' días' }}</th>
+                  <th scope="row">{{ duracion(a.horas * 3600000) }}</th>
                   <td>{{ cifra(a.cerradas) }}</td>
                   <td>{{ cifra(a.anunciadas) }}</td>
                   <td>{{ a.errorMedianoKm === null ? 'sin datos' : distancia(a.errorMedianoKm) }}</td>
@@ -154,7 +158,7 @@ export class Acierta {
   protected readonly EXAMEN = EXAMEN;
   protected readonly cifra = cifra;
   protected readonly distancia = distancia;
-  protected readonly fecha = fecha;
+  protected readonly duracion = duracion;
   protected readonly fechaLarga = fechaLarga;
   protected readonly plural = plural;
 
@@ -164,5 +168,10 @@ export class Acierta {
     return semana
       ? `Encuentra ${cifra(semana.encontrados)} de los ${cifra(semana.deSocratesComparables)} cruces comparables de la lista de referencia`
       : 'Frente a la lista de referencia';
+  }
+
+  protected diferencia(examen: NonNullable<Bandeja['examen']>): string | null {
+    const metros = examen.tramos.find((t) => t.horas === 168)?.distanciaMedianaM ?? null;
+    return metros === null ? null : distancia(metros / 1000);
   }
 }
