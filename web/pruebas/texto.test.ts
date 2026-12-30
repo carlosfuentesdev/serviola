@@ -115,7 +115,7 @@ test('cada motivo se explica con sus cifras', () => {
   const a = alerta(AHORA, {horas: 9, otro: 1, propuesta: 'MANIOBRA', motivos: ['PROBABILIDAD_ALTA'], probabilidad: 2.3e-4});
   assert.match(explicar('PROBABILIDAD_ALTA', a), /1 entre 4\.300/);
   assert.match(explicar('PEOR_CASO_ALTO', a), /1 entre 110/);
-  assert.match(explicar('SEPARADOS_EN_ALTURA', a), /330 m/);
+  assert.match(explicar('SEPARADOS_EN_ALTURA', a), /330\sm/);
 });
 
 test('el dibujo conserva la proporción y cabe entero', () => {
