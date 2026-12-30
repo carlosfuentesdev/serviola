@@ -1,13 +1,13 @@
 {
  "fecha": "2026-12-30",
- "codigo": "b337916d1805893ea34b9c4f04d1b99855145b6a",
+ "codigo": "0fb0aa963c6922f918c037a7ce1754b9c6dd140c",
  "desde": "2026-07-12",
  "hasta": "2026-12-27",
  "prueba_desde": "2026-11-12",
- "cruces": 53105,
- "utiles": 49157,
- "aprende": 34612,
- "mide": 13368,
+ "cruces": 53197,
+ "utiles": 49246,
+ "aprende": 34684,
+ "mide": 13381,
  "error": [
   {
    "grupo": "STARLINK",
@@ -144,100 +144,100 @@
  ],
  "antelaciones": {
   "1": {
-   "cruces": 6176,
+   "cruces": 6178,
    "cerca": 101,
    "prometian_estar_cerca": 187,
    "de_esos_acertaron": 53,
-   "cambio_mediano_km": 1.978,
+   "cambio_mediano_km": 1.9815,
    "modelos": [
     {
      "modelo": "distancia",
-     "precision_media": 0.2340230031587509,
+     "precision_media": 0.2340203512351506,
      "trabajo": {
       "conservar": 0.9,
       "graves": 101,
       "conservadas": 91,
-      "revisar": 0.6003886010362695
+      "revisar": 0.6003561022984785
      }
     },
     {
      "modelo": "probabilidad",
-     "precision_media": 0.12468365091080919,
+     "precision_media": 0.12468110792613012,
      "trabajo": {
       "conservar": 0.9,
       "graves": 101,
       "conservadas": 91,
-      "revisar": 0.4340997409326425
+      "revisar": 0.4341210747814827
      },
-     "mejora": -0.10933935224794172,
+     "mejora": -0.10933924330902049,
      "mejora_ic": [
-      -0.21152023830334932,
-      -0.02500079889596053
+      -0.21570600044852856,
+      -0.027141424426277667
      ]
     },
     {
      "modelo": "sin_tamano",
-     "precision_media": 0.3884862489851699,
+     "precision_media": 0.38848559373356273,
      "trabajo": {
       "conservar": 0.9,
       "graves": 101,
       "conservadas": 91,
-      "revisar": 0.28788860103626945
+      "revisar": 0.287795403043056
      },
-     "mejora": 0.15446324582641902,
+     "mejora": 0.15446524249841212,
      "mejora_ic": [
-      0.07129964063465197,
-      0.2219518985009932
+      0.0701232397134476,
+      0.2209725243386594
      ]
     },
     {
      "modelo": "peor_caso",
-     "precision_media": 0.07468525823223454,
+     "precision_media": 0.07467868132047809,
      "trabajo": {
       "conservar": 0.9,
       "graves": 101,
       "conservadas": 91,
-      "revisar": 0.5463082901554405
+      "revisar": 0.5462932988022013
      },
-     "mejora": -0.15933774492651637,
+     "mejora": -0.15934166991467252,
      "mejora_ic": [
-      -0.2481941343995859,
-      -0.08924015227243219
+      -0.25193957377955273,
+      -0.09066389883861034
      ]
     },
     {
      "modelo": "fisico",
-     "precision_media": 0.5325989562041645,
+     "precision_media": 0.5325988596073288,
      "trabajo": {
       "conservar": 0.9,
       "graves": 101,
       "conservadas": 91,
-      "revisar": 0.16143134715025906
+      "revisar": 0.16137908708319845
      },
-     "mejora": 0.2985759530454136,
+     "mejora": 0.29857850837217814,
      "mejora_ic": [
-      0.214154227242958,
-      0.3692282700712402
+      0.21401917621802402,
+      0.3670882721939342
      ]
     },
     {
      "modelo": "aprendido",
-     "precision_media": 0.4864060038069257,
+     "precision_media": 0.4921062569353965,
      "trabajo": {
       "conservar": 0.9,
       "graves": 101,
       "conservadas": 91,
-      "revisar": 0.1212759067357513
+      "revisar": 0.1238264810618323
      },
-     "mejora": 0.2523830006481748,
+     "mejora": 0.2580859057002459,
      "mejora_ic": [
-      0.17019221494953313,
-      0.31891374441671555
+      0.1814366648498266,
+      0.3263044846319802
      ],
-     "mejora_sobre_fisico": -0.04619295239723881,
+     "mejora_sobre_fisico": -0.040492602671932276,
      "mejora_sobre_fisico_ic": [
-      -0.0898339135880656,
-      0.000395370420094641
+      -0.08487483214826354,
+      0.007580407364272927
      ]
     }
    ],
@@ -246,16 +246,16 @@
      {
       "desde": 0,
       "hasta": 0.001,
-      "eventos": 3866,
-      "previsto": 7.93781917293961e-05,
-      "real": 0.0002586652871184687
+      "eventos": 3867,
+      "previsto": 7.935768386342004e-05,
+      "real": 0.0002585983966899405
      },
      {
       "desde": 0.001,
       "hasta": 0.01,
-      "eventos": 1114,
-      "previsto": 0.004121117324955116,
-      "real": 0.003590664272890485
+      "eventos": 1115,
+      "previsto": 0.004118446726457399,
+      "real": 0.003587443946188341
      },
      {
       "desde": 0.01,
@@ -290,143 +290,143 @@
      {
       "desde": 0,
       "hasta": 0.001,
-      "eventos": 4310,
-      "previsto": 0.00018171939935794542,
+      "eventos": 4311,
+      "previsto": 0.0001764070148317272,
       "real": 0.0
      },
      {
       "desde": 0.001,
       "hasta": 0.01,
-      "eventos": 713,
-      "previsto": 0.0030970542154427575,
-      "real": 0.004207573632538569
+      "eventos": 722,
+      "previsto": 0.0031380620223324615,
+      "real": 0.004155124653739612
      },
      {
       "desde": 0.01,
       "hasta": 0.05,
-      "eventos": 618,
-      "previsto": 0.026495136191206452,
-      "real": 0.02912621359223301
+      "eventos": 612,
+      "previsto": 0.027095785626437878,
+      "real": 0.029411764705882353
      },
      {
       "desde": 0.05,
       "hasta": 0.15,
       "eventos": 365,
-      "previsto": 0.08590177781035405,
+      "previsto": 0.08681624867042592,
       "real": 0.052054794520547946
      },
      {
       "desde": 0.15,
       "hasta": 0.3,
-      "eventos": 51,
-      "previsto": 0.21614643189741936,
-      "real": 0.11764705882352941
+      "eventos": 48,
+      "previsto": 0.2166803443426637,
+      "real": 0.10416666666666667
      },
      {
       "desde": 0.3,
       "hasta": 1,
-      "eventos": 119,
-      "previsto": 0.5509386886017346,
-      "real": 0.46218487394957986
+      "eventos": 120,
+      "previsto": 0.5487337209682096,
+      "real": 0.4666666666666667
      }
     ]
    }
   },
   "3": {
-   "cruces": 7192,
+   "cruces": 7203,
    "cerca": 83,
    "prometian_estar_cerca": 224,
    "de_esos_acertaron": 34,
-   "cambio_mediano_km": 10.8335,
+   "cambio_mediano_km": 10.887699999999999,
    "modelos": [
     {
      "modelo": "distancia",
-     "precision_media": 0.11259865875484795,
+     "precision_media": 0.11253351343146142,
      "trabajo": {
       "conservar": 0.9,
       "graves": 83,
       "conservadas": 75,
-      "revisar": 0.3210511679644049
+      "revisar": 0.3211162015826739
      }
     },
     {
      "modelo": "probabilidad",
-     "precision_media": 0.10219493366602814,
+     "precision_media": 0.10218429865484756,
      "trabajo": {
       "conservar": 0.9,
       "graves": 83,
       "conservadas": 75,
-      "revisar": 0.7330367074527252
+      "revisar": 0.7333055671248091
      },
-     "mejora": -0.010403725088819815,
+     "mejora": -0.010349214776613866,
      "mejora_ic": [
-      -0.07532466316751155,
-      0.05186828362328398
+      -0.0745727746152677,
+      0.054654845691018666
      ]
     },
     {
      "modelo": "sin_tamano",
-     "precision_media": 0.30583798651388316,
+     "precision_media": 0.30582743927767087,
      "trabajo": {
       "conservar": 0.9,
       "graves": 83,
       "conservadas": 75,
-      "revisar": 0.0985817575083426
+      "revisar": 0.09843120921838124
      },
-     "mejora": 0.1932393277590352,
+     "mejora": 0.19329392584620944,
      "mejora_ic": [
-      0.1125526048187479,
-      0.2811278405733532
+      0.10737313051167185,
+      0.2796974342465094
      ]
     },
     {
      "modelo": "peor_caso",
-     "precision_media": 0.05197151211882064,
+     "precision_media": 0.05196138276151696,
      "trabajo": {
       "conservar": 0.9,
       "graves": 83,
       "conservadas": 75,
-      "revisar": 0.7967185761957731
+      "revisar": 0.7970290156879078
      },
-     "mejora": -0.060627146636027314,
+     "mejora": -0.06057213066994446,
      "mejora_ic": [
-      -0.11424011834186193,
-      -0.021925495353449814
+      -0.11165937376203436,
+      -0.022846794397748917
      ]
     },
     {
      "modelo": "fisico",
-     "precision_media": 0.28856825280053217,
+     "precision_media": 0.2885621028003478,
      "trabajo": {
       "conservar": 0.9,
       "graves": 83,
       "conservadas": 75,
-      "revisar": 0.12736373748609567
+      "revisar": 0.12716923504095515
      },
-     "mejora": 0.1759695940456842,
+     "mejora": 0.17602858936888635,
      "mejora_ic": [
-      0.09717504159841432,
-      0.26518954851904536
+      0.09480111951216075,
+      0.26563435585591577
      ]
     },
     {
      "modelo": "aprendido",
-     "precision_media": 0.30763254644128113,
+     "precision_media": 0.3072478109018003,
      "trabajo": {
       "conservar": 0.9,
       "graves": 83,
       "conservadas": 75,
-      "revisar": 0.1017797552836485
+      "revisar": 0.10731639594613356
      },
-     "mejora": 0.19503388768643318,
+     "mejora": 0.1947142974703389,
      "mejora_ic": [
-      0.12738986364372915,
-      0.2678125201609999
+      0.12274102837183112,
+      0.2673342085882248
      ],
-     "mejora_sobre_fisico": 0.019064293640748964,
+     "mejora_sobre_fisico": 0.018685708101452536,
      "mejora_sobre_fisico_ic": [
-      -0.039717445619584124,
-      0.06802913946289718
+      -0.044506736240296975,
+      0.06513036832023318
      ]
     }
    ],
@@ -435,16 +435,16 @@
      {
       "desde": 0,
       "hasta": 0.001,
-      "eventos": 3044,
-      "previsto": 0.00036450900558980103,
-      "real": 0.000328515111695138
+      "eventos": 3048,
+      "previsto": 0.0003649684885220979,
+      "real": 0.00032808398950131233
      },
      {
       "desde": 0.001,
       "hasta": 0.01,
-      "eventos": 3270,
-      "previsto": 0.002755547094801223,
-      "real": 0.0024464831804281344
+      "eventos": 3277,
+      "previsto": 0.0027583473298748856,
+      "real": 0.0024412572474824534
      },
      {
       "desde": 0.01,
@@ -479,44 +479,44 @@
      {
       "desde": 0,
       "hasta": 0.001,
-      "eventos": 4874,
-      "previsto": 0.00021053125048191865,
+      "eventos": 4888,
+      "previsto": 0.00021026476683190835,
       "real": 0.0
      },
      {
       "desde": 0.001,
       "hasta": 0.01,
-      "eventos": 1063,
-      "previsto": 0.003040791284910105,
-      "real": 0.0009407337723424271
+      "eventos": 1057,
+      "previsto": 0.0030421348995694564,
+      "real": 0.000946073793755913
      },
      {
       "desde": 0.01,
       "hasta": 0.05,
-      "eventos": 802,
-      "previsto": 0.02670644094172831,
-      "real": 0.022443890274314215
+      "eventos": 805,
+      "previsto": 0.02664893286855922,
+      "real": 0.02236024844720497
      },
      {
       "desde": 0.05,
       "hasta": 0.15,
-      "eventos": 292,
-      "previsto": 0.08631329193297627,
-      "real": 0.0958904109589041
+      "eventos": 298,
+      "previsto": 0.08741424211821716,
+      "real": 0.09395973154362416
      },
      {
       "desde": 0.15,
       "hasta": 0.3,
-      "eventos": 91,
-      "previsto": 0.20779997474294845,
-      "real": 0.14285714285714285
+      "eventos": 89,
+      "previsto": 0.20829073554051272,
+      "real": 0.14606741573033707
      },
      {
       "desde": 0.3,
       "hasta": 1,
-      "eventos": 70,
-      "previsto": 0.46493079961139927,
-      "real": 0.32857142857142857
+      "eventos": 66,
+      "previsto": 0.47011287686262127,
+      "real": 0.3484848484848485
      }
     ]
    }

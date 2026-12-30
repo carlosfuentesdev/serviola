@@ -12,6 +12,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * El cribado propio frente a la última lista de SOCRATES.
@@ -26,6 +28,7 @@ import java.util.stream.Stream;
  */
 record Examen(Instant desde, Instant catalogo, int objetos, int objetosIguales, List<Tramo> tramos) {
 
+  private static final Logger LOG = LoggerFactory.getLogger(Examen.class);
   private static final Duration VENTANA = Duration.ofDays(7);
   private static final Duration BORDE = Duration.ofMinutes(1);
 
@@ -81,6 +84,10 @@ record Examen(Instant desde, Instant catalogo, int objetos, int objetosIguales, 
         Stream.of(24, 72, 168)
             .map(h -> Tramo.de(h, Contraste.entre(socrates, propios, elegido, vigilados, desde, desde.plus(h, ChronoUnit.HOURS))))
             .toList();
+    // Cada diferencia puede ser un fallo del cribado: con esto se sabe por dónde empezar a mirar.
+    var semana = Contraste.entre(socrates, propios, elegido, vigilados, desde, desde.plus(VENTANA));
+    semana.escapados().forEach(f -> LOG.info("Falta {} con {}, {}, a {} km", f.a(), f.b(), f.tca(), f.distanciaKm()));
+    semana.deMas().forEach(a -> LOG.info("Sobra {} con {}, {}, a {} km", a.principal(), a.otro(), a.tca(), a.distanciaKm()));
     int objetos = (int) socrates.stream().flatMap(f -> Stream.of(f.a(), f.b())).distinct().count();
     return new Examen(desde, mejor, objetos, iguales, tramos);
   }
