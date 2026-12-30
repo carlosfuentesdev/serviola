@@ -1,10 +1,19 @@
 import {Component, input} from '@angular/core';
 import type {Bandeja} from './datos';
-import {cifra, distancia, fecha, plural} from './texto';
+import {type Margen, Margenes} from './margenes';
+import {cifra, distancia, fecha, fechaLarga, plural} from './texto';
+
+/** De `docs/hoy/resultado.json`, a un día. Una prueba comprueba que coinciden. */
+export const EXAMEN: Margen[] = [
+  {nombre: 'La probabilidad de acabar a menos de 1 km', valor: 0.299, ic: [0.214, 0.369]},
+  {nombre: 'Un modelo aprendido con los mismos datos', valor: 0.252, ic: [0.17, 0.319]},
+  {nombre: 'La probabilidad de choque', valor: -0.109, ic: [-0.212, -0.025]},
+];
 
 /** Contra qué se comprueba lo que dice la bandeja, siempre con el total a la vista. */
 @Component({
   selector: 'app-acierta',
+  imports: [Margenes],
   template: `
     <section id="acierta" class="texto" aria-labelledby="t-acierta">
       <h2 id="t-acierta">¿Acierta?</h2>
@@ -47,10 +56,15 @@ import {cifra, distancia, fecha, plural} from './texto';
 
       <h3>Con fechas pasadas, adivina mejor que la distancia cuáles acabarán cerca</h3>
       <p>
-        Con una foto diaria del catálogo, de julio a diciembre de 2026, se ha reconstruido qué se habría dicho de 13.368 cruces y cómo quedaron. La precisión media dice
+        Se parte de una foto diaria del catálogo. Las de cuatro meses, de julio a noviembre de 2026, sirven para medir el error. Con las seis semanas siguientes se ha
+        reconstruido qué se habría dicho de 13.368 cruces y cómo quedaron. La precisión media dice
         cuánto de lo que se pone delante acaba de verdad a menos de 1 km.
       </p>
-      <div class="tabla" tabindex="0" role="region" aria-label="Examen con fechas pasadas">
+      <app-margenes [margenes]="EXAMEN" referencia="la distancia" />
+      <p class="nota">Puntos de precisión media ganados o perdidos un día antes del cruce. La raya es el margen del 95&nbsp;%.</p>
+      <details class="cifras-tabla">
+        <summary>Las cifras, a uno y a tres días</summary>
+        <div class="tabla" tabindex="0" role="region" aria-label="Examen con fechas pasadas">
         <table>
           <thead>
             <tr>
@@ -77,9 +91,13 @@ import {cifra, distancia, fecha, plural} from './texto';
             </tr>
           </tbody>
         </table>
-      </div>
+        </div>
+      </details>
       <p>
-        La probabilidad de choque sale peor porque cuenta el tamaño, que no influye en lo cerca que pasan. La bandeja ordena por ella porque para decidir sí importa, pero
+        El modelo aprendido queda igual o por debajo de la probabilidad calculada con física, así que no se usa: complicaría el método sin mejorarlo.
+      </p>
+      <p>
+        La probabilidad de choque sale peor porque cuenta el tamaño, que no influye en lo cerca que pasan. Aun así, la bandeja ordena por ella: para decidir sí importa, pero
         ese orden no se puede comprobar: por suerte, no hay choques con los que compararlo. Por eso cada ficha da también la otra.
         <a href="https://github.com/carlosfuentesdev/serviola/blob/main/docs/hoy/informe.md">Informe completo</a>
       </p>
@@ -123,7 +141,7 @@ import {cifra, distancia, fecha, plural} from './texto';
       }
       @if (bandeja().registro.primera; as primera) {
         <p>
-          Lleva {{ plural(bandeja().registro.pasadas, 'pasada', 'pasadas') }} desde el {{ fecha(primera) }} y
+          Lleva {{ plural(bandeja().registro.pasadas, 'pasada', 'pasadas') }} desde el {{ fechaLarga(primera) }} y
           {{ plural(bandeja().registro.predicciones, 'previsión', 'previsiones') }}, sin contar la de hoy.
         </p>
       }
@@ -132,8 +150,10 @@ import {cifra, distancia, fecha, plural} from './texto';
 })
 export class Acierta {
   readonly bandeja = input.required<Bandeja>();
+  protected readonly EXAMEN = EXAMEN;
   protected readonly cifra = cifra;
   protected readonly distancia = distancia;
   protected readonly fecha = fecha;
+  protected readonly fechaLarga = fechaLarga;
   protected readonly plural = plural;
 }

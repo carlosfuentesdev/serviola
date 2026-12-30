@@ -51,6 +51,8 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: capturas, path: web/capturas, retention-days: 5, if-no-files-found: ignore}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: web, path: web/dist/browser, retention-days: 2}
   secretos:
     name: Secretos en todo el historial
     runs-on: ubuntu-latest

@@ -1,35 +1,26 @@
 /* Todo en una hoja: la política de seguridad no admite estilos en línea ni de componente. */
 :root {
   color-scheme: light dark;
-  --fondo: #edf1f0;
-  --panel: #f8faf9;
-  --tinta: #10262e;
-  --suave: #48606a;
-  --linea: #c3cfd0;
-  --enlace: #0a5a68;
-  --maniobra: #ad3508;
-  --vigilar: #765200;
-  --sin-datos: #4a6370;
-  --cielo: #f6dfd2;
-  --zona: #0a5a6826;
+  --fondo: light-dark(#edf1f0, #0c181d);
+  --panel: light-dark(#f8faf9, #13232a);
+  --tinta: light-dark(#10262e, #e3ebea);
+  --suave: light-dark(#48606a, #a3b7bf);
+  --linea: light-dark(#c3cfd0, #2b414a);
+  --enlace: light-dark(#0a5a68, #7ccfda);
+  --maniobra: light-dark(#ad3508, #ff9466);
+  --vigilar: light-dark(#765200, #e9ba57);
+  --sin-datos: light-dark(#4a6370, #a3b9c3);
+  --cielo: light-dark(#f6dfd2, #37231c);
+  --zona: light-dark(#0a5a6826, #7ccfda2e);
   --letra: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
   --cifras: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fondo: #0c181d;
-    --panel: #13232a;
-    --tinta: #e3ebea;
-    --suave: #a3b7bf;
-    --linea: #2b414a;
-    --enlace: #7ccfda;
-    --maniobra: #ff9466;
-    --vigilar: #e9ba57;
-    --sin-datos: #a3b9c3;
-    --cielo: #37231c;
-    --zona: #7ccfda2e;
-  }
+/* La guardia es de noche: la cabecera y la portada son oscuras siempre. */
+.noche {
+  color-scheme: dark;
+  background: #08131a;
+  color: var(--tinta);
 }
 
 *,
@@ -56,11 +47,8 @@ app-raiz {
   display: block;
 }
 
-.pruebas,
-.cabecera,
-main,
-.pie {
-  max-width: 62rem;
+.ancho {
+  max-width: 74rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
 }
@@ -73,9 +61,9 @@ h3 {
 }
 
 h1 {
-  margin: 2.5rem 0 0.75rem;
-  max-width: 22ch;
-  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  margin: 0 0 0.75rem;
+  max-width: 27ch;
+  font-size: clamp(1.75rem, 1.35rem + 1.75vw, 2.75rem);
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -126,13 +114,16 @@ code {
 .cabecera {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.25rem 2rem;
   padding-block: 1rem;
 }
 
 .marca {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
   color: var(--tinta);
   font-size: 1.25rem;
   font-weight: 750;
@@ -154,6 +145,242 @@ code {
   font-size: 1.1875rem;
 }
 
+/* Portada */
+.portada {
+  padding-block: 1.5rem 5rem;
+}
+
+.reparto-portada {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 2rem 3rem;
+}
+
+.campo {
+  margin-block: 1.5rem 1.25rem;
+}
+
+.campo svg {
+  overflow: visible;
+}
+
+.campo path {
+  stroke-linecap: round;
+}
+
+.p-descartar {
+  stroke: #4c6a75;
+}
+
+.p-sinDatos {
+  fill: none;
+  stroke: var(--sin-datos);
+}
+
+.p-vigilar {
+  stroke: var(--vigilar);
+}
+
+.p-maniobra {
+  stroke: #08131a;
+  stroke-width: 1.5;
+}
+
+.p-maniobra,
+path.maniobra,
+.signo .maniobra {
+  fill: var(--maniobra);
+}
+
+.reparto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.3rem 1.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  color: var(--tinta);
+  font-size: 1.0625rem;
+  list-style: none;
+}
+
+.reparto strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.reparto .pasados {
+  color: var(--suave);
+}
+
+.signo {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.1em;
+}
+
+.signo .sinDatos {
+  stroke-width: 2;
+}
+
+.signo .descartar {
+  fill: var(--suave);
+}
+
+.urgente {
+  align-self: center;
+}
+
+app-esfera,
+.disco {
+  display: block;
+  width: 100%;
+  max-width: 25rem;
+  margin-inline: auto;
+}
+
+app-esfera canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.disco circle {
+  fill: #11262f;
+  stroke: #3c6570;
+}
+
+/* El botón va debajo del dibujo, en un hueco reservado para que nada salte cuando aparece. */
+app-esfera {
+  position: relative;
+  padding-bottom: 3.25rem;
+}
+
+.urgente > .disco {
+  margin-bottom: 3.25rem;
+}
+
+.repetir {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50%;
+  white-space: nowrap;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.4rem;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.repetir:hover {
+  border-color: var(--tinta);
+}
+
+.urgente figcaption {
+  margin-top: 0.75rem;
+}
+
+.urgente h2 {
+  color: var(--maniobra);
+  font-size: 1.0625rem;
+}
+
+.urgente .nombres {
+  margin-bottom: 0.6rem;
+  color: var(--tinta);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.nombres span {
+  font-weight: 400;
+}
+
+.urgente dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0 0 0.75rem;
+}
+
+.urgente dd,
+.simulada dd {
+  margin: 0;
+  color: var(--tinta);
+  font-size: 1.1875rem;
+  font-weight: 650;
+}
+
+.urgente p:last-child {
+  margin-bottom: 0;
+}
+
+/* Bajo la portada, el horizonte: la curva de la Tierra y el día que empieza. */
+.amanece {
+  position: relative;
+  height: 3rem;
+  margin-top: -3rem;
+  border-top: 2px solid var(--enlace);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--fondo);
+}
+
+/* En un minuto */
+.minuto {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: 1.5rem 4rem;
+  padding-block: 1.5rem 3.5rem;
+}
+
+.minuto h2,
+.gran {
+  font-size: 1.875rem;
+}
+
+.lema {
+  color: var(--suave);
+}
+
+.minuto dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 2.5rem;
+  margin: 0;
+}
+
+.minuto dt {
+  margin-bottom: 0.25rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.minuto dd {
+  margin: 0;
+}
+
+.intro {
+  max-width: 62ch;
+}
+
+#bandeja {
+  padding-top: 2.5rem;
+}
+
+#bandeja::before {
+  content: '';
+  display: block;
+  margin-bottom: 2.5rem;
+  border-top: 1px solid var(--linea);
+}
+
 .frescura {
   max-width: 62ch;
   color: var(--suave);
@@ -166,6 +393,8 @@ code {
 }
 
 .espera {
+  min-height: 80vh;
+  margin: 0;
   padding: 2rem 1.25rem;
 }
 
@@ -294,6 +523,58 @@ select,
   color: var(--color);
 }
 
+/* Cuanto más urgente, más cuerpo: un recuadro lleno, una tabla, una raya discontinua y una línea. */
+.grupo.maniobra {
+  padding: 1.5rem 1.5rem 0.75rem;
+  border: 3px solid var(--color);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+
+.grupo.maniobra h2 {
+  font-size: 2rem;
+}
+
+.grupo.maniobra summary {
+  font-size: 1.1875rem;
+}
+
+.grupo.maniobra.tranquila {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.grupo.maniobra.tranquila h2 {
+  font-size: 1.625rem;
+}
+
+.grupo.maniobra .ficha {
+  padding-inline: 0.25rem;
+}
+
+.grupo.vigilar h2 {
+  font-size: 1.625rem;
+}
+
+.grupo.sin-datos .filas,
+.grupo.sin-datos:not(:has(.filas)) > p {
+  border-top: 2px dashed var(--color);
+}
+
+.grupo.sin-datos:not(:has(.filas)) > p {
+  padding-top: 0.75rem;
+}
+
+.grupo.sin-datos h2,
+.grupo.descartar h2 {
+  font-size: 1.3125rem;
+}
+
+.grupo.descartar h2 {
+  font-weight: 500;
+}
+
 .cuenta {
   margin-left: 0.25rem;
   font-family: var(--cifras);
@@ -392,8 +673,8 @@ details[open] .quien::before {
 /* Ficha */
 .ficha {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-  gap: 1.5rem 2.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  gap: 1.5rem 3rem;
   padding: 1rem 1.25rem 1.75rem;
   background: var(--panel);
 }
@@ -453,7 +734,7 @@ details[open] .quien::before {
 .cifras {
   display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
   gap: 1.25rem 2rem;
   margin: 0;
   padding-top: 1.25rem;
@@ -475,6 +756,155 @@ details[open] .quien::before {
   font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.4;
+}
+
+.mas {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.5rem 2rem;
+}
+
+.simulada,
+.en-globo {
+  padding: 1.25rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.5rem;
+}
+
+.simulada dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.5rem;
+  margin: 0 0 1rem;
+}
+
+.simulada dt,
+.urgente dt {
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+
+.simulada p:last-child,
+.en-globo p:last-child {
+  margin-bottom: 0;
+}
+
+.en-globo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem 1.5rem;
+  align-items: center;
+}
+
+/* Cuánto mejora cada método */
+.margenes {
+  max-width: 62rem;
+  margin-bottom: 0.75rem;
+}
+
+.margenes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.margenes li,
+.margenes .ejes {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 15rem;
+  gap: 0 1.5rem;
+  align-items: center;
+}
+
+.margenes ul li {
+  margin: 0;
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--linea);
+}
+
+.margenes .ejes {
+  position: relative;
+  grid-template-columns: 1fr;
+  margin: 0 16.5rem 0.25rem;
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+
+.margenes .ejes span {
+  grid-area: 1 / 1;
+}
+
+.margenes .ejes span:nth-child(2) {
+  /* El cero de la escala, que va de -25 a 40. */
+  justify-self: start;
+  margin-left: 38.46%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.margenes .ejes span:last-child {
+  justify-self: end;
+}
+
+.cero {
+  stroke: var(--suave);
+  stroke-width: 1.5;
+}
+
+.margen {
+  stroke: var(--sin-datos);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.margenes circle {
+  fill: var(--fondo);
+  stroke: var(--sin-datos);
+  stroke-width: 3;
+}
+
+.gana .margen,
+.gana circle {
+  stroke: var(--enlace);
+}
+
+.gana circle {
+  fill: var(--enlace);
+}
+
+.pierde .margen,
+.pierde circle {
+  stroke: var(--maniobra);
+}
+
+.pierde circle {
+  fill: var(--maniobra);
+}
+
+.veredicto {
+  font-size: 0.9375rem;
+}
+
+.veredicto strong {
+  display: block;
+  font-size: 1.0625rem;
+}
+
+.cifras-tabla {
+  margin-bottom: 1.25rem;
+}
+
+.cifras-tabla summary {
+  display: list-item;
+  width: fit-content;
+  padding: 0.5rem 0.25rem;
+  color: var(--enlace);
+  list-style: revert;
+}
+
+.cifras-tabla summary::-webkit-details-marker {
+  display: revert;
 }
 
 /* Repetición */
@@ -561,7 +991,9 @@ td {
 }
 
 th:first-child {
+  overflow-wrap: normal;
   text-align: left;
+  white-space: normal;
 }
 
 thead th {
@@ -603,6 +1035,41 @@ thead th {
 
   .quien {
     grid-column: 1 / -1;
+  }
+
+  .reparto-portada,
+  .minuto,
+  .minuto dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cabecera {
+    padding-block: 0.6rem;
+  }
+
+  .cabecera nav {
+    gap: 0 0.7rem;
+    font-size: 0.9688rem;
+  }
+
+  .portada {
+    padding-top: 0.75rem;
+  }
+
+  .grupo.maniobra {
+    padding: 1rem 0.9rem 0.25rem;
+  }
+
+  .grupo.maniobra h2 {
+    font-size: 1.625rem;
+  }
+
+  .margenes li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .margenes .ejes {
+    margin-inline: 0;
   }
 
   /* En una fila caben el plazo y la distancia; la probabilidad, que es lo que ordena, va primero. */

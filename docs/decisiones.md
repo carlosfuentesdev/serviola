@@ -33,7 +33,8 @@ Comparten el cálculo de la probabilidad y la forma de decidir. No comparten par
 | Explicación | Reglas sobre los números del cálculo | Un modelo de lenguaje | Tiene que ser exacta y repetible |
 | Trayectorias que publica SpaceX | Fuera, de momento | Usarlas para los Starlink | Piden otro lector y otro examen, y la bandeja tenía que valer sin ellas. Es la mejora con más recorrido: los Starlink son los que peor sitúan los datos públicos |
 | Web | Estática | Un servidor | No hace falta: los datos cambian dos veces al día |
-| Vista principal | Dibujo plano del cruce | Un globo 3D de entrada | Explica mejor el riesgo y funciona en el móvil |
+| Portada | Todos los cruces a la vez, un punto por cada uno, y el más urgente sobre una Tierra dibujada aquí | CesiumJS de entrada | Se ve en segundos cuántos piden algo. La Tierra de puntos son 3 kB; Cesium, cerca de un megabyte |
+| Detalle de la alerta | Dibujo plano del cruce | Solo el globo | A la escala de la Tierra parece que se tocan aunque pasen a kilómetros |
 
 ### Spring Batch y PostgreSQL, si la web es estática
 
@@ -148,14 +149,14 @@ El detalle está en el [informe](evaluacion/informe.md).
 | Intervalos del 90 % | **Fracaso.** Dentro cae el 98,5 % | No se usan |
 | Probabilidad | Con la fórmula corta, el 89,6 % de los graves: no llegaba. La causa es que falla con objetos grandes. Con la exacta, el 92,0 % | La bandeja usa la exacta |
 | Decisión | Pesar los costes ahorra trabajo si dejar pasar una grave cuesta como 300 revisiones o más. Por debajo no se demuestra | Se cuenta, y la bandeja sigue con umbrales fijos |
-
-| Carril «hoy» | Ver abajo | La bandeja enseña la probabilidad de acabar a menos de 1 km |
+| Carril «hoy» | **Fracaso del orden que usa la bandeja.** Queda por debajo de la distancia. El cálculo con el error medido sí la mejora | **No se ha seguido lo pactado.** Se explica abajo |
 
 Se repite en GitHub desde el flujo «Evaluación», o en `evaluacion/` con `python -m serviola_evaluacion`.
 
 ### El carril «hoy»: qué orden acierta más
 
-Con 170 fotos diarias del catálogo se ha reconstruido lo que se habría dicho uno y tres días antes. Se aprende con las primeras fechas y se mide con las últimas.
+Con 170 fotos diarias del catálogo, del 12 de julio al 27 de diciembre de 2026, se ha reconstruido lo que se habría dicho uno y tres días antes. El error se mide
+con los cuatro primeros meses, y el examen se hace con las seis semanas siguientes, desde el 12 de noviembre.
 Acierta quien pone delante los cruces que acaban a menos de 1 km. El detalle está en el [informe](hoy/informe.md).
 
 | Orden | Precisión media, un día antes | Tres días antes |
@@ -171,6 +172,15 @@ Acierta quien pone delante los cruces que acaban a menos de 1 km. El detalle est
 - **Los árboles no ganan al modelo físico**: -0,046 (de -0,090 a 0,000) un día antes y 0,019 (de -0,040 a 0,068) tres días antes. Se descartan.
 - **La probabilidad de choque, tal como la usa la bandeja, queda por debajo de la línea base en este examen**, y un día antes con el margen fuera del cero.
   La causa es el tamaño: un satélite grande tiene más riesgo de choque, pero no por eso pasa más cerca, que es lo que aquí se mide. Al quitarlo, mejora.
+
+**Aquí no se ha seguido lo pactado.** Antes de escribir el código se fijó que, si el orden de la bandeja no mejoraba a la distancia, se pasaría a ordenar por el
+peor caso y a avisarlo. No mejora, y aun así la bandeja sigue ordenando por la probabilidad de choque. Se decidió después de ver los resultados, por dos razones:
+
+- El peor caso sale todavía peor: 0,075 un día antes y 0,052 tres días antes.
+- El examen mide qué cruces acaban cerca, y la bandeja tiene que decir cuáles son peligrosos. Para eso el tamaño cuenta, pero no hay choques con los que
+  comprobarlo.
+
+A cambio, la web dice que ese orden sale peor en el examen, y cada ficha enseña la probabilidad de acabar a menos de 1 km, que es la que sí se ha comprobado.
 
 La primera medición se hizo con LightGBM y con casi todos los objetos del mismo tamaño, y daba 0,375 y 0,292 a la probabilidad de choque. La fila sin tamaño se
 añadió después de ver que con tamaños reales bajaba.

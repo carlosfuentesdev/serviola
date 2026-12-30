@@ -7,6 +7,8 @@ const test = base.extend<{pagina: Page}>({
   pagina: async ({page}, usar) => {
     const problemas: string[] = [];
     page.on('console', (m) => m.type() === 'error' && problemas.push(m.text()));
+    // Cesium avisa así de lo que dejará de funcionar en otra versión.
+    page.on('console', (m) => m.text().includes('has been moved') && problemas.push(m.text()));
     page.on('pageerror', (e) => problemas.push(e.message));
     page.on('request', (r) => new URL(r.url()).hostname !== '127.0.0.1' && problemas.push(`Sale a ${r.url()}`));
     await usar(page);
@@ -14,12 +16,13 @@ const test = base.extend<{pagina: Page}>({
   },
 });
 
-async function abrir(page: Page, horasDeEdad = 5, motivo: string | null = null): Promise<void> {
+async function abrir(page: Page, horasDeEdad = 5, motivo: string | null = null, ruta = './'): Promise<void> {
   const ahora = Date.now();
   await page.route('**/datos/bandeja.json', (r) => r.fulfill({json: bandeja(ahora, horasDeEdad)}));
   await page.route('**/datos/descartadas.json', (r) => r.fulfill({json: descartadas(ahora)}));
   await page.route('**/datos/intento.json', (r) => r.fulfill({json: {momento: new Date(ahora - 3_600_000).toISOString(), motivo}}));
-  await page.goto('./');
+  await page.route('**/datos/globo.json', (r) => r.fulfill({json: {'1-2-30': recorrido()}}));
+  await page.goto(ruta);
   await expect(page.getByRole('heading', {level: 1})).toBeVisible();
 }
 
@@ -36,11 +39,81 @@ test('separa por urgencia y explica cada alerta', async ({pagina}, info) => {
 
   await seccion(pagina, /^Preparar una maniobra/).locator('summary').click();
   await expect(pagina.getByText('1 entre 4.300, pasa de 1 entre 10.000')).toBeVisible();
-  await expect(pagina.getByRole('img', {name: /^Dibujo del cruce: 330 m/})).toBeVisible();
+  await expect(pagina.getByRole('img', {name: /^Dibujo del cruce: 330\sm/})).toBeVisible();
   await expect(pagina.getByText('Acelerar 2 cm/s')).toBeVisible();
   await expect(pagina.getByText('Se cruzan otra vez esta semana')).toBeVisible();
   expect(await pagina.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await pagina.screenshot({path: `capturas/${info.project.name}.png`, fullPage: true});
+});
+
+test('la portada enseña el día entero y el cruce más urgente', async ({pagina}, info) => {
+  await abrir(pagina);
+  await expect(pagina.getByRole('img', {name: /^Un punto por cada acercamiento: 1 pide preparar una maniobra; 28 conviene vigilarlos; 36 aún no .*1\.663 se descartan/})).toBeVisible();
+  const urgente = pagina.getByRole('figure').filter({hasText: 'El cruce más urgente'});
+  await expect(urgente).toContainText('1 entre 4.300');
+  const esfera = urgente.getByRole('img', {name: 'La Tierra, con el camino de PRUEBA-1 y el de OTRO 2 hasta donde se cruzan.'});
+  await expect(esfera).toBeAttached();
+  await esfera.scrollIntoViewIfNeeded();
+  // Se mueve sola una vez y se para en el cruce.
+  const dibujo = () => esfera.evaluate((e) => (e as HTMLCanvasElement).toDataURL());
+  await expect.poll(async () => (await dibujo()) === (await pagina.waitForTimeout(300).then(dibujo)), {timeout: 15_000}).toBe(true);
+  await pagina.evaluate(() => scrollTo(0, 0));
+  await pagina.screenshot({path: `capturas/${info.project.name}-portada.png`});
+  await urgente.getByRole('link', {name: 'Ver por qué'}).click();
+  await expect(pagina.getByRole('heading', {name: /^Preparar una maniobra/})).toBeInViewport();
+});
+
+test('el globo se queda quieto si se pide menos movimiento', async ({pagina}) => {
+  await pagina.emulateMedia({reducedMotion: 'reduce'});
+  await abrir(pagina);
+  const esfera = pagina.getByRole('img', {name: /^La Tierra, con el camino de PRUEBA-1/});
+  await esfera.scrollIntoViewIfNeeded();
+  const dibujo = () => esfera.evaluate((e) => (e as HTMLCanvasElement).toDataURL());
+  const antes = await dibujo();
+  await pagina.waitForTimeout(700);
+  expect(await dibujo()).toBe(antes);
+  await pagina.getByRole('button', {name: 'Ver cómo se acercan'}).click();
+  await expect.poll(dibujo).not.toBe(antes);
+});
+
+test('sin el camino del cruce no se promete lo que no se ve', async ({pagina}) => {
+  await abrir(pagina);
+  await pagina.route('**/datos/globo.json', (r) => r.fulfill({json: {}}));
+  await pagina.reload();
+  const urgente = pagina.getByRole('figure').filter({hasText: 'El cruce más urgente'});
+  await expect(urgente.getByRole('img', {name: 'La Tierra', exact: true})).toBeAttached();
+  await expect(urgente.getByRole('link', {name: 'Ver por qué'})).toBeVisible();
+  await expect(urgente.getByRole('link', {name: 'Globo completo'})).toHaveCount(0);
+  await expect(urgente).not.toContainText('El anillo es');
+  await expect(urgente.getByRole('button')).toHaveCount(0);
+
+  const alta = seccion(pagina, /^Preparar una maniobra/);
+  await alta.locator('summary').click();
+  // El globo se pide al llegar a él.
+  await alta.locator('.mas').evaluate((e) => e.scrollIntoView({block: 'end'}));
+  await expect(alta.getByRole('link', {name: 'Ver el cruce en el globo'})).toHaveCount(0);
+});
+
+test('un día sin maniobras se ve tranquilo', async ({pagina}, info) => {
+  const datos = bandeja(Date.now(), 5);
+  await abrir(pagina);
+  await pagina.route('**/datos/bandeja.json', (r) => r.fulfill({json: {...datos, alertas: datos.alertas.filter((a) => a.propuesta !== 'MANIOBRA')}}));
+  await pagina.reload();
+  await expect(pagina.getByRole('heading', {level: 1})).toContainText('ninguno pide preparar una maniobra');
+  const vacia = seccion(pagina, /^Preparar una maniobra/);
+  await expect(vacia).toContainText('Ninguna ahora mismo');
+  expect((await vacia.boundingBox())!.height).toBeLessThan(info.project.name === 'movil' ? 170 : 110);
+  await vacia.scrollIntoViewIfNeeded();
+  await pagina.screenshot({path: `capturas/${info.project.name}-tranquila.png`});
+});
+
+test('la imagen para compartir está en su sitio', async ({pagina}) => {
+  await abrir(pagina);
+  const imagen = await pagina.locator('meta[property="og:image"]').getAttribute('content');
+  const respuesta = await pagina.request.get(`./${imagen!.split('/').at(-1)}`);
+  expect(respuesta.status()).toBe(200);
+  const png = await respuesta.body();
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
 });
 
 test.describe('accesibilidad', () => {
@@ -51,6 +124,7 @@ test.describe('accesibilidad', () => {
     test(`sin fallos en modo ${colorScheme === 'light' ? 'claro' : 'oscuro'}`, async ({page}, info) => {
       await page.emulateMedia({colorScheme});
       await abrir(page);
+      for (const tabla of await page.locator('.cifras-tabla summary').all()) await tabla.click();
       await seccion(page, /^Vigilar/).locator('summary').first().click();
       await expect(page.getByRole('heading', {name: 'Por qué vigilarla'})).toBeVisible();
       const evaluacion = seccion(page, /^¿Se puede predecir/);
@@ -61,6 +135,15 @@ test.describe('accesibilidad', () => {
       if (colorScheme === 'dark') await page.screenshot({path: `capturas/${info.project.name}-oscuro.png`, fullPage: true});
     });
   }
+});
+
+test('un enlace directo baja a su sección, y en el móvil se ven las cifras', async ({pagina}) => {
+  await abrir(pagina, 5, null, './#acierta');
+  await expect(pagina.getByRole('heading', {name: '¿Acierta?'})).toBeInViewport();
+  await pagina.getByText('Las cifras, a uno y a tres días').click();
+  const examen = seccion(pagina, /^Examen con fechas pasadas/);
+  await examen.scrollIntoViewIfNeeded();
+  expect(await examen.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
 });
 
 test('lo demás se carga cuando se pide', async ({pagina}) => {
@@ -89,6 +172,8 @@ test('recuerda en este navegador lo ya mirado', async ({pagina}) => {
 test('se puede decidir con casos reales y ver cómo acabaron', async ({pagina}) => {
   await abrir(pagina);
   const evaluacion = seccion(pagina, /^¿Se puede predecir/);
+  await expect(evaluacion.getByText('No se demuestra.')).toHaveCount(2);
+  await evaluacion.getByText('Las mismas cifras, en una tabla').click();
   await expect(evaluacion.getByRole('row')).toHaveCount(4);
   await evaluacion.getByRole('button', {name: 'Empezar'}).click();
   await expect(evaluacion.getByRole('heading', {name: 'Caso 1 de 24'})).toBeVisible();
@@ -107,7 +192,6 @@ test('se puede decidir con casos reales y ver cómo acabaron', async ({pagina}) 
 
 test('enseña el cruce en el globo', async ({pagina}, info) => {
   test.slow();
-  await pagina.route('**/datos/globo.json', (r) => r.fulfill({json: {'1-2-30': recorrido()}}));
   await abrir(pagina);
   await seccion(pagina, /^Preparar una maniobra/).locator('summary').click();
   await pagina.getByRole('link', {name: 'Ver el cruce en el globo'}).click();

@@ -83,12 +83,16 @@ public final class Planificador {
       var r = cribar(conCambio, original.norad(), o.impulso().momento(), Duration.between(o.impulso().momento(), fin));
       boolean limpia = r.acercamientos().stream().noneMatch(a -> peligro(valorar(a, original, conCambio)));
       if (limpia) {
-        return new Plan(
-            o.impulso(), o.vueltas(), o.probabilidad(), o.distanciaKm(), o.orbita().semiejeKm() - original.semiejeKm(), r.parejas(), descartadas);
+        return new Plan(o.impulso(), o.vueltas(), o.probabilidad(), o.distanciaKm(), cambioAlturaKm(o, original), r.parejas(), descartadas);
       }
       descartadas++;
     }
     return null;
+  }
+
+  /** Se compara con la órbita sin impulso en ese mismo momento: el rozamiento ya la ha bajado algo desde la fecha de los datos. */
+  private static double cambioAlturaKm(Opcion o, Elementos original) {
+    return o.orbita().semiejeKm() - new Impulso(o.impulso().momento(), 0).aplicar(original).semiejeKm();
   }
 
   /** Las que quitan el peligro de este cruce, de menor a mayor impulso. A igualdad, la más tardía: da tiempo a tener datos mejores. */

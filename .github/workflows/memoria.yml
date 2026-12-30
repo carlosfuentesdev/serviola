@@ -1,0 +1,30 @@
+name: Memoria en PDF
+# Se genera en una rama y llega a main por PR. Nunca escribe en main.
+on:
+  push:
+    branches: ["trabajo/memoria*"]
+    paths: [docs/memoria/memoria.md, docs/memoria/bandeja.png, .github/workflows/memoria.yml]
+permissions:
+  contents: read
+defaults: {run: {shell: bash}}
+jobs:
+  pdf:
+    name: PDF
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # En una rama de trabajo el fallo se ve aquí, sin dejar la ejecución en rojo.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: |
+          if grep -n '{{' docs/memoria/memoria.md; then echo "::error::Quedan cifras sin rellenar"; exit 1; fi
+          docker run --rm --network none -v "$PWD:/data" -u "$(id -u):$(id -g)" \
+            pandoc/extra:3.14@sha256:71b049124b0a424bdaa89a7efb33c94f1d0fcde0801ebc6942a91bcd089fedbe \
+            docs/memoria/memoria.md -o docs/memoria/memoria.pdf \
+            --resource-path=docs/memoria --pdf-engine=xelatex --toc --number-sections \
+            -V geometry:margin=2.2cm -V fontsize=10pt -V colorlinks=true \
+            -V linkcolor=blue -V urlcolor=blue -V lang=es
+          ls -l docs/memoria/memoria.pdf
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: memoria, path: docs/memoria/memoria.pdf, retention-days: 14, if-no-files-found: error}
