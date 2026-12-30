@@ -86,7 +86,16 @@ class PasadaTest {
       assertThat(a.get("cerca").asDouble(0)).isBetween(0.0, 1.0);
     }
     assertThat(bandeja.at("/registro/pasadas").asInt()).isZero();
-    assertThat(leer("datos/web/globo.json").size()).isLessThanOrEqualTo(bandeja.get("alertas").size());
+    var globo = leer("datos/web/globo.json");
+    for (JsonNode a : bandeja.get("alertas")) {
+      // Las que la web enseña como urgentes llevan enlace al globo, así que tienen que estar.
+      var motivos = a.get("motivos").valueStream().map(JsonNode::asString).toList();
+      boolean urgente =
+          a.get("propuesta").asString().equals("MANIOBRA")
+              || !motivos.contains("CRUCE_LENTO")
+                  && (!motivos.contains("DATOS_IMPRECISOS") || motivos.contains("PROBABILIDAD_MEDIA") || motivos.contains("PEOR_CASO_ALTO"));
+      assertThat(globo.has(a.get("id").asString())).as("%s", a.get("id")).isEqualTo(urgente);
+    }
     assertThat(bandeja.at("/maniobras").size()).isEqualTo(Math.min(3, bandeja.at("/propuestas/MANIOBRA").asInt(0)));
     for (JsonNode tramo : bandeja.at("/examen/tramos")) {
       assertThat(tramo.get("deSocrates").asInt()).isPositive();
