@@ -15,7 +15,7 @@ Dos veces al día descarga las órbitas públicas de unos 30.000 objetos, busca 
 Lo que ha salido, dicho pronto:
 
 - **El cribado propio encuentra lo mismo que la lista pública de referencia** en los cruces que se pueden comparar: 1.723 de 1.723. Antes hubo que corregir un fallo que destapó esa misma comparación.
-- **De 1.724 acercamientos, 1 pide preparar una maniobra.** Es la pasada del 29 de diciembre de 2026 a las 23:20 UTC.
+- **De 1.714 acercamientos, ninguno pide preparar una maniobra.** Es la pasada del 30 de diciembre de 2026 a las 05:28 UTC. Seis horas antes sí lo pedía uno, y bajó con datos más recientes.
 - **Con avisos reales de la ESA, los modelos propios no demuestran predecir mejor** que fijarse en el último aviso. La bandeja no los usa.
 - **Con los datos públicos, sí se adivina mejor qué cruces acabarán cerca** que mirando solo la distancia: un día antes, 0,533 de precisión media frente a 0,234. Lo consigue un cálculo con el error medido de los datos, no un modelo aprendido.
 - **Pesar los costes sí ahorra trabajo**, pero solo si dejar pasar una alerta grave cuesta como 300 revisiones o más.
@@ -76,7 +76,7 @@ SOCRATES sirve de examen, con una condición: solo se comparan los cruces en los
 | 72 horas | 830 | 823 | 823 | 2 |
 | 7 días | 1.759 | 1.723 | 1.723 | 2 |
 
-Son los datos del 30 de diciembre de 2026 a las 03:26 UTC. Los dos que sobran son con objetos de órbita alargada, y no se sabe por qué SOCRATES no los da. La web enseña la tabla de cada pasada.
+Son los datos del 30 de diciembre de 2026 a las 05:28 UTC. Los dos que sobran son con objetos de órbita alargada, y no se sabe por qué SOCRATES no los da. La web enseña la tabla de cada pasada.
 
 ## El fallo que destapó el examen
 
@@ -100,6 +100,17 @@ La probabilidad va con el cuadrado del tamaño. La primera versión suponía 5 m
 
 La ficha dice de dónde sale cada tamaño, y la fila avisa si una maniobra depende de uno supuesto.
 
+## Una propuesta que cambió en dos horas
+
+La pareja que subió a 1 entre 5.500 era LUR-1 con STARLINK-35845, y con eso la bandeja proponía preparar una maniobra. Dos horas después había un dato más reciente del Starlink:
+
+| Pasada (UTC) | Distancia | Probabilidad | Propuesta |
+|---|---:|---:|---|
+| 29 dic, 23:20 | 190 m | 1 entre 5.500 | Preparar una maniobra |
+| 30 dic, 01:24 | 2,3 km | 1 entre 14.000 | Vigilar |
+
+La distancia cambió solo por ese dato. En la probabilidad influyó también que, entre una pasada y otra, el error de los datos pasó de medirse con seis fotos del catálogo a hacerlo con una diaria. Son datos públicos, y no dicen nada de lo que hiciera o tuviera que hacer su operador. Las dos previsiones siguen en el registro, cada una con la versión de su método.
+
 ## La maniobra simulada
 
 Para las alertas más graves se prueban impulsos de 1 a 50 cm/s en distintos momentos, dejando al menos tres horas para prepararlos. Se elige el más pequeño que baja la probabilidad, y la órbita nueva **se vuelve a cribar contra todo el catálogo**, porque apartarse de un objeto puede acercar a otro. Es una simulación: muchos satélites pequeños no llevan motor.
@@ -110,7 +121,7 @@ La pregunta es útil: si dos días antes se supiera qué alertas van a crecer, s
 
 De 8.293 acercamientos evaluables, solo 66 acabaron siendo graves. Se compara la línea base, que supone que el riesgo no cambiará, con un modelo físico y otro de árboles potenciados. Cada predicción es de un modelo que no había visto ni ese acercamiento ni los de la misma misión con un objeto en una órbita casi igual.
 
-| Modelo | Precisión media | Mejora sobre la línea base | Margen del 95 % |
+| Modelo | Precisión media | Mejora | Margen del 95 % |
 |---|---:|---:|---:|
 | Línea base | 0,179 | | |
 | Modelo físico | 0,207 | 0,028 | de -0,018 a 0,080 |
@@ -165,9 +176,9 @@ Con ese error se ha reconstruido lo que se habría dicho de cada cruce uno y tre
 
 La portada responde en unos segundos a dos preguntas: cuántos acercamientos hay y cuántos piden algo. Cada acercamiento es un punto, así que los pocos urgentes se ven entre los muchos descartados sin ninguna escala que engañe. Al lado, el cruce más urgente sobre la Tierra.
 
-![La bandeja, con la pasada del 29 de diciembre de 2026](bandeja.png){width=62%}
+![La portada, con la pasada del 30 de diciembre de 2026 a las 05:28 UTC](bandeja.png){width=62%}
 
-Debajo, un resumen para quien llega sin saber nada, y la lista por urgencia. Los tres grupos se distinguen por la figura y por el peso, no solo por el color. Cada alerta se abre con su motivo, un dibujo del plano del cruce, sus cifras, la maniobra simulada y el camino de los dos objetos.
+Debajo, un resumen para quien llega sin saber nada, y la bandeja. Los tres grupos se distinguen por la figura y por el peso, no solo por el color. Cada alerta se abre con su motivo, un dibujo del plano del cruce, sus cifras, la maniobra simulada y el camino de los dos objetos.
 
 El globo de la portada se dibuja con unos 3.100 puntos de tierra firme y 3 kB de código, y se carga después del texto. El completo, con CesiumJS y el mapa, pesa cerca de un megabyte y va en una página aparte. Medido con la misma red simulada, un móvil lento enseña el titular en 1,4 segundos, igual que antes de añadir el globo, y la portada entera pesa 216 kB en lugar de 164.
 
