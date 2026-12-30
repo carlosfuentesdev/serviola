@@ -97,8 +97,8 @@ export const EXAMEN: Margen[] = [
         El modelo aprendido queda igual o por debajo de la probabilidad calculada con física, así que no se usa: complicaría el método sin mejorarlo.
       </p>
       <p>
-        La probabilidad de choque sale peor porque cuenta el tamaño, que no influye en lo cerca que pasan. Aun así, la bandeja ordena por ella: para decidir sí importa, pero
-        ese orden no se puede comprobar: por suerte, no hay choques con los que compararlo. Por eso cada ficha da también la otra.
+        La probabilidad de choque sale peor porque cuenta el tamaño, que no influye en lo cerca que pasan. Aun así, la bandeja ordena por ella, porque para decidir sí
+        importa. Ese orden no se puede comprobar: por suerte, no hay choques con los que compararlo. Por eso cada ficha da también la otra.
         <a href="https://github.com/carlosfuentesdev/serviola/blob/main/docs/hoy/informe.md">Informe completo</a>
       </p>
 
