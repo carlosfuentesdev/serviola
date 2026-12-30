@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {dibujar, redondo} from '../src/app/geometria.ts';
 import {describirPlan, describirTamano, distancia, duracion, enCien, explicar, frescura, grupoDe, parejas, titular, unoEntre} from '../src/app/texto.ts';
@@ -117,4 +118,17 @@ test('el dibujo conserva la proporción y cabe entero', () => {
   assert.ok(d.x + d.largo <= 320 && d.x - d.largo >= 0);
   assert.ok(d.largo > 9 * d.corto);
   assert.deepEqual([redondo(0.7), redondo(23), redondo(4.9)], [0.5, 20, 2]);
+});
+
+test('las cifras del examen con fechas pasadas son las del informe publicado', () => {
+  const r = JSON.parse(readFileSync(new URL('../../docs/hoy/resultado.json', import.meta.url), 'utf8'));
+  const texto = readFileSync(new URL('../src/app/acierta.ts', import.meta.url), 'utf8');
+  assert.ok(texto.includes(`${r.mide.toLocaleString('es-ES')} cruces`));
+  for (const modelo of ['distancia', 'fisico', 'probabilidad']) {
+    const cifras = ['1', '3'].map((dias) => {
+      const m = r.antelaciones[dias].modelos.find((x: {modelo: string}) => x.modelo === modelo);
+      return `<td>${(100 * m.precision_media).toFixed(1).replace('.', ',')} %</td>`;
+    });
+    assert.match(texto, new RegExp(cifras.join('\\s*')));
+  }
 });

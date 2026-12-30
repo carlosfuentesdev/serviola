@@ -1,0 +1,525 @@
+{
+ "fecha": "2026-12-30",
+ "codigo": "b337916d1805893ea34b9c4f04d1b99855145b6a",
+ "desde": "2026-07-12",
+ "hasta": "2026-12-27",
+ "prueba_desde": "2026-11-12",
+ "cruces": 53105,
+ "utiles": 49157,
+ "aprende": 34612,
+ "mide": 13368,
+ "error": [
+  {
+   "grupo": "STARLINK",
+   "dias": 0.65,
+   "casos": 10633,
+   "altura": 0.236,
+   "avance": 6.7677,
+   "lado": 0.1541,
+   "altura_p95": 1.2025,
+   "avance_p95": 32.8212,
+   "lado_p95": 0.3752
+  },
+  {
+   "grupo": "STARLINK",
+   "dias": 1.02,
+   "casos": 43042,
+   "altura": 0.2972,
+   "avance": 14.5074,
+   "lado": 0.2213,
+   "altura_p95": 1.8931,
+   "avance_p95": 79.9939,
+   "lado_p95": 0.4699
+  },
+  {
+   "grupo": "STARLINK",
+   "dias": 1.96,
+   "casos": 57547,
+   "altura": 0.4876,
+   "avance": 37.8025,
+   "lado": 0.3812,
+   "altura_p95": 8.4281,
+   "avance_p95": 318.4067,
+   "lado_p95": 0.7158
+  },
+  {
+   "grupo": "STARLINK",
+   "dias": 2.99,
+   "casos": 55596,
+   "altura": 0.8955,
+   "avance": 76.4006,
+   "lado": 0.5641,
+   "altura_p95": 42.5162,
+   "avance_p95": 746.1314,
+   "lado_p95": 1.0638
+  },
+  {
+   "grupo": "STARLINK",
+   "dias": 4.42,
+   "casos": 115385,
+   "altura": 2.5382,
+   "avance": 160.3958,
+   "lado": 0.854,
+   "altura_p95": 215.0012,
+   "avance_p95": 1667.9246,
+   "lado_p95": 1.812
+  },
+  {
+   "grupo": "STARLINK",
+   "dias": 6.59,
+   "casos": 114370,
+   "altura": 9.4109,
+   "avance": 339.0323,
+   "lado": 1.3009,
+   "altura_p95": 1096.6634,
+   "avance_p95": 3474.4306,
+   "lado_p95": 3.321
+  },
+  {
+   "grupo": "RESTO",
+   "dias": 0.68,
+   "casos": 12215,
+   "altura": 0.0517,
+   "avance": 0.4562,
+   "lado": 0.0282,
+   "altura_p95": 0.178,
+   "avance_p95": 5.9322,
+   "lado_p95": 0.1398
+  },
+  {
+   "grupo": "RESTO",
+   "dias": 1.01,
+   "casos": 43134,
+   "altura": 0.0836,
+   "avance": 0.6874,
+   "lado": 0.0487,
+   "altura_p95": 0.2461,
+   "avance_p95": 12.2509,
+   "lado_p95": 0.2274
+  },
+  {
+   "grupo": "RESTO",
+   "dias": 1.99,
+   "casos": 57903,
+   "altura": 0.1531,
+   "avance": 1.7464,
+   "lado": 0.0794,
+   "altura_p95": 0.441,
+   "avance_p95": 33.9813,
+   "lado_p95": 0.4032
+  },
+  {
+   "grupo": "RESTO",
+   "dias": 3.0,
+   "casos": 55976,
+   "altura": 0.2289,
+   "avance": 3.601,
+   "lado": 0.1143,
+   "altura_p95": 0.8731,
+   "avance_p95": 80.9009,
+   "lado_p95": 0.5881
+  },
+  {
+   "grupo": "RESTO",
+   "dias": 4.41,
+   "casos": 114065,
+   "altura": 0.345,
+   "avance": 8.2117,
+   "lado": 0.167,
+   "altura_p95": 3.3117,
+   "avance_p95": 196.7011,
+   "lado_p95": 0.8928
+  },
+  {
+   "grupo": "RESTO",
+   "dias": 6.57,
+   "casos": 113716,
+   "altura": 0.519,
+   "avance": 18.9669,
+   "lado": 0.2475,
+   "altura_p95": 13.9507,
+   "avance_p95": 422.4012,
+   "lado_p95": 1.312
+  }
+ ],
+ "antelaciones": {
+  "1": {
+   "cruces": 6176,
+   "cerca": 101,
+   "prometian_estar_cerca": 187,
+   "de_esos_acertaron": 53,
+   "cambio_mediano_km": 1.978,
+   "modelos": [
+    {
+     "modelo": "distancia",
+     "precision_media": 0.2340230031587509,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 101,
+      "conservadas": 91,
+      "revisar": 0.6003886010362695
+     }
+    },
+    {
+     "modelo": "probabilidad",
+     "precision_media": 0.12468365091080919,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 101,
+      "conservadas": 91,
+      "revisar": 0.4340997409326425
+     },
+     "mejora": -0.10933935224794172,
+     "mejora_ic": [
+      -0.21152023830334932,
+      -0.02500079889596053
+     ]
+    },
+    {
+     "modelo": "sin_tamano",
+     "precision_media": 0.3884862489851699,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 101,
+      "conservadas": 91,
+      "revisar": 0.28788860103626945
+     },
+     "mejora": 0.15446324582641902,
+     "mejora_ic": [
+      0.07129964063465197,
+      0.2219518985009932
+     ]
+    },
+    {
+     "modelo": "peor_caso",
+     "precision_media": 0.07468525823223454,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 101,
+      "conservadas": 91,
+      "revisar": 0.5463082901554405
+     },
+     "mejora": -0.15933774492651637,
+     "mejora_ic": [
+      -0.2481941343995859,
+      -0.08924015227243219
+     ]
+    },
+    {
+     "modelo": "fisico",
+     "precision_media": 0.5325989562041645,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 101,
+      "conservadas": 91,
+      "revisar": 0.16143134715025906
+     },
+     "mejora": 0.2985759530454136,
+     "mejora_ic": [
+      0.214154227242958,
+      0.3692282700712402
+     ]
+    },
+    {
+     "modelo": "aprendido",
+     "precision_media": 0.4864060038069257,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 101,
+      "conservadas": 91,
+      "revisar": 0.1212759067357513
+     },
+     "mejora": 0.2523830006481748,
+     "mejora_ic": [
+      0.17019221494953313,
+      0.31891374441671555
+     ],
+     "mejora_sobre_fisico": -0.04619295239723881,
+     "mejora_sobre_fisico_ic": [
+      -0.0898339135880656,
+      0.000395370420094641
+     ]
+    }
+   ],
+   "calibracion": {
+    "fisico": [
+     {
+      "desde": 0,
+      "hasta": 0.001,
+      "eventos": 3866,
+      "previsto": 7.93781917293961e-05,
+      "real": 0.0002586652871184687
+     },
+     {
+      "desde": 0.001,
+      "hasta": 0.01,
+      "eventos": 1114,
+      "previsto": 0.004121117324955116,
+      "real": 0.003590664272890485
+     },
+     {
+      "desde": 0.01,
+      "hasta": 0.05,
+      "eventos": 757,
+      "previsto": 0.023865215323645973,
+      "real": 0.018494055482166448
+     },
+     {
+      "desde": 0.05,
+      "hasta": 0.15,
+      "eventos": 258,
+      "previsto": 0.08331275581395349,
+      "real": 0.07364341085271318
+     },
+     {
+      "desde": 0.15,
+      "hasta": 0.3,
+      "eventos": 113,
+      "previsto": 0.21614646017699116,
+      "real": 0.20353982300884957
+     },
+     {
+      "desde": 0.3,
+      "hasta": 1,
+      "eventos": 68,
+      "previsto": 0.6024867647058824,
+      "real": 0.5882352941176471
+     }
+    ],
+    "aprendido": [
+     {
+      "desde": 0,
+      "hasta": 0.001,
+      "eventos": 4310,
+      "previsto": 0.00018171939935794542,
+      "real": 0.0
+     },
+     {
+      "desde": 0.001,
+      "hasta": 0.01,
+      "eventos": 713,
+      "previsto": 0.0030970542154427575,
+      "real": 0.004207573632538569
+     },
+     {
+      "desde": 0.01,
+      "hasta": 0.05,
+      "eventos": 618,
+      "previsto": 0.026495136191206452,
+      "real": 0.02912621359223301
+     },
+     {
+      "desde": 0.05,
+      "hasta": 0.15,
+      "eventos": 365,
+      "previsto": 0.08590177781035405,
+      "real": 0.052054794520547946
+     },
+     {
+      "desde": 0.15,
+      "hasta": 0.3,
+      "eventos": 51,
+      "previsto": 0.21614643189741936,
+      "real": 0.11764705882352941
+     },
+     {
+      "desde": 0.3,
+      "hasta": 1,
+      "eventos": 119,
+      "previsto": 0.5509386886017346,
+      "real": 0.46218487394957986
+     }
+    ]
+   }
+  },
+  "3": {
+   "cruces": 7192,
+   "cerca": 83,
+   "prometian_estar_cerca": 224,
+   "de_esos_acertaron": 34,
+   "cambio_mediano_km": 10.8335,
+   "modelos": [
+    {
+     "modelo": "distancia",
+     "precision_media": 0.11259865875484795,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 83,
+      "conservadas": 75,
+      "revisar": 0.3210511679644049
+     }
+    },
+    {
+     "modelo": "probabilidad",
+     "precision_media": 0.10219493366602814,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 83,
+      "conservadas": 75,
+      "revisar": 0.7330367074527252
+     },
+     "mejora": -0.010403725088819815,
+     "mejora_ic": [
+      -0.07532466316751155,
+      0.05186828362328398
+     ]
+    },
+    {
+     "modelo": "sin_tamano",
+     "precision_media": 0.30583798651388316,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 83,
+      "conservadas": 75,
+      "revisar": 0.0985817575083426
+     },
+     "mejora": 0.1932393277590352,
+     "mejora_ic": [
+      0.1125526048187479,
+      0.2811278405733532
+     ]
+    },
+    {
+     "modelo": "peor_caso",
+     "precision_media": 0.05197151211882064,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 83,
+      "conservadas": 75,
+      "revisar": 0.7967185761957731
+     },
+     "mejora": -0.060627146636027314,
+     "mejora_ic": [
+      -0.11424011834186193,
+      -0.021925495353449814
+     ]
+    },
+    {
+     "modelo": "fisico",
+     "precision_media": 0.28856825280053217,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 83,
+      "conservadas": 75,
+      "revisar": 0.12736373748609567
+     },
+     "mejora": 0.1759695940456842,
+     "mejora_ic": [
+      0.09717504159841432,
+      0.26518954851904536
+     ]
+    },
+    {
+     "modelo": "aprendido",
+     "precision_media": 0.30763254644128113,
+     "trabajo": {
+      "conservar": 0.9,
+      "graves": 83,
+      "conservadas": 75,
+      "revisar": 0.1017797552836485
+     },
+     "mejora": 0.19503388768643318,
+     "mejora_ic": [
+      0.12738986364372915,
+      0.2678125201609999
+     ],
+     "mejora_sobre_fisico": 0.019064293640748964,
+     "mejora_sobre_fisico_ic": [
+      -0.039717445619584124,
+      0.06802913946289718
+     ]
+    }
+   ],
+   "calibracion": {
+    "fisico": [
+     {
+      "desde": 0,
+      "hasta": 0.001,
+      "eventos": 3044,
+      "previsto": 0.00036450900558980103,
+      "real": 0.000328515111695138
+     },
+     {
+      "desde": 0.001,
+      "hasta": 0.01,
+      "eventos": 3270,
+      "previsto": 0.002755547094801223,
+      "real": 0.0024464831804281344
+     },
+     {
+      "desde": 0.01,
+      "hasta": 0.05,
+      "eventos": 417,
+      "previsto": 0.025979328537170263,
+      "real": 0.03117505995203837
+     },
+     {
+      "desde": 0.05,
+      "hasta": 0.15,
+      "eventos": 373,
+      "previsto": 0.0839234584450402,
+      "real": 0.0938337801608579
+     },
+     {
+      "desde": 0.15,
+      "hasta": 0.3,
+      "eventos": 64,
+      "previsto": 0.20787375,
+      "real": 0.1875
+     },
+     {
+      "desde": 0.3,
+      "hasta": 1,
+      "eventos": 24,
+      "previsto": 0.5540075,
+      "real": 0.5833333333333334
+     }
+    ],
+    "aprendido": [
+     {
+      "desde": 0,
+      "hasta": 0.001,
+      "eventos": 4874,
+      "previsto": 0.00021053125048191865,
+      "real": 0.0
+     },
+     {
+      "desde": 0.001,
+      "hasta": 0.01,
+      "eventos": 1063,
+      "previsto": 0.003040791284910105,
+      "real": 0.0009407337723424271
+     },
+     {
+      "desde": 0.01,
+      "hasta": 0.05,
+      "eventos": 802,
+      "previsto": 0.02670644094172831,
+      "real": 0.022443890274314215
+     },
+     {
+      "desde": 0.05,
+      "hasta": 0.15,
+      "eventos": 292,
+      "previsto": 0.08631329193297627,
+      "real": 0.0958904109589041
+     },
+     {
+      "desde": 0.15,
+      "hasta": 0.3,
+      "eventos": 91,
+      "previsto": 0.20779997474294845,
+      "real": 0.14285714285714285
+     },
+     {
+      "desde": 0.3,
+      "hasta": 1,
+      "eventos": 70,
+      "previsto": 0.46493079961139927,
+      "real": 0.32857142857142857
+     }
+    ]
+   }
+  }
+ }
+}

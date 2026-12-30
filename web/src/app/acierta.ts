@@ -45,6 +45,45 @@ import {cifra, distancia, fecha, plural} from './texto';
         <p>En la última pasada no se pudo descargar la lista de <a href="https://celestrak.org/SOCRATES/">SOCRATES</a>, así que hoy no hay comparación.</p>
       }
 
+      <h3>Con fechas pasadas, adivina mejor que la distancia cuáles acabarán cerca</h3>
+      <p>
+        Con una foto diaria del catálogo, de julio a diciembre de 2026, se ha reconstruido qué se habría dicho de 13.368 cruces y cómo quedaron. La precisión media dice
+        cuánto de lo que se pone delante acaba de verdad a menos de 1 km.
+      </p>
+      <div class="tabla" tabindex="0" role="region" aria-label="Examen con fechas pasadas">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Se ordena por</th>
+              <th scope="col">Un día antes</th>
+              <th scope="col">Tres días antes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">La distancia prevista</th>
+              <td>23,4 %</td>
+              <td>11,3 %</td>
+            </tr>
+            <tr>
+              <th scope="row">La probabilidad de acabar a menos de 1 km</th>
+              <td>53,3 %</td>
+              <td>28,9 %</td>
+            </tr>
+            <tr>
+              <th scope="row">La probabilidad de choque</th>
+              <td>12,5 %</td>
+              <td>10,2 %</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        La probabilidad de choque sale peor porque cuenta el tamaño, que no influye en lo cerca que pasan. La bandeja ordena por ella porque para decidir sí importa, pero
+        ese orden no se puede comprobar: por suerte, no hay choques con los que compararlo. Por eso cada ficha da también la otra.
+        <a href="https://github.com/carlosfuentesdev/serviola/blob/main/docs/hoy/informe.md">Informe completo</a>
+      </p>
+
       <h3>Lo dicho se guarda antes de que ocurra</h3>
       <p>
         Cada previsión se apunta en un <a href="https://github.com/carlosfuentesdev/serviola/tree/bitacora">registro público</a> al que solo se puede añadir.
