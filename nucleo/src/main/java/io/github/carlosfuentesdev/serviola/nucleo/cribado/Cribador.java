@@ -21,7 +21,7 @@ import org.orekit.utils.PVCoordinates;
  * Busca los acercamientos de unos satélites con todo un catálogo.
  *
  * <ol>
- *   <li>Descarta las parejas cuyas órbitas nunca coinciden en altura.
+ *   <li>Descarta las parejas cuyas órbitas nunca coinciden en altura, ni al principio ni durante la ventana.
  *   <li>Calcula posiciones cada minuto y busca los pasos en que dos objetos dejan de acercarse y empiezan a alejarse.
  *   <li>Estima lo cerca que han llegado a estar y, si es poco, ajusta el instante exacto.
  * </ol>
@@ -29,6 +29,9 @@ import org.orekit.utils.PVCoordinates;
 public final class Cribador {
 
   private static final int LOTE = 64;
+
+  /** Radio, en kilómetros, a partir del cual ya no hay aire que frene: lo que pasa siempre por encima no cae en una semana. */
+  private static final double SIN_AIRE_KM = 6378 + 1000;
 
   /**
    * Ajustes del cribado.
@@ -73,12 +76,6 @@ public final class Cribador {
     long reloj = System.nanoTime();
     List<Elementos> principales = vigilados.stream().sorted().map(catalogo::get).filter(e -> e != null).toList();
     Set<Integer> esPrincipal = Set.copyOf(principales.stream().map(Elementos::norad).toList());
-    List<Elementos> candidatos =
-        catalogo.values().stream()
-            .filter(o -> principales.stream().anyMatch(p -> coincidenEnAltura(p, o)))
-            .sorted(Comparator.comparingInt(Elementos::norad))
-            .toList();
-
     AbsoluteDate cero = Tiempo.fecha(inicio);
     int pasos = (int) Math.ceil(ventana.toMillis() / 1000.0 / ajustes.pasoSegundos()) + 1;
     var fechas = new AbsoluteDate[pasos];
@@ -86,6 +83,12 @@ public final class Cribador {
       fechas[k] = cero.shiftedBy(k * ajustes.pasoSegundos());
     }
     List<Muestra> muestras = principales.parallelStream().map(p -> Muestra.de(p, cero, fechas)).toList();
+    double masBajo = muestras.stream().mapToDouble(m -> m.alturas().minimoKm()).min().orElse(Double.POSITIVE_INFINITY);
+    List<Elementos> candidatos =
+        catalogo.values().stream()
+            .filter(o -> puedeCaerHasta(masBajo, o) || principales.stream().anyMatch(p -> coincidenEnAltura(p, o)))
+            .sorted(Comparator.comparingInt(Elementos::norad))
+            .toList();
 
     List<Parcial> parciales =
         IntStream.range(0, (candidatos.size() + LOTE - 1) / LOTE)
@@ -121,10 +124,33 @@ public final class Cribador {
     return a.radioPerigeoKm() <= b.radioApogeoKm() + margen && b.radioPerigeoKm() <= a.radioApogeoKm() + margen;
   }
 
-  private record Muestra(Elementos elementos, double[] estados, int validos) {
+  private boolean puedeCaerHasta(double radioKm, Elementos o) {
+    return o.radioPerigeoKm() < SIN_AIRE_KM && o.radioApogeoKm() + ajustes.margenAlturaKm() >= radioKm;
+  }
+
+  /** Distancias al centro de la Tierra entre las que se mueve un objeto durante la ventana. Un satélite que cae puede bajar decenas de kilómetros. */
+  private record Alturas(double minimoKm, double maximoKm) {
+    static Alturas de(double[] estados, int validos) {
+      double minimo2 = Double.POSITIVE_INFINITY;
+      double maximo2 = Double.NEGATIVE_INFINITY;
+      for (int i = 0; i < 6 * validos; i += 6) {
+        double r2 = estados[i] * estados[i] + estados[i + 1] * estados[i + 1] + estados[i + 2] * estados[i + 2];
+        minimo2 = Math.min(minimo2, r2);
+        maximo2 = Math.max(maximo2, r2);
+      }
+      return validos == 0 ? new Alturas(minimo2, maximo2) : new Alturas(Math.sqrt(minimo2) / 1000, Math.sqrt(maximo2) / 1000);
+    }
+
+    boolean coinciden(Alturas otra, double margenKm) {
+      return minimoKm <= otra.maximoKm + margenKm && otra.minimoKm <= maximoKm + margenKm;
+    }
+  }
+
+  private record Muestra(Elementos elementos, double[] estados, int validos, Alturas alturas) {
     static Muestra de(Elementos elementos, AbsoluteDate cero, AbsoluteDate[] fechas) {
       var estados = new double[6 * fechas.length];
-      return new Muestra(elementos, estados, new Trayectoria(elementos, cero).muestrear(fechas, estados));
+      int validos = new Trayectoria(elementos, cero).muestrear(fechas, estados);
+      return new Muestra(elementos, estados, validos, Alturas.de(estados, validos));
     }
   }
 
@@ -161,9 +187,12 @@ public final class Cribador {
         if (validos < fechas.length) {
           incompletos.add(candidato.norad());
         }
+        var alturas = Alturas.de(estados, validos);
         for (int j = 0; j < principales.size(); j++) {
           Muestra principal = principales.get(j);
-          if (repetida(principal.elementos(), candidato) || !coincidenEnAltura(principal.elementos(), candidato)) {
+          if (repetida(principal.elementos(), candidato)
+              || !(coincidenEnAltura(principal.elementos(), candidato)
+                  || principal.alturas().coinciden(alturas, ajustes.margenAlturaKm()))) {
             continue;
           }
           parejas++;

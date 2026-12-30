@@ -17,8 +17,8 @@ export const EXAMEN: Margen[] = [
   template: `
     <section id="acierta" class="texto" aria-labelledby="t-acierta">
       <h2 id="t-acierta">¿Acierta?</h2>
-      <h3>Encuentra los mismos cruces que la lista de referencia</h3>
       @if (bandeja().examen; as e) {
+        <h3>{{ frenteALaLista(e) }}</h3>
         <p>
           <a href="https://celestrak.org/SOCRATES/">SOCRATES</a> publica los acercamientos previstos para la semana. Solo se comparan aquellos en los que los dos
           objetos tenían los mismos datos allí y aquí: hoy, {{ cifra(e.objetosIguales) }} de {{ cifra(e.objetos) }} objetos. El resto no dice nada del método, porque
@@ -51,6 +51,7 @@ export const EXAMEN: Margen[] = [
           </table>
         </div>
       } @else {
+        <h3>Frente a la lista de referencia</h3>
         <p>En la última pasada no se pudo descargar la lista de <a href="https://celestrak.org/SOCRATES/">SOCRATES</a>, así que hoy no hay comparación.</p>
       }
 
@@ -156,4 +157,10 @@ export class Acierta {
   protected readonly fecha = fecha;
   protected readonly fechaLarga = fechaLarga;
   protected readonly plural = plural;
+
+  /** El título da la cifra de cada pasada: no siempre se encuentran todos. */
+  protected frenteALaLista(examen: NonNullable<Bandeja['examen']>): string {
+    const semana = examen.tramos[examen.tramos.length - 1];
+    return `Encuentra ${cifra(semana.encontrados)} de los ${cifra(semana.deSocratesComparables)} cruces comparables de la lista de referencia`;
+  }
 }

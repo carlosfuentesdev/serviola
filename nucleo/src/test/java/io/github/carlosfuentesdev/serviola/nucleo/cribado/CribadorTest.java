@@ -103,6 +103,27 @@ class CribadorTest {
     assertThat(resultado.acercamientos()).isEmpty();
   }
 
+  @Test
+  void unSateliteQueCaeSeCruzaConLosDeMasAbajo() {
+    // Como el Starlink que se perdía: al principio va casi 40 km por encima, y baja unos 6 km al día.
+    var catalogo = new TreeMap<Integer, Elementos>();
+    for (int id = 1; id <= 72; id++) {
+      catalogo.put(id, new Elementos(id, "PRUEBA " + id, "2026-001A", INICIO, 15.7935, 1e-4, 97.4, 97.6, 0, 5 * id, 1e-5, 0, 0, 999, 1));
+    }
+    var vigilados = List.copyOf(catalogo.keySet());
+    var cae = new Elementos(100, "PRUEBA QUE CAE", "2026-001B", INICIO, 15.6656, 1e-4, 53.2, 323.3, 73.8, 235.8, 0.0085, 0, 0, 999, 1);
+    catalogo.put(100, cae);
+    var ventana = Duration.ofDays(8);
+
+    var normal = new Cribador(new Cribador.Ajustes(60, 20, 25, 60)).cribar(vigilados, catalogo, INICIO, ventana);
+    var sinFiltro = new Cribador(new Cribador.Ajustes(60, 20, 5000, 60)).cribar(vigilados, catalogo, INICIO, ventana);
+
+    assertThat(cae.radioPerigeoKm() - catalogo.get(1).radioApogeoKm()).isGreaterThan(30);
+    assertThat(sinFiltro.acercamientos()).filteredOn(x -> x.otro() == 100).isNotEmpty();
+    assertThat(normal.acercamientos()).extracting(Acercamiento::otro, Acercamiento::principal, Acercamiento::tca)
+        .isEqualTo(sinFiltro.acercamientos().stream().map(x -> org.assertj.core.groups.Tuple.tuple(x.otro(), x.principal(), x.tca())).toList());
+  }
+
   /** Referencia independiente: distancias segundo a segundo, sin velocidades, y búsqueda ternaria del mínimo. */
   private static List<Cruce> fuerzaBruta(List<Integer> vigilados, Map<Integer, Elementos> catalogo) {
     var cero = Tiempo.fecha(INICIO);
