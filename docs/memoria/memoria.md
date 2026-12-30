@@ -4,6 +4,21 @@ subtitle: "Qué alertas de choque de satélites hay que mirar primero, y por qu�
 author: "Carlos Fuentes Navarro"
 date: "Diciembre de 2026"
 papersize: a4
+header-includes: |
+  ```{=latex}
+  % Sitio para los números de dos cifras en el índice, y menos aire entre secciones.
+  \makeatletter
+  \renewcommand*\l@section[2]{%
+    \addpenalty\@secpenalty\addvspace{0.45em}%
+    \setlength\@tempdima{2.3em}%
+    \begingroup
+      \parindent\z@ \rightskip\@pnumwidth \parfillskip-\@pnumwidth
+      \leavevmode\bfseries \advance\leftskip\@tempdima \hskip-\leftskip
+      #1\nobreak\hfil\nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+    \endgroup}
+  \renewcommand*\l@subsection{\@dottedtocline{2}{2.3em}{2.3em}}
+  \makeatother
+  ```
 ---
 
 # Resumen
@@ -180,7 +195,7 @@ La portada responde en unos segundos a dos preguntas: cuántos acercamientos hay
 
 Debajo, un resumen para quien llega sin saber nada, y la bandeja. Los tres grupos se distinguen por la figura y por el peso, no solo por el color. Cada alerta se abre con su motivo, un dibujo del plano del cruce, sus cifras, la maniobra simulada y el camino de los dos objetos.
 
-El globo de la portada se dibuja con unos 3.100 puntos de tierra firme y 3 kB de código, y se carga después del texto. El completo, con CesiumJS y el mapa, pesa cerca de un megabyte y va en una página aparte. Medido con la misma red simulada, un móvil lento enseña el titular en 1,4 segundos, igual que antes de añadir el globo, y la portada entera pesa 216 kB en lugar de 164.
+El globo de la portada se dibuja con unos 3.100 puntos de tierra firme y 3 kB de código, y se carga después del texto. El completo, con CesiumJS y el mapa, pesa cerca de un megabyte y va en una página aparte. Medido con la misma red simulada, un móvil lento enseña el titular en 1,45 segundos, frente a 1,40 antes de añadir el globo, y la portada entera pesa 216 kB en lugar de 164.
 
 También hay 24 acercamientos reales de la ESA para decidir uno mismo y ver después cómo acabaron.
 
