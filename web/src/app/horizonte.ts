@@ -32,7 +32,7 @@ const dia = new Intl.DateTimeFormat('es-ES', {weekday: 'short', day: 'numeric', 
           <circle [attr.class]="p.grupo" [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.grupo === 'maniobra' ? 6 : 3" />
         }
         <line class="nivel" x1="0" [attr.y1]="nivel" [attr.x2]="ancho()" [attr.y2]="nivel" />
-        <text class="rotulo-nivel" x="4" [attr.y]="nivel - 6">1 entre 10.000</text>
+        <text class="rotulo-nivel" [attr.x]="ancho() - 4" text-anchor="end" [attr.y]="nivel - 6">1 entre 10.000</text>
       </svg>
       <figcaption>
         Cada punto es una pareja de la lista, el día de su cruce más urgente. Cuanto más arriba, más probable el choque. Por encima de la línea, lo que pide preparar una maniobra; los
