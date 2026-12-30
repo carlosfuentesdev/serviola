@@ -31,7 +31,7 @@ export const EXAMEN: Margen[] = [
                 <th scope="col">Plazo</th>
                 <th scope="col">En la lista</th>
                 <th scope="col">Comparables</th>
-                <th scope="col">Encontrados</th>
+                <th scope="col">Coinciden</th>
                 <th scope="col">De más</th>
               </tr>
             </thead>
