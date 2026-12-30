@@ -77,9 +77,9 @@ test('el globo se queda quieto si se pide menos movimiento', async ({pagina}) =>
 });
 
 test('sin el camino del cruce no se promete lo que no se ve', async ({pagina}) => {
-  await pagina.route('**/datos/bandeja.json', (r) => r.fulfill({json: bandeja(Date.now(), 5)}));
+  await abrir(pagina);
   await pagina.route('**/datos/globo.json', (r) => r.fulfill({json: {}}));
-  await pagina.goto('./');
+  await pagina.reload();
   const urgente = pagina.getByRole('figure').filter({hasText: 'El cruce más urgente'});
   await expect(urgente.getByRole('img', {name: 'La Tierra', exact: true})).toBeAttached();
   await expect(urgente.getByRole('link', {name: 'Ver por qué'})).toBeVisible();
@@ -89,8 +89,8 @@ test('sin el camino del cruce no se promete lo que no se ve', async ({pagina}) =
 
   const alta = seccion(pagina, /^Preparar una maniobra/);
   await alta.locator('summary').click();
-  await alta.getByRole('button', {name: 'Ya la he mirado'}).scrollIntoViewIfNeeded();
-  await alta.getByRole('heading', {name: 'Qué maniobra bastaría'}).scrollIntoViewIfNeeded();
+  // El globo se pide al llegar a él.
+  await alta.locator('.mas').evaluate((e) => e.scrollIntoView({block: 'end'}));
   await expect(alta.getByRole('link', {name: 'Ver el cruce en el globo'})).toHaveCount(0);
 });
 
