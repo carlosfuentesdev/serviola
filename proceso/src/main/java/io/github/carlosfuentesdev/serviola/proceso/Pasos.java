@@ -161,12 +161,25 @@ class Pasos {
 
     var enElGlobo =
         alertas.stream()
-            .filter(a -> a.valoracion().propuesta() != Valoracion.Propuesta.DESCARTAR)
-            .filter(a -> !a.valoracion().motivos().contains(Valoracion.Motivo.DATOS_IMPRECISOS))
+            .filter(a -> vaAlGlobo(a.valoracion()))
             .collect(
                 Collectors.toMap(
                     Alerta::id, a -> EnElGlobo.de(a.cruce(), catalogo.get(a.cruce().principal()), catalogo.get(a.cruce().otro()))));
     historia.guardarParte("globo", json.writeValueAsString(enElGlobo));
+  }
+
+  /** Las que la web pone en «Preparar una maniobra» o en «Vigilar». Es la misma regla que `grupoDe`, en `web/src/app/texto.ts`. */
+  private static boolean vaAlGlobo(Valoracion v) {
+    var motivos = v.motivos();
+    return switch (v.propuesta()) {
+      case MANIOBRA -> true;
+      case DESCARTAR -> false;
+      case VIGILAR ->
+          !motivos.contains(Valoracion.Motivo.CRUCE_LENTO)
+              && (!motivos.contains(Valoracion.Motivo.DATOS_IMPRECISOS)
+                  || motivos.contains(Valoracion.Motivo.PROBABILIDAD_MEDIA)
+                  || motivos.contains(Valoracion.Motivo.PEOR_CASO_ALTO));
+    };
   }
 
   void examinar(Instant pasada) throws IOException {
