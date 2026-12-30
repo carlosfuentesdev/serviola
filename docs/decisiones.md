@@ -26,7 +26,7 @@ Comparten el cálculo de la probabilidad y la forma de decidir. No comparten par
 | Decisión | Elegido | Descartado | Por qué |
 |---|---|---|---|
 | Origen de las alertas | Cribado propio, con SOCRATES de examen | Copiar SOCRATES | No da la geometría del cruce, necesaria para la incertidumbre y las maniobras |
-| Método de cribado | Filtro por las alturas de la semana, pasos de 60 s y ajuste fino | Detector de Orekit pareja a pareja | Son unas 250.000 parejas |
+| Método de cribado | Filtro por las alturas de la semana, pasos de 60 s y ajuste fino | Detector de Orekit pareja a pareja | Son unas 320.000 parejas |
 | Catálogo | Tres consultas de CelesTrak | Space-Track | Exige cuenta y limita la redistribución |
 | Formato | CSV | Líneas TLE | El TLE no admite números de catálogo de seis cifras, y ya hay satélites españoles que los tienen |
 | Probabilidad | La integral exacta de Orekit y el peor caso | La fórmula corta para objetos pequeños | Falla con objetos grandes. Las pruebas la comparan con otros dos métodos y con una suma directa |
@@ -64,22 +64,23 @@ PostgreSQL nace en cada pasada, carga la historia desde la rama [`bitacora`](htt
 SOCRATES dice qué antigüedad tenían los datos de cada objeto. Solo se comparan los cruces en los que los dos objetos tenían los mismos datos aquí y
 allí; los demás no dicen nada del método. Se miran las dos mitades: lo que se escapa y lo que sobra.
 
-Primera pasada, 29 de diciembre de 2026:
+Pasada del 30 de diciembre de 2026 a las 03:26 UTC, repetida con los mismos datos después del arreglo que se cuenta debajo:
 
 | Horizonte | Cruces en SOCRATES | Comparables | Encontrados | De más |
 |---|---:|---:|---:|---:|
-| 24 horas | 243 | 10 | 10 | 0 |
-| 72 horas | 781 | 27 | 27 | 0 |
-| 7 días | 1.696 | 46 | 46 | 0 |
+| 24 horas | 287 | 285 | 285 | 0 |
+| 72 horas | 830 | 823 | 823 | 2 |
+| 7 días | 1.759 | 1.723 | 1.723 | 2 |
 
-Hay pocos comparables porque las dos fotos del catálogo eran de horas distintas. La web enseña esta tabla en cada pasada.
+**La primera comparación grande destapó un fallo.** El día anterior solo eran comparables 46 cruces, porque las dos fotos del catálogo eran de horas distintas, y
+salieron todos. Con 1.723 faltaban dos: la misma pareja en dos vueltas seguidas, con un Starlink que estaba cayendo unos 6 km al día. El filtro comparaba las
+alturas de partida, y ese satélite empezaba unos 36 km por encima. El resto del cálculo estaba bien: sin el filtro, los dos salen a las distancias que da
+SOCRATES, 3,212 y 2,119 km. Ahora el filtro cuenta también las alturas que cada objeto recorre durante la semana, y una prueba reproduce el caso. Son un 30 % más
+de parejas, y la semana se sigue revisando en torno a un minuto.
 
-La pasada del 30 de diciembre a las 03:26 UTC sí tenía casi los mismos datos que SOCRATES: 1.723 cruces comparables a siete días. **Faltaban dos.** Eran la
-misma pareja en dos vueltas seguidas, con un Starlink que estaba cayendo unos 6 km al día. El filtro comparaba las alturas de partida, y al principio pasaba
-unos 36 km por encima. Repetido con los mismos datos y un filtro más ancho, los dos salen a las distancias que da SOCRATES: 3,212 y 2,119 km. Desde ese día el
-filtro cuenta también las alturas que cada objeto recorre durante la semana, y una prueba reproduce el caso.
+Los dos que sobran son cruces a 3,38 y 4,95 km con objetos de órbita alargada. No se sabe por qué SOCRATES no los da.
 
-En esa pasada sobraban otros dos cruces, a 3,38 y 4,95 km. Los dos son con objetos de órbita alargada, y no se sabe por qué SOCRATES no los da.
+La web enseña esta tabla en cada pasada.
 
 ## La propuesta, versión `umbrales-3`
 

@@ -160,7 +160,9 @@ export class Acierta {
 
   /** El título da la cifra de cada pasada: no siempre se encuentran todos. */
   protected frenteALaLista(examen: NonNullable<Bandeja['examen']>): string {
-    const semana = examen.tramos[examen.tramos.length - 1];
-    return `Encuentra ${cifra(semana.encontrados)} de los ${cifra(semana.deSocratesComparables)} cruces comparables de la lista de referencia`;
+    const semana = examen.tramos.find((t) => t.horas === 168);
+    return semana
+      ? `Encuentra ${cifra(semana.encontrados)} de los ${cifra(semana.deSocratesComparables)} cruces comparables de la lista de referencia`
+      : 'Frente a la lista de referencia';
   }
 }
