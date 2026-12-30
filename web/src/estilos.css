@@ -99,7 +99,7 @@ code {
   font-size: 0.94em;
 }
 
-.pruebas {
+.limite {
   margin-block: 0;
   padding-block: 0.6rem;
   border-bottom: 1px solid var(--linea);
@@ -107,7 +107,7 @@ code {
   font-size: 0.9375rem;
 }
 
-.pruebas strong {
+.limite strong {
   color: var(--maniobra);
 }
 

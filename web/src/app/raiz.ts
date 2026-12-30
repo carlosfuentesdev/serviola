@@ -19,7 +19,7 @@ const DE_UNA_VEZ = 15;
   imports: [Acierta, Campo, Esfera, Evaluacion, FilaPareja, Horizonte, Metodo, Minuto, Signo],
   template: `
     <header class="noche">
-      <p class="pruebas ancho"><strong>Versión en pruebas.</strong> No sirve para operar satélites: usa datos públicos, con errores de hasta muchos kilómetros.</p>
+      <p class="limite ancho"><strong>No sirve para operar satélites:</strong> usa datos públicos, con errores de hasta muchos kilómetros.</p>
       <div class="cabecera ancho">
         <a class="marca" href="#hoy"><img src="icono.svg" alt="" width="28" height="28" /> Serviola</a>
         <nav aria-label="Secciones">
