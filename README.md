@@ -10,7 +10,7 @@ Dos veces al día criba los satélites españoles contra todo el catálogo, comp
 [apunta lo que propone](https://github.com/carlosfuentesdev/serviola/tree/bitacora) antes de que ocurra. [Decisiones](docs/decisiones.md) cuenta por
 qué es así y qué resultados contarían como fracaso.
 
-**[Abrir la bandeja](https://carlosfuentesdev.github.io/serviola/)**
+**[Abrir la bandeja](https://carlosfuentesdev.github.io/serviola/)** · [Memoria del proyecto (PDF)](docs/memoria/memoria.pdf)
 
 **No sirve para operar satélites.** Usa datos públicos, con errores de cientos de metros a muchos kilómetros. Es un caso propio, no el
 encargo de ningún operador.
