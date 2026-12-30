@@ -29,8 +29,9 @@ Comparten el cálculo de la probabilidad y la forma de decidir. No comparten par
 | Método de cribado | Filtro por altura, pasos de 60 s y ajuste fino | Detector de Orekit pareja a pareja | Son unas 250.000 parejas |
 | Catálogo | Tres consultas de CelesTrak | Space-Track | Exige cuenta y limita la redistribución |
 | Formato | CSV | Líneas TLE | El TLE no admite números de catálogo de seis cifras, y ya hay satélites españoles que los tienen |
-| Probabilidad | Tres métodos de Orekit y el peor caso | Un único método | Si discrepan, la ficha debe decirlo |
+| Probabilidad | La integral exacta de Orekit y el peor caso | La fórmula corta para objetos pequeños | Falla con objetos grandes. Las pruebas la comparan con otros dos métodos y con una suma directa |
 | Explicación | Reglas sobre los números del cálculo | Un modelo de lenguaje | Tiene que ser exacta y repetible |
+| Trayectorias que publica SpaceX | Fuera, de momento | Usarlas para los Starlink | Piden otro lector y otro examen, y la bandeja tenía que valer sin ellas. Es la mejora con más recorrido: los Starlink son los que peor sitúan los datos públicos |
 | Web | Estática | Un servidor | No hace falta: los datos cambian dos veces al día |
 | Vista principal | Dibujo plano del cruce | Un globo 3D de entrada | Explica mejor el riesgo y funciona en el móvil |
 
@@ -72,7 +73,7 @@ Primera pasada, 29 de diciembre de 2026:
 
 Hay pocos comparables porque las dos fotos del catálogo eran de horas distintas. La web enseña esta tabla en cada pasada.
 
-## La propuesta, versión `umbrales-2`
+## La propuesta, versión `umbrales-3`
 
 - **Preparar una maniobra** si la probabilidad estimada llega a 1 entre 10.000. Es el umbral que cita el
   [artículo de la ESA](https://arxiv.org/abs/2008.03069) para muchas misiones en órbita baja.
@@ -92,7 +93,9 @@ Con un valor central, un objeto grande sin dato puede quedar por debajo del umbr
 además 100 veces menos de probabilidad y un peor caso también bajo. La bandeja dice de dónde sale cada tamaño y avisa si una maniobra depende de uno supuesto. Lo
 apuntado con `umbrales-1` se queda como estaba.
 
-La incertidumbre sale de comparar fotos viejas del catálogo con otras más nuevas. De momento son seis fotos: es provisional.
+La incertidumbre sale de comparar fotos viejas del catálogo con otras más nuevas. Hasta `umbrales-2` eran seis fotos. Desde `umbrales-3` es una foto diaria
+entre julio y noviembre de 2026, solo de satélites activos. Para restos y cohetes no hay medida, y se supone el mismo error que en los satélites que no son
+Starlink.
 
 ## Registro a ciegas
 
@@ -146,7 +149,35 @@ El detalle está en el [informe](evaluacion/informe.md).
 | Probabilidad | Con la fórmula corta, el 89,6 % de los graves: no llegaba. La causa es que falla con objetos grandes. Con la exacta, el 92,0 % | La bandeja usa la exacta |
 | Decisión | Pesar los costes ahorra trabajo si dejar pasar una grave cuesta como 300 revisiones o más. Por debajo no se demuestra | Se cuenta, y la bandeja sigue con umbrales fijos |
 
+| Carril «hoy» | Ver abajo | La bandeja enseña la probabilidad de acabar a menos de 1 km |
+
 Se repite en GitHub desde el flujo «Evaluación», o en `evaluacion/` con `python -m serviola_evaluacion`.
+
+### El carril «hoy»: qué orden acierta más
+
+Con 170 fotos diarias del catálogo se ha reconstruido lo que se habría dicho uno y tres días antes. Se aprende con las primeras fechas y se mide con las últimas.
+Acierta quien pone delante los cruces que acaban a menos de 1 km. El detalle está en el [informe](hoy/informe.md).
+
+| Orden | Precisión media, un día antes | Tres días antes |
+|---|---:|---:|
+| La distancia prevista no cambia (línea base) | 0,234 | 0,113 |
+| Probabilidad de choque, como en la bandeja | 0,125 | 0,102 |
+| La misma, sin contar el tamaño | 0,388 | 0,306 |
+| Modelo físico: probabilidad de acabar a menos de 1 km | 0,533 | 0,289 |
+| Árboles potenciados | 0,486 | 0,308 |
+
+- **El error medido sirve.** Las tres últimas filas mejoran a la línea base, con el margen del 95 % fuera del cero en los dos plazos. Además, las probabilidades
+  del modelo físico se cumplen: cuando dice en torno al 20 %, ocurre entre el 19 y el 20 % de las veces.
+- **Los árboles no ganan al modelo físico**: -0,046 (de -0,090 a 0,000) un día antes y 0,019 (de -0,040 a 0,068) tres días antes. Se descartan.
+- **La probabilidad de choque, tal como la usa la bandeja, queda por debajo de la línea base en este examen**, y un día antes con el margen fuera del cero.
+  La causa es el tamaño: un satélite grande tiene más riesgo de choque, pero no por eso pasa más cerca, que es lo que aquí se mide. Al quitarlo, mejora.
+
+La primera medición se hizo con LightGBM y con casi todos los objetos del mismo tamaño, y daba 0,375 y 0,292 a la probabilidad de choque. La fila sin tamaño se
+añadió después de ver que con tamaños reales bajaba.
+
+La bandeja sigue ordenando por probabilidad de choque, porque el tamaño sí cuenta para decidir y el umbral de 1 entre 10.000 se refiere a ella. Pero ese orden no se
+puede comprobar con lo que hay: haría falta saber qué acercamientos acabaron en choque. Por eso cada ficha enseña también la probabilidad de acabar a menos de 1 km,
+que es la cifra que sí se ha comprobado, calculada con el mismo código.
 
 ## Cuando algo falla
 

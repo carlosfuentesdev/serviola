@@ -25,6 +25,7 @@ export function alerta(ahora: number, r: Resumen): Alerta {
     radioM: 0.6,
     probabilidad: r.probabilidad,
     peorCaso: r.probabilidad === null ? null : Math.min(1, r.probabilidad * 40),
+    cerca: r.probabilidad === null ? null : 0.213,
     propuesta: r.propuesta,
     motivos: r.motivos,
     plano: {x: 0.57, y: 0.33, cxx: 1.2, cxy: 0.004, cyy: 0.012},
@@ -83,7 +84,7 @@ export function bandeja(ahora: number, horasDeEdad: number): Bandeja {
   });
   return {
     pasada: new Date(ahora - horasDeEdad * HORA).toISOString(),
-    metodo: 'umbrales-2',
+    metodo: 'umbrales-3',
     codigo: 'local',
     cribado: {objetos: 29_545, vigilados: 59, parejas: 249_732, acercamientos: 1_729, segundos: 45.85},
     examen: {desde: new Date(ahora - 9 * HORA).toISOString(), objetos: 24_613, objetosIguales: 5_812, tramos: [tramo(24, 40), tramo(72, 130), tramo(168, 280)]},

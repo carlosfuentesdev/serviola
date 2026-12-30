@@ -21,6 +21,12 @@ const enPorcentaje = new Intl.NumberFormat('es-ES', {style: 'percent', maximumFr
 export const porcentaje = (parte: number) => enPorcentaje.format(parte);
 export const plural = (n: number, uno: string, varios: string) => `${cifra(n)} ${n === 1 ? uno : varios}`;
 
+/** Una probabilidad de las que se entienden en tanto por ciento. */
+export function enCien(probabilidad: number | null | undefined): string {
+  if (probabilidad == null) return 'sin calcular';
+  return probabilidad < 0.001 ? 'menos del 0,1 %' : porcentaje(probabilidad);
+}
+
 /** Una probabilidad como «1 entre 4.300», que se entiende mejor que «2,3e-4». */
 export function unoEntre(probabilidad: number | null): string {
   if (probabilidad === null) return 'sin calcular';

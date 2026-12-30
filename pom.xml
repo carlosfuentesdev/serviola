@@ -24,6 +24,7 @@
   <modules>
     <module>nucleo</module>
     <module>proceso</module>
+    <module>historico</module>
   </modules>
 
   <properties>

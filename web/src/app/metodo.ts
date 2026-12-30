@@ -20,7 +20,7 @@ import {cifra} from './texto';
       <h3>Lo que no hace</h3>
       <ul>
         <li>No sirve para operar satélites, ni es un consejo a ningún operador. Quien opera uno tiene datos mejores.</li>
-        <li>El error de los datos se estima con pocas muestras todavía: las probabilidades son provisionales.</li>
+        <li>El error de los datos se ha medido con cuatro meses de catálogos, pero solo de satélites. Para restos y cohetes se supone el mismo.</li>
         <li>El tamaño de muchos objetos no se conoce. Cada alerta dice si el suyo sale del catálogo, es una estimación o se ha supuesto.</li>
         <li>Los satélites de Starlink maniobran solos y los datos públicos los sitúan mal. Muchas alertas con ellos se resuelven sin que nadie haga nada.</li>
         <li>Faltan los satélites geoestacionarios, que se cruzan demasiado despacio para este cálculo, y en torno al 2 % de los avisos de la lista de referencia.</li>
